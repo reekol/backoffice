@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>JSON Storage · Console</title>
+  <link rel="stylesheet" href="/assets/app.css">
+  <script src="/assets/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="JSON Storage home"><span class="brand-mark">{ }</span><span>JSON<span class="brand-muted">Storage</span></span></a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="records"><span class="nav-icon">▤</span>Stored requests</button>
+      <button class="nav-item" data-view="stats"><span class="nav-icon">▥</span>Statistics</button>
+      <button class="nav-item" data-view="sandbox"><span class="nav-icon">⌘</span>API sandbox</button>
+      <div class="sidebar-bottom">
+        <div class="side-label">SERVICE</div>
+        <div class="service-state"><span class="status-dot" id="health-dot"></span><span id="health-text">Checking API…</span></div>
+        <div class="service-meta" id="service-meta">SQLite · local database</div>
+        <a class="docs-link" href="/api/health" target="_blank" rel="noreferrer">API health <span>↗</span></a>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div><div class="eyebrow">JSON INGESTION SERVICE</div><h1 id="page-title">Stored requests</h1></div>
+        <div class="top-actions"><span class="api-origin" id="api-origin">Same-origin API</span><button class="button button-primary" id="top-new-request">＋ Send request</button></div>
+      </header>
+
+      <section id="view-records" class="view">
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-label">TOTAL STORED</div><div class="stat-value" id="stat-total">—</div><div class="stat-foot">Matching all records</div></article>
+          <article class="stat-card"><div class="stat-label">SHOWING</div><div class="stat-value" id="stat-showing">—</div><div class="stat-foot">On this page</div></article>
+          <article class="stat-card"><div class="stat-label">PAGE</div><div class="stat-value" id="stat-page">—</div><div class="stat-foot">Newest records first</div></article>
+        </div>
+
+        <section class="panel records-panel">
+          <div class="panel-heading"><div><h2>Request log</h2><p>Browse captured JSON payloads and their HTTP headers.</p></div><button class="button button-quiet" id="refresh-records">↻ Refresh</button></div>
+          <div class="toolbar">
+            <label class="search-wrap"><span>⌕</span><input id="ulid-search" type="search" maxlength="255" placeholder="Search by ULID (including payload ULID)…" autocomplete="off" spellcheck="false"><button class="text-button" id="clear-ulid-search" type="button">Clear</button></label>
+            <label class="live-toggle" title="Receive matching new requests over a WebSocket"><input id="live-update" type="checkbox"><span class="live-switch"></span><span>Live update</span><span id="live-status" class="live-status">OFF</span></label><label class="select-wrap"><span class="sr-only">Page size</span><select id="page-size"><option value="25">25 rows</option><option value="50" selected>50 rows</option><option value="100">100 rows</option><option value="250">250 rows</option></select></label>
+          </div>
+          <div class="table-wrap">
+            <table><thead><tr><th class="col-id">ID</th><th>ULID</th><th>TIMESTAMP (UTC)</th><th>PAYLOAD PREVIEW</th><th>ENDPOINT CRC32</th><th>HEADERS</th><th></th></tr></thead><tbody id="records-body"><tr><td colspan="7" class="empty-cell">Loading records…</td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><span id="records-summary">—</span><div class="pagination"><button class="button button-quiet" id="prev-page" disabled>← Previous</button><button class="button button-quiet" id="next-page" disabled>Next →</button></div></div>
+        </section>
+      </section>
+
+      <section id="view-stats" class="view hidden">
+        <section class="panel stats-panel">
+          <div class="panel-heading"><div><h2>Transaction statistics</h2><p>Aggregated by endpoint CRC32, engine name, and UTC year-month. Updated with each stored transaction.</p></div><div class="panel-actions"><label class="live-toggle" title="Refresh statistics automatically when a new transaction is stored"><input id="stats-live-update" type="checkbox"><span class="live-switch"></span><span>Live update</span><span id="stats-live-status" class="live-status">OFF</span></label><button class="button button-quiet" id="refresh-stats">↻ Refresh</button></div></div>
+          <div class="stats-filters" role="search" aria-label="Filter statistics">
+            <label class="stats-filter"><span>ENDPOINT</span><input id="stats-endpoint-filter" type="search" placeholder="Filter by endpoint CRC32…" autocomplete="off"></label>
+            <label class="stats-filter"><span>ENGINE NAME</span><input id="stats-name-filter" type="search" placeholder="Filter by engine name…" autocomplete="off"></label>
+            <label class="stats-filter"><span>PERIOD (YYYY-MM)</span><input id="stats-period-filter" type="search" placeholder="e.g. 2026-12" autocomplete="off" maxlength="7"></label>
+            <button class="button button-quiet" id="clear-stats-filters" type="button">Clear filters</button>
+          </div>
+          <div class="stats-totals-grid" aria-label="Totals for filtered statistics">
+            <article class="stat-card"><div class="stat-label">TOTAL DEPOSITS (EUR)</div><div class="stat-value" id="stats-total-deposits">0</div><div class="stat-foot">Current filters</div></article>
+            <article class="stat-card"><div class="stat-label">TOTAL WITHDRAWALS (EUR)</div><div class="stat-value" id="stats-total-withdrawals">0</div><div class="stat-foot">Current filters</div></article>
+            <article class="stat-card"><div class="stat-label">OVERALL RTP</div><div class="stat-value" id="stats-overall-rtp">—</div><div class="stat-foot">Total win ÷ total bet</div></article>
+            <article class="stat-card"><div class="stat-label">TOTAL COUNT</div><div class="stat-value" id="stats-total-count">0</div><div class="stat-foot">Transactions in filtered groups</div></article>
+            <article class="stat-card"><div class="stat-label">GROSS GAMING REVENUE (GGR)</div><div class="stat-value" id="stats-total-ggr">0</div><div class="stat-foot">Total bet − total win</div></article>
+          </div>
+          <div class="table-wrap stats-table-wrap">
+            <table><thead><tr><th>ENDPOINT CRC32</th><th>ENGINE NAME</th><th>PERIOD</th><th>DEPOSITS (EUR)</th><th>WITHDRAWALS (EUR)</th><th>GGR</th><th>RTP</th><th>TRANSACTIONS</th></tr></thead><tbody id="stats-body"><tr><td colspan="8" class="empty-cell">Loading statistics…</td></tr></tbody></table>
+          </div>
+          <div class="table-footer"><span id="stats-summary">—</span></div>
+        </section>
+      </section>
+
+      <section id="view-sandbox" class="view hidden">
+        <div class="sandbox-intro"><div><div class="eyebrow">INTERACTIVE API CLIENT</div><h2>Send a request</h2><p>Make requests to this JSON Storage instance and inspect the response. Requests must use a relative <code>/api/</code> path.</p></div><span class="sandbox-chip">LOCAL API</span></div>
+        <div class="panel request-panel">
+          <div class="request-line"><label class="sr-only" for="http-method">HTTP method</label><select id="http-method" class="method-select"><option>POST</option><option>GET</option><option>DELETE</option></select><label class="sr-only" for="request-url">Request path</label><input id="request-url" class="url-input" value="/api/requests" spellcheck="false"><button class="button button-primary send-button" id="send-request">Send request <span>→</span></button></div>
+          <div class="editor-grid">
+            <section class="editor-section"><div class="editor-heading"><div><h3>Headers</h3><span>JSON object · optional</span></div><button class="text-button" id="reset-headers">Reset</button></div><textarea id="request-headers" class="code-editor headers-editor" spellcheck="false" autocapitalize="off">{
+  "Content-Type": "application/json",
+  "X-Request-ID": "sandbox-demo"
+}</textarea></section>
+            <section class="editor-section" id="body-section"><div class="editor-heading"><div><h3>Request body</h3><span>Valid JSON required for POST</span></div><button class="text-button" id="format-body">Format JSON</button></div><textarea id="request-body" class="code-editor body-editor" spellcheck="false" autocapitalize="off">{
+  "event": "user.login",
+  "user": 12345,
+  "metadata": {
+    "source": "api-sandbox"
+  }
+}</textarea></section>
+          </div>
+        </div>
+        <section class="panel response-panel"><div class="response-heading"><div><h2>Response</h2><p id="response-summary">Send a request to see its response here.</p></div><span id="response-status" class="response-status idle">NO RESPONSE</span></div><div class="response-tabs"><button class="response-tab active" data-response-tab="body">Body</button><button class="response-tab" data-response-tab="headers">Headers</button></div><pre id="response-output" class="response-output"><span class="muted-code">// Response output will appear here.</span></pre></section>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,25 @@
+services:
+  json-storage:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: json-storage:local
+    container_name: json-storage
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      APP_HOST: 0.0.0.0
+      APP_PORT: 8080
+      DB_DRIVER: ${DB_DRIVER:-sqlite}
+      DB_DSN: ${DB_DSN:-/app/data/requests.db}
+      API_MAX_BODY_SIZE: ${API_MAX_BODY_SIZE:-10485760}
+      API_DEFAULT_PAGE_SIZE: ${API_DEFAULT_PAGE_SIZE:-50}
+      API_MAX_PAGE_SIZE: ${API_MAX_PAGE_SIZE:-500}
+      API_REDACT_HEADERS: ${API_REDACT_HEADERS:-Authorization,Cookie,Set-Cookie,Proxy-Authorization}
+    volumes:
+      - json-storage-data:/app/data
+    stop_grace_period: 15s
+
+volumes:
+  json-storage-data:
