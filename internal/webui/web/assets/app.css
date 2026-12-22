@@ -114,3 +114,7 @@
   .records-panel .table-wrap th:nth-child(5) { width: 16%; }
   .records-panel .table-wrap th:nth-child(7) { width: 10%; }
 }
+
+.records-panel .time-cell { white-space: normal; }
+.records-panel .time-value, .records-panel .time-ago { display: block; }
+.records-panel .time-ago { margin-top: 3px; color: #7186a3; font-size: 10px; font-variant-numeric: normal; }

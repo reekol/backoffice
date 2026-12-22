@@ -5,6 +5,23 @@
   const esc = (v) => String(v ?? '');
   const pretty = (value) => JSON.stringify(value, null, 2);
   const fmtTime = (value) => { const d = new Date(value); return Number.isNaN(d.getTime()) ? esc(value) : d.toLocaleString(undefined, {year:'numeric',month:'short',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,timeZone:'UTC'}) + ' UTC'; };
+  function relativeTime(value) {
+    const timestamp = new Date(value).getTime();
+    if (Number.isNaN(timestamp)) return '';
+    const seconds = Math.round((timestamp - Date.now()) / 1000);
+    const units = [['year', 31536000], ['month', 2592000], ['day', 86400], ['hour', 3600], ['minute', 60]];
+    const future = seconds > 0;
+    const distance = Math.abs(seconds);
+    if (distance < 45) return future ? 'in a few seconds' : 'just now';
+    for (const [unit, size] of units) {
+      const amount = Math.floor(distance / size);
+      if (amount >= 1) return future ? `in ${amount} ${unit}${amount === 1 ? '' : 's'}` : `${amount} ${unit}${amount === 1 ? '' : 's'} ago`;
+    }
+    return future ? 'in a minute' : '1 minute ago';
+  }
+  function updateRelativeTimes() {
+    document.querySelectorAll('.time-ago[data-time]').forEach(el => { el.textContent = relativeTime(el.dataset.time); });
+  }
   function toast(message) { const el = $('toast'); el.textContent = message; el.classList.add('show'); clearTimeout(state.toastTimer); state.toastTimer = setTimeout(() => el.classList.remove('show'), 2600); }
   async function api(path, options = {}) { const response = await fetch(path, { ...options, headers: { ...(options.headers || {}) } }); const text = await response.text(); let data = null; try { data = text ? JSON.parse(text) : null; } catch { data = text; } if (!response.ok) throw Object.assign(new Error(data?.error || response.statusText || 'Request failed'), { status: response.status, data }); return { response, data, text }; }
   function switchView(view) {
@@ -140,7 +157,12 @@
       const crc = Number(r.endpointCrc32 || 0) >>> 0;
       const crcCell = cell(`0x${crc.toString(16).toUpperCase().padStart(8, '0')}`,'crc-cell');
       crcCell.title = `Decimal: ${crc}`;
-      tr.append(cell(r.id,'id-cell'),cell(r.ulid,'ulid-cell'),cell(fmtTime(r.timestamp),'time-cell'),cell(preview(r.json),'preview-cell'),crcCell);
+      const timeCell = cell('');
+      timeCell.className = 'time-cell';
+      const absoluteTime = document.createElement('span'); absoluteTime.className = 'time-value'; absoluteTime.textContent = fmtTime(r.timestamp);
+      const ago = document.createElement('span'); ago.className = 'time-ago'; ago.dataset.time = r.timestamp; ago.textContent = relativeTime(r.timestamp);
+      timeCell.append(absoluteTime, ago);
+      tr.append(cell(r.id,'id-cell'),cell(r.ulid,'ulid-cell'),timeCell,cell(preview(r.json),'preview-cell'),crcCell);
       let count=0; try { count=Object.keys(r.headers||{}).length; } catch {}
       const pill=cell(`${count} headers`); const span=document.createElement('span'); span.className='count-pill'; span.textContent=pill.textContent; pill.replaceChildren(span); tr.append(pill);
       const action=cell(''); const btn=document.createElement('button'); btn.className='row-open'; btn.textContent=state.expandedULID===r.ulid?'Hide ↑':'View ↓'; btn.setAttribute('aria-expanded',state.expandedULID===r.ulid?'true':'false'); btn.addEventListener('click',()=>openDetail(r.ulid)); action.append(btn); tr.append(action); tbody.append(tr);
@@ -292,5 +314,5 @@
     if (state.view === 'records') loadRecords(); else if (state.view === 'stats') loadStats();
   });
   window.addEventListener('online', () => { if (state.liveEnabled) connectLive(true); });
-  checkHealth(); loadRecords(); setInterval(checkHealth,30000);
+  checkHealth(); loadRecords(); setInterval(checkHealth,30000); setInterval(updateRelativeTimes,30000);
 })();
