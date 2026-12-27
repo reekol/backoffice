@@ -4,8 +4,6 @@ import (
 	"crypto/rand"
 	"encoding/base32"
 	"encoding/json"
-	"encoding/binary"
-	"fmt"
 	"net/http"
 	"strconv"
 	"strings"
@@ -172,5 +170,3 @@ func positiveInt(raw string, fallback int) int {
 	return n
 }
 
-var _ = binary.BigEndian
-var _ = fmt.Sprintf
