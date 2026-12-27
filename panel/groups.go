@@ -42,7 +42,7 @@ func (Groups) Form() []field.Field {
 }
 
 func (Groups) Can(r *web.Request, op admin.Op, group *models.Group) error {
-	if group != nil && group.Slug == access.AdministratorsSlug {
+	if group != nil && group.Slug == access.AdministratorsSlug && op != admin.OpView {
 		return auth.Allow(false)
 	}
 	u := models.CurrentUser(r)
