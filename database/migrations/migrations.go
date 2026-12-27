@@ -14,4 +14,5 @@ var All = []db.Migration{
 	{Name: "20261227040000_add_request_status", Run: addRequestStatus},
 	{Name: "20261227050000_create_stats_table", Run: createStatsTable},
 	{Name: "20261227060000_add_request_engine_id", Run: addRequestEngineID},
+	{Name: "20261227070000_create_integrations_and_endpoints", Run: createIntegrationsAndEndpoints},
 }
