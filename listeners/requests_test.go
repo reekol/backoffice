@@ -39,6 +39,7 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.deposits", 12.5)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.withdrawals", 3)
+	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.ggr", -9.5)
 
 	updated := request
 	updated.JSON = `{"status":1,"deposit_eur":20,"withdraw_eur":1.25}`
@@ -55,14 +56,17 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.deposits", 0)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.withdrawals", 0)
+	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.ggr", 0)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.deposits", 20)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.withdrawals", 1.25)
+	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.ggr", -18.75)
 
 	if err := listeners.OnRequestDelete(client.Context(), model.Deleted[models.Request]{Model: updated}); err != nil {
 		t.Fatal(err)
 	}
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.deposits", 0)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.withdrawals", 0)
+	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.ggr", 0)
 }
 
 func TestRequestStatsRequireNumericStatusOne(t *testing.T) {
@@ -91,6 +95,7 @@ func TestRequestStatsRequireNumericStatusOne(t *testing.T) {
 
 	assertStatMissing(t, client.Context(), "stats.Example.2026-12.eur.deposits")
 	assertStatMissing(t, client.Context(), "stats.Example.2026-12.eur.withdrawals")
+	assertStatMissing(t, client.Context(), "stats.Example.2026-12.eur.ggr")
 }
 
 func assertStatValue(t *testing.T, ctx context.Context, name string, want float64) {
