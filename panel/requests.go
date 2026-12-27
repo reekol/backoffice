@@ -34,7 +34,7 @@ func (Requests) Table() []column.Column {
 		column.Text("type").Sortable().Searchable(),
 		column.Text("status").Sortable().Searchable(),
 		column.Text("engine_id").Sortable().Searchable(),
-		column.Number("endpoint_crc32").Sortable().Searchable(),
+		column.Text("endpoint_crc32").Sortable().Searchable(),
 		column.Date("timestamp").Sortable(),
 	}
 }
@@ -45,7 +45,7 @@ func (Requests) Form() []field.Field {
 		field.Text("type").ReadOnly(),
 		field.Text("status").ReadOnly(),
 		field.Text("engine_id").ReadOnly(),
-		field.Number("endpoint_crc32").ReadOnly(),
+		field.Text("endpoint_crc32").ReadOnly(),
 		field.Textarea("json").Required().Component("json-editor"),
 		field.Textarea("headers").Component("json-editor"),
 		field.DateTime("timestamp").Required(),
@@ -58,7 +58,7 @@ func (Requests) Detail() []column.Column {
 		column.Text("type"),
 		column.Text("status"),
 		column.Text("engine_id"),
-		column.Number("endpoint_crc32"),
+		column.Text("endpoint_crc32"),
 		column.Date("timestamp"),
 		column.Text("json"),
 		column.Text("headers"),
