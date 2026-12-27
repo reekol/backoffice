@@ -17,6 +17,7 @@ type row struct {
 	ID        int64     `db:"id"`
 	ULID      string    `db:"ulid"`
 	Type      string    `db:"type"`
+	Status    string    `db:"status"`
 	JSON      string    `db:"json"`
 	Headers   string    `db:"headers"`
 	Timestamp time.Time `db:"timestamp"`
@@ -77,6 +78,22 @@ func requestType(raw []byte) string {
 	return strings.TrimSpace(string(value))
 }
 
+func requestStatus(raw []byte) string {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return ""
+	}
+	value, ok := payload["status"]
+	if !ok || string(value) == "null" {
+		return ""
+	}
+	var text string
+	if err := json.Unmarshal(value, &text); err == nil {
+		return text
+	}
+	return strings.TrimSpace(string(value))
+}
+
 func toItem(r row) item {
 	var payload json.RawMessage
 	if json.Valid([]byte(r.JSON)) {
@@ -112,7 +129,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	insertedID, err := db.Table("requests").InsertGetID(r, db.Values{
-		"ulid": id, "type": requestType(body), "json": string(body), "headers": string(headers), "timestamp": now,
+		"ulid": id, "type": requestType(body), "status": requestStatus(body), "json": string(body), "headers": string(headers), "timestamp": now,
 	})
 	if err != nil {
 		return web.Fail(err)
