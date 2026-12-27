@@ -1,8 +1,6 @@
 package panel
 
 import (
-	"encoding/json"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
 
@@ -37,7 +35,7 @@ func (Groups) Form() []field.Field {
 		field.Text("name").Required().Max(120),
 		field.Text("slug").Required().Max(120).Regex("^[a-z0-9]+([_-][a-z0-9]+)*$").Unique("groups", "slug"),
 		field.Textarea("description"),
-		field.CheckboxList("permissions").Options(access.PermissionOptions()),
+		field.CheckboxList("permissions").Options(access.PermissionOptions()).Component("permission-matrix"),
 	}
 }
 
@@ -55,11 +53,3 @@ func (Groups) Can(r *web.Request, op admin.Op, group *models.Group) error {
 	return nil
 }
 
-// Keep JSON grants valid even if a crafted request bypasses the checkbox UI.
-func (Groups) ValidatePermissions(g *models.Group) error {
-	var grants []string
-	if err := json.Unmarshal([]byte(g.Permissions), &grants); err != nil {
-		return auth.Deny("Role permissions must be a JSON array.")
-	}
-	return nil
-}
