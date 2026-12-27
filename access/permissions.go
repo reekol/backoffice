@@ -17,9 +17,9 @@ const AdministratorsSlug = "administrators"
 
 // PermissionOptions defines the resource-operation grants available to roles.
 func PermissionOptions() []field.Option {
-	resources := []string{"users", "requests", "groups"}
+	resources := []string{"users", "requests", "groups", "stats"}
 	operations := []string{"view", "create", "update", "delete", "restore", "force_delete", "export", "import", "action"}
-	labels := map[string]string{"users": "Users", "requests": "Requests", "groups": "Roles"}
+	labels := map[string]string{"users": "Users", "requests": "Requests", "groups": "Roles", "stats": "Stats"}
 	options := []field.Option{{Value: "admin:access", Label: "Admin panel — Access"}}
 	for _, resource := range resources {
 		for _, operation := range operations {
