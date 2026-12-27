@@ -1,8 +1,0 @@
-.git
-.gitignore
-.env
-bin
-data
-*.db
-*.db-shm
-*.db-wal
