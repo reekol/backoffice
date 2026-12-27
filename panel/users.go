@@ -9,12 +9,10 @@ import (
 	"go.laravel.com/web"
 
 	"app/access"
-
 	"app/models"
 )
 
-// Users is the admin panel resource for models.User. Written by the
-// installer, which listed it in the panel's Resources: review the guesses.
+// Users is the admin panel resource for models.User.
 type Users struct{ admin.Base[models.User] }
 
 func (Users) Meta() admin.Meta {
@@ -31,7 +29,14 @@ func (Users) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
 		column.Text("email"),
-		column.BelongsToMany("groups", "groups").Through("group_user", "user_id", "group_id"),
+		column.BelongsToMany("groups", "groups").
+			Through("group_user", "user_id", "group_id").
+			VisibleTo(func(r *web.Request) bool {
+				u := models.CurrentUser(r)
+				if u == nil { return false }
+				ok, _ := access.IsAdministrator(r, u.ID)
+				return ok
+			}),
 		column.Date("email_verified_at").Sortable(),
 		column.Date("created_at").Since().Sortable(),
 	}
@@ -43,7 +48,14 @@ func (Users) Form() []field.Field {
 		field.Email("email").Required().Unique("users", "email"),
 		field.DateTime("email_verified_at"),
 		field.Password("password").Min(8).Required(),
-		field.BelongsToMany("groups", "groups").Through("group_user", "user_id", "group_id"),
+		field.BelongsToMany("groups", "groups").
+			Through("group_user", "user_id", "group_id").
+			VisibleTo(func(r *web.Request) bool {
+				u := models.CurrentUser(r)
+				if u == nil { return false }
+				ok, _ := access.IsAdministrator(r, u.ID)
+				return ok
+			}),
 	}
 }
 
@@ -54,17 +66,24 @@ func (Users) Filters() []filter.Filter {
 	}
 }
 
-
 // Can enforces user permissions and protects the administrator account.
 func (Users) Can(r *web.Request, op admin.Op, user *models.User) error {
 	current := models.CurrentUser(r)
-	if current == nil { return auth.Allow(false) }
+	if current == nil {
+		return auth.Allow(false)
+	}
 	if user != nil {
 		isAdmin, err := access.IsAdministrator(r, user.ID)
-		if err != nil { return err }
-		if isAdmin && op != admin.OpView { return auth.Allow(false) }
+		if err != nil {
+			return err
+		}
+		if isAdmin && op != admin.OpView {
+			return auth.Allow(false)
+		}
 	}
 	allowed, err := access.HasPermission(r, current.ID, "users."+string(op))
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	return auth.Allow(allowed)
 }
