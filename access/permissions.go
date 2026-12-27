@@ -1,6 +1,7 @@
 package access
 
 import (
+	"context"
 	"encoding/json"
 
 	"go.laravel.com/db"
@@ -30,16 +31,14 @@ func PermissionOptions() []field.Option {
 }
 
 // IsAdministrator reports whether a user belongs to the protected Admin role.
-func IsAdministrator(ctx interface{ /* context.Context */ }, userID int64) (bool, error) {
-	return db.Table("groups").
-		Join("group_user", "groups.id", "=", "group_user.group_id").
-		WhereEq("group_user.user_id", userID).
-		WhereEq("groups.slug", AdministratorsSlug).
-		Exists(ctx)
+func IsAdministrator(ctx context.Context, userID int64) (bool, error) {
+	groupIDs, err := db.Table("group_user").WhereEq("user_id", userID).Pluck[int64](ctx, "group_id")
+	if err != nil || len(groupIDs) == 0 { return false, err }
+	return db.Table("groups").WhereIn("id", groupIDs).WhereEq("slug", AdministratorsSlug).Exists(ctx)
 }
 
 // HasPermission combines legacy named permissions with the new per-role grants.
-func HasPermission(ctx interface{ /* context.Context */ }, userID int64, permission string) (bool, error) {
+func HasPermission(ctx context.Context, userID int64, permission string) (bool, error) {
 	admin, err := IsAdministrator(ctx, userID)
 	if err != nil || admin { return admin, err }
 
@@ -75,7 +74,7 @@ func splitPermission(permission string) (string, string, bool) {
 	return "", "", false
 }
 
-func legacyPermission(ctx interface{ /* context.Context */ }, userID int64, permission string) (bool, error) {
+func legacyPermission(ctx context.Context, userID int64, permission string) (bool, error) {
 	exists, err := db.Table("permissions").WhereEq("name", permission).Exists(ctx)
 	if err != nil || !exists { return false, err }
 	id, err := db.Table("permissions").WhereEq("name", permission).Value[int64](ctx, "id")
