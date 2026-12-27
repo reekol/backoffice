@@ -107,7 +107,7 @@ func assertStatValue(t *testing.T, ctx context.Context, name string, want float6
 	}
 }
 
-func assertStatMissing(t *testing.T, ctx interface{ Done() <-chan struct{} }, name string) {
+func assertStatMissing(t *testing.T, ctx context.Context, name string) {
 	t.Helper()
 	rows, err := db.Table("stats").WhereEq("name", name).Get[models.Stats](ctx)
 	if err != nil {
