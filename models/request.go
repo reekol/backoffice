@@ -4,14 +4,16 @@ import "time"
 
 // Request is a captured API request stored by the requests endpoint.
 type Request struct {
-	ID            int64     `json:"id"`
-	ULID          string    `json:"ulid"`
-	Type          string    `json:"type"`
-	Status        string    `json:"status"`
-	EngineID      string    `json:"engine_id"`
-	EndpointCRC32 string    `json:"endpoint_crc32"`
-	Endpoint      *Endpoint `json:"endpoint,omitzero" model:"belongs_to,foreign_key=endpoint_crc32,owner_key=crc32"`
-	JSON          string    `json:"json"`
-	Headers       string    `json:"headers"`
-	Timestamp     time.Time `json:"timestamp"`
+	ID            int64        `json:"id"`
+	ULID          string       `json:"ulid"`
+	Type          string       `json:"type"`
+	Status        string       `json:"status"`
+	EngineID      string       `json:"engine_id"`
+	EndpointCRC32 string       `json:"endpoint_crc32"`
+	Endpoint      *Endpoint   `json:"endpoint,omitzero" model:"belongs_to,foreign_key=endpoint_crc32,owner_key=crc32"`
+	IntegrationID *int64       `json:"integration_id"`
+	Integration   *Integration `json:"integration,omitzero" model:"belongs_to"`
+	JSON          string       `json:"json"`
+	Headers       string       `json:"headers"`
+	Timestamp     time.Time    `json:"timestamp"`
 }
