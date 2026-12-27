@@ -20,4 +20,5 @@ var All = []db.Migration{
 	{Name: "20261227100000_add_unique_endpoint_crc32_and_url", Run: addUniqueEndpointCRC32AndURL},
 	{Name: "20261227110000_add_request_integration_id", Run: addRequestIntegrationID},
 	{Name: "20261228100000_add_unique_stats_name", Run: addUniqueStatsName},
+	{Name: "20261228130000_add_integration_hold", Run: addIntegrationHold},
 }
