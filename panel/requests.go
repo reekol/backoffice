@@ -1,13 +1,17 @@
 package panel
 
 import (
+	"go.laravel.com/auth"
+	"go.laravel.com/web"
+
 	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/column"
+	"github.com/tungstengo/tungsten/admin/field"
 
 	"app/models"
 )
 
-// Requests is a read-only admin resource for captured API requests.
+// Requests is an admin resource for captured API requests.
 type Requests struct{ admin.Base[models.Request] }
 
 func (Requests) Meta() admin.Meta {
@@ -29,6 +33,15 @@ func (Requests) Table() []column.Column {
 	}
 }
 
+func (Requests) Form() []field.Field {
+	return []field.Field{
+		field.Text("ulid").ReadOnly(),
+		field.Textarea("json").Required(),
+		field.Textarea("headers"),
+		field.DateTime("timestamp").Required(),
+	}
+}
+
 func (Requests) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid"),
@@ -36,4 +49,12 @@ func (Requests) Detail() []column.Column {
 		column.Text("json"),
 		column.Text("headers"),
 	}
+}
+
+// Can keeps request creation in the API while allowing admin edits and deletes.
+func (Requests) Can(_ *web.Request, op admin.Op, _ *models.Request) error {
+	if op == admin.OpCreate {
+		return auth.Allow(false)
+	}
+	return nil
 }
