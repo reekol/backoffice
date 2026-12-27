@@ -16,4 +16,5 @@ type Request struct {
 	JSON          string       `json:"json"`
 	Headers       string       `json:"headers"`
 	Timestamp     time.Time    `json:"timestamp"`
+	StatsAccounted bool         `json:"stats_accounted"`
 }
