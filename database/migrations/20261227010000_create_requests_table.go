@@ -12,6 +12,6 @@ func createRequestsTable(ctx context.Context) error {
 		table.String("ulid").Unique()
 		table.Text("json")
 		table.Text("headers")
-		table.Timestamp("timestamp").Index()
+		table.Timestamp("timestamp")
 	})
 }
