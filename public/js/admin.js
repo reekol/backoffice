@@ -1,5 +1,10 @@
 // Custom fields for the Tungsten admin panel.
 (() => {
+    // Keep the login form clean; the brand mark and name are not needed there.
+    const loginBrandStyle = document.createElement("style");
+    loginBrandStyle.textContent = "main:has(#login-email) > div > div:first-child { display: none !important; }";
+    document.head.appendChild(loginBrandStyle);
+
     const { h, register } = window.Admin;
 
     function JsonEditor({ id, value, onChange, onBlur, invalid, describedBy }) {
