@@ -36,8 +36,8 @@ func (Requests) Table() []column.Column {
 func (Requests) Form() []field.Field {
 	return []field.Field{
 		field.Text("ulid").ReadOnly(),
-		field.Textarea("json").Required(),
-		field.Textarea("headers"),
+		field.Textarea("json").Required().Component("json-editor"),
+		field.Textarea("headers").Component("json-editor"),
 		field.DateTime("timestamp").Required(),
 	}
 }
