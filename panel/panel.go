@@ -33,5 +33,5 @@ func Configure(c *admin.Config) {
 		return admin.UserInfo{Name: u.Name, Email: u.Email}
 	}
 
-	c.Resources = []admin.Resource{Users{}}
+	c.Resources = []admin.Resource{Users{}, Requests{}}
 }
