@@ -53,6 +53,7 @@ func (Integrations) Detail() []column.Column {
 		column.Date("date_from"),
 		column.Date("date_to"),
 		column.Boolean("active"),
+		column.Text("hold"),
 	}
 }
 
