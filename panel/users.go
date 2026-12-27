@@ -5,6 +5,10 @@ import (
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
 	"github.com/tungstengo/tungsten/admin/filter"
+	"go.laravel.com/auth"
+	"go.laravel.com/web"
+
+	"app/access"
 
 	"app/models"
 )
@@ -27,6 +31,7 @@ func (Users) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
 		column.Text("email"),
+		column.BelongsToMany("groups", "groups").Through("group_user", "user_id", "group_id"),
 		column.Date("email_verified_at").Sortable(),
 		column.Date("created_at").Since().Sortable(),
 	}
@@ -38,6 +43,7 @@ func (Users) Form() []field.Field {
 		field.Email("email").Required().Unique("users", "email"),
 		field.DateTime("email_verified_at"),
 		field.Password("password").Min(8).Required(),
+		field.BelongsToMany("groups", "groups").Through("group_user", "user_id", "group_id"),
 	}
 }
 
@@ -46,4 +52,19 @@ func (Users) Filters() []filter.Filter {
 		filter.DateRange("email_verified_at"),
 		filter.DateRange("created_at"),
 	}
+}
+
+
+// Can enforces user permissions and protects the administrator account.
+func (Users) Can(r *web.Request, op admin.Op, user *models.User) error {
+	current := models.CurrentUser(r)
+	if current == nil { return auth.Allow(false) }
+	if user != nil {
+		isAdmin, err := access.IsAdministrator(r, user.ID)
+		if err != nil { return err }
+		if isAdmin && op != admin.OpView { return auth.Allow(false) }
+	}
+	allowed, err := access.HasPermission(r, current.ID, "users."+string(op))
+	if err != nil { return err }
+	return auth.Allow(allowed)
 }
