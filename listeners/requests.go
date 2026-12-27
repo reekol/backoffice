@@ -127,8 +127,18 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 		withdrawalTotal = withdrawals[0].Value
 	}
 
+	ggr := withdrawalTotal - depositTotal
+	if _, err := db.Table("stats").UpsertSet(ctx,
+		[]db.Values{{"name": ggrName, "value": ggr, "time": month}},
+		[]string{"name"},
+		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time")},
+	); err != nil {
+		return err
+	}
+
+	holdName := fmt.Sprintf("stats.%s.%s.eur.hold", integration.Name, month.Format("2006-01"))
 	_, err = db.Table("stats").UpsertSet(ctx,
-		[]db.Values{{"name": ggrName, "value": withdrawalTotal - depositTotal, "time": month}},
+		[]db.Values{{"name": holdName, "value": ggr * integration.Hold / 100, "time": month}},
 		[]string{"name"},
 		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time")},
 	)
