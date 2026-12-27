@@ -106,17 +106,52 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 		}
 	}
 
-	// Withdrawals represent bets and deposits represent wins, so GGR is
-	// bets minus wins. Applying the same signed contribution keeps it in
-	// sync when requests are created, updated, or deleted.
-	ggr := withdrawal - deposit
-	if ggr != 0 {
-		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.ggr", integration.Name, month.Format("2006-01")), month, ggr*direction); err != nil {
-			return err
-		}
+	return recalculateGGR(ctx, integration.Name, month)
+}
+
+func recalculateGGR(ctx context.Context, integrationName string, month time.Time) error {
+	prefix := fmt.Sprintf("stats.%s.%s.eur.", integrationName, month.Format("2006-01"))
+
+	deposits, err := statValue(ctx, prefix+"deposits")
+	if err != nil {
+		return err
+	}
+	withdrawals, err := statValue(ctx, prefix+"withdrawals")
+	if err != nil {
+		return err
 	}
 
-	return nil
+	// Withdrawals represent bets and deposits represent wins.
+	// Derive GGR from the two source stats instead of maintaining a
+	// separate running total that can drift or miss historical requests.
+	return setStat(ctx, prefix+"ggr", month, withdrawals-deposits)
+}
+
+func statValue(ctx context.Context, name string) (float64, error) {
+	rows, err := db.Table("stats").WhereEq("name", name).Get[models.Stats](ctx)
+	if err != nil {
+		return 0, err
+	}
+	if len(rows) == 0 {
+		return 0, nil
+	}
+	return rows[0].Value, nil
+}
+
+func setStat(ctx context.Context, name string, month time.Time, value float64) error {
+	_, err := db.Table("stats").UpsertSet(ctx,
+		[]db.Values{{
+			"name":  name,
+			"value": value,
+			"time":  month,
+		}},
+		[]string{"name"},
+		db.Values{
+			"value": db.Excluded("value"),
+			"time":  db.Excluded("time"),
+		},
+	)
+	return err
 }
 
 func adjustStat(ctx context.Context, name string, month time.Time, delta float64) error {
