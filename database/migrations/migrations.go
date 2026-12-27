@@ -16,4 +16,5 @@ var All = []db.Migration{
 	{Name: "20261227060000_add_request_engine_id", Run: addRequestEngineID},
 	{Name: "20261227070000_create_integrations_and_endpoints", Run: createIntegrationsAndEndpoints},
 	{Name: "20261227080000_add_request_endpoint_crc32", Run: addRequestEndpointCRC32},
+	{Name: "20261227090000_add_endpoint_crc32", Run: addEndpointCRC32},
 }
