@@ -6,6 +6,7 @@ ignore ./node_modules
 
 require (
 	github.com/tungstengo/tungsten/admin v0.1.0-alpha.49
+	github.com/tungstengo/tungsten/plugins/calendar v0.1.0-alpha.8
 	go.laravel.com v0.7.0
 )
 
