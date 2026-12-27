@@ -23,7 +23,7 @@ func (Endpoints) Meta() admin.Meta {
 		Icon:        "route",
 		Group:       "Configuration",
 		DefaultSort: "name",
-		Search:      []string{"name", "url"},
+		Search:      []string{"name", "url", "crc32"},
 	}
 }
 
@@ -32,6 +32,7 @@ func (Endpoints) Table() []column.Column {
 		column.Text("name").Sortable().Searchable(),
 		column.BelongsTo("integration_id", "integrations"),
 		column.Text("url").Searchable(),
+		column.Text("crc32").Searchable(),
 		column.Boolean("active"),
 	}
 }
@@ -50,6 +51,7 @@ func (Endpoints) Detail() []column.Column {
 		column.Text("name"),
 		column.BelongsTo("integration_id", "integrations"),
 		column.Text("url"),
+		column.Text("crc32"),
 		column.Boolean("active"),
 	}
 }
