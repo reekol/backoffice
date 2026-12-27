@@ -3,6 +3,7 @@ package requests
 import (
 	"crypto/rand"
 	"encoding/json"
+	"hash/crc32"
 	"math/big"
 	"net/http"
 	"strconv"
@@ -17,23 +18,25 @@ import (
 )
 
 type row struct {
-	ID        int64     `db:"id"`
-	ULID      string    `db:"ulid"`
-	Type      string    `db:"type"`
-	Status    string    `db:"status"`
-	EngineID  string    `db:"engine_id"`
-	JSON      string    `db:"json"`
-	Headers   string    `db:"headers"`
-	Timestamp time.Time `db:"timestamp"`
+	ID             int64     `db:"id"`
+	ULID           string    `db:"ulid"`
+	Type           string    `db:"type"`
+	Status         string    `db:"status"`
+	EngineID       string    `db:"engine_id"`
+	EndpointCRC32  uint32    `db:"endpoint_crc32"`
+	JSON           string    `db:"json"`
+	Headers        string    `db:"headers"`
+	Timestamp      time.Time `db:"timestamp"`
 }
 
 type item struct {
-	ID        int64               `json:"id"`
-	ULID      string              `json:"ulid"`
-	EngineID  string              `json:"engine_id"`
-	JSON      json.RawMessage     `json:"json"`
-	Headers   map[string][]string `json:"headers"`
-	Timestamp time.Time           `json:"timestamp"`
+	ID             int64               `json:"id"`
+	ULID           string              `json:"ulid"`
+	EngineID       string              `json:"engine_id"`
+	EndpointCRC32  uint32              `json:"endpoint_crc32"`
+	JSON           json.RawMessage     `json:"json"`
+	Headers        map[string][]string `json:"headers"`
+	Timestamp      time.Time           `json:"timestamp"`
 }
 
 type pageResult struct {
@@ -99,6 +102,14 @@ func requestEngineID(raw []byte) string {
 	return jsonScalar(engine["id"])
 }
 
+func requestEndpointCRC32(raw []byte) uint32 {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return 0
+	}
+	return crc32.ChecksumIEEE([]byte(jsonScalar(payload["endpoint"])))
+}
+
 func jsonScalar(value json.RawMessage) string {
 	if len(value) == 0 || string(value) == "null" {
 		return ""
@@ -122,7 +133,7 @@ func toItem(r row) item {
 	if headers == nil {
 		headers = map[string][]string{}
 	}
-	return item{ID: r.ID, ULID: r.ULID, EngineID: r.EngineID, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
+	return item{ID: r.ID, ULID: r.ULID, EngineID: r.EngineID, EndpointCRC32: r.EndpointCRC32, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
 }
 
 // Store accepts any valid JSON value and records the original HTTP headers.
@@ -147,14 +158,16 @@ func Store(r *web.Request) *web.Response {
 	engineID := requestEngineID(body)
 	record := models.Request{
 		ULID: id, Type: requestType(body), Status: requestStatus(body),
-		EngineID: engineID, JSON: string(body), Headers: string(headers), Timestamp: now,
+		EngineID: engineID, EndpointCRC32: requestEndpointCRC32(body),
+		JSON: string(body), Headers: string(headers), Timestamp: now,
 	}
 	if err := model.Create(r, &record); err != nil {
 		return web.Fail(err)
 	}
 	return web.Created(toItem(row{
 		ID: record.ID, ULID: record.ULID, Type: record.Type, Status: record.Status,
-		EngineID: record.EngineID, JSON: record.JSON, Headers: record.Headers, Timestamp: record.Timestamp,
+		EngineID: record.EngineID, EndpointCRC32: record.EndpointCRC32,
+		JSON: record.JSON, Headers: record.Headers, Timestamp: record.Timestamp,
 	}))
 }
 
