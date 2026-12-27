@@ -33,5 +33,6 @@ func Configure(c *admin.Config) {
 		return admin.UserInfo{Name: u.Name, Email: u.Email}
 	}
 
+	c.Scripts = []string{"/js/admin.js"}
 	c.Resources = []admin.Resource{Users{}, Requests{}}
 }
