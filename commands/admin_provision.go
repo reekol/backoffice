@@ -62,7 +62,7 @@ func (*ProvisionAdmin) Run(ctx context.Context, c *console.Console) error {
 	}
 
 	now := time.Now().UTC()
-	if err := db.Table("groups").Upsert(ctx,
+	if _, err := db.Table("groups").Upsert(ctx,
 		[]db.Values{{"name": "Administrators", "slug": "administrators", "description": "Full access to the admin panel", "created_at": now, "updated_at": now}},
 		[]string{"slug"},
 		[]string{"name", "description", "updated_at"},
@@ -85,7 +85,7 @@ func (*ProvisionAdmin) Run(ctx context.Context, c *console.Console) error {
 		"permissions.manage",
 	}
 	for _, permission := range permissions {
-		if err := db.Table("permissions").Upsert(ctx,
+		if _, err := db.Table("permissions").Upsert(ctx,
 			[]db.Values{{"name": permission, "created_at": now, "updated_at": now}},
 			[]string{"name"},
 			[]string{"updated_at"},
