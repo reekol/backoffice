@@ -33,20 +33,26 @@ func PermissionOptions() []field.Option {
 	return options
 }
 
-// IsAdministrator reports whether a user belongs to the protected Admin role.
+// IsSuperAdmin reports whether a user is the single account configured through ADMIN_EMAIL.
+func IsSuperAdmin(ctx context.Context, userID int64) (bool, error) {
+	configuredEmail := strings.TrimSpace(os.Getenv("ADMIN_EMAIL"))
+	if configuredEmail == "" {
+		return false, nil
+	}
+
+	users, err := model.Query[models.User]().WhereEq("id", userID).Limit(1).Get(ctx)
+	if err != nil {
+		return false, err
+	}
+	return len(users) > 0 && strings.EqualFold(strings.TrimSpace(users[0].Email), configuredEmail), nil
+}
+
+// IsAdministrator reports whether a user belongs to the protected Administrators role
+// or is the configured Super Admin account.
 func IsAdministrator(ctx context.Context, userID int64) (bool, error) {
-	// The account configured for admin:provision is the protected administrator.
-	// Recognize it directly as a safety net if the group_user pivot is missing
-	// or was not persisted correctly during provisioning.
-	configuredEmail := strings.ToLower(strings.TrimSpace(os.Getenv("ADMIN_EMAIL")))
-	if configuredEmail != "" {
-		users, err := model.Query[models.User]().WhereEq("id", userID).Limit(1).Get(ctx)
-		if err != nil {
-			return false, err
-		}
-		if len(users) > 0 && strings.EqualFold(strings.TrimSpace(users[0].Email), configuredEmail) {
-			return true, nil
-		}
+	isSuperAdmin, err := IsSuperAdmin(ctx, userID)
+	if err != nil || isSuperAdmin {
+		return isSuperAdmin, err
 	}
 
 	groupIDs, err := db.Table("group_user").WhereEq("user_id", userID).Pluck[int64](ctx, "group_id")
