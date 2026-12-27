@@ -78,7 +78,16 @@ func (Users) Can(r *web.Request, op admin.Op, user *models.User) error {
 			return err
 		}
 		if isAdmin && op != admin.OpView {
-			return auth.Allow(false)
+			// Only the configured Super Admin may modify accounts in the
+			// protected Administrators role. Other administrators remain
+			// restricted from changing each other's access.
+			isSuperAdmin, err := access.IsSuperAdmin(r, current.ID)
+			if err != nil {
+				return err
+			}
+			if !isSuperAdmin {
+				return auth.Allow(false)
+			}
 		}
 	}
 	allowed, err := access.HasPermission(r, current.ID, "users."+string(op))
