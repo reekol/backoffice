@@ -8,6 +8,7 @@ type Request struct {
 	ULID      string    `json:"ulid"`
 	Type      string    `json:"type"`
 	Status    string    `json:"status"`
+	EngineID  string    `json:"engine_id"`
 	JSON      string    `json:"json"`
 	Headers   string    `json:"headers"`
 	Timestamp time.Time `json:"timestamp"`
