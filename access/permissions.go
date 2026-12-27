@@ -20,6 +20,7 @@ func PermissionOptions() []field.Option {
 		"users": "Users", "requests": "Requests", "groups": "Roles",
 	}
 	var options []field.Option
+	options = append(options, field.Option{Value: "admin:access", Label: "Admin panel — Access"})
 	for _, resource := range resources {
 		for _, operation := range operations {
 			if resource == "requests" && operation == "create" { continue }
