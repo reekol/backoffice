@@ -9,6 +9,7 @@ import (
 	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
+	"github.com/tungstengo/tungsten/admin/filter"
 
 	"app/models"
 )
@@ -37,6 +38,18 @@ func (Requests) Table() []column.Column {
 		column.BelongsTo("integration_id", "integrations").Label("Integration"),
 		column.Text("endpoint_crc32").Sortable().Searchable(),
 		column.Date("timestamp").Sortable(),
+	}
+}
+
+func (Requests) Filters() []filter.Filter {
+	return []filter.Filter{
+		filter.Text("ulid"),
+		filter.Text("type"),
+		filter.Text("status"),
+		filter.Text("engine_id"),
+		filter.BelongsTo("integration_id", "integrations"),
+		filter.Text("endpoint_crc32"),
+		filter.DateRange("timestamp"),
 	}
 }
 
