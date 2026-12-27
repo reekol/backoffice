@@ -2,8 +2,8 @@ package requests
 
 import (
 	"crypto/rand"
-	"math/big"
 	"encoding/json"
+	"math/big"
 	"net/http"
 	"strconv"
 	"strings"
