@@ -6,6 +6,13 @@ import (
 	"go.laravel.com/schema"
 )
 
+func createIntegrationsAndEndpoints(ctx context.Context) error {
+	if err := createIntegrationsTable(ctx); err != nil {
+		return err
+	}
+	return createEndpointsTable(ctx)
+}
+
 func createIntegrationsTable(ctx context.Context) error {
 	return schema.Create(ctx, "integrations", func(table *schema.Blueprint) {
 		table.ID()
