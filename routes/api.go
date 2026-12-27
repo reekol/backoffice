@@ -5,10 +5,16 @@ import (
 	"go.laravel.com/config"
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
+
+	"app/handlers/requests"
 )
 
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
+	route.Post("/requests", requests.Store)
+	route.Get("/requests", requests.Index)
+	route.Get("/requests/{ulid}", requests.Show)
+	route.Delete("/requests/{ulid}", requests.Destroy)
 }
 
 func version(*web.Request) *web.Response {
