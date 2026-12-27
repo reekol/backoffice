@@ -91,10 +91,13 @@
             if (!resources.includes(resource)) resources.push(resource);
             labels[resource] = String(option.label || resource).split(" — ")[0];
         }
-        const toggle = (permission, checked) => {
+        const toggle = (permission, checked) => toggleMany([permission], checked);
+        const toggleMany = (permissions, checked) => {
             const next = new Set(selectedSet);
-            if (checked) next.add(permission);
-            else next.delete(permission);
+            for (const permission of permissions) {
+                if (checked) next.add(permission);
+                else next.delete(permission);
+            }
             onChange(options.map((option) => String(option.value)).filter((key) => next.has(key)));
         };
         const thStyle = { padding: "8px 10px", color: "var(--color-ink-muted)", fontSize: "12px", fontWeight: 600, textAlign: "center", whiteSpace: "nowrap" };
@@ -112,7 +115,7 @@
                     return h("tr", { key: resource },
                         h("td", { style: Object.assign({}, tdStyle, { textAlign: "left", fontWeight: 600, whiteSpace: "nowrap" }) },
                             h("label", { className: "inline-flex items-center gap-2" },
-                                h("input", { type: "checkbox", checked: all, ref: (node) => { if (node) node.indeterminate = some && !all; }, onChange: (event) => keys.forEach((key) => toggle(key, event.target.checked)) }),
+                                h("input", { type: "checkbox", checked: all, ref: (node) => { if (node) node.indeterminate = some && !all; }, onChange: (event) => toggleMany(keys, event.target.checked) }),
                                 labels[resource] || resource
                             )
                         ),
