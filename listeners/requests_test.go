@@ -1,6 +1,7 @@
 package listeners_test
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -92,7 +93,7 @@ func TestRequestStatsRequireNumericStatusOne(t *testing.T) {
 	assertStatMissing(t, client.Context(), "stats.Example.2026-12.eur.withdrawals")
 }
 
-func assertStatValue(t *testing.T, ctx interface{ Done() <-chan struct{} }, name string, want float64) {
+func assertStatValue(t *testing.T, ctx context.Context, name string, want float64) {
 	t.Helper()
 	rows, err := db.Table("stats").WhereEq("name", name).Get[models.Stats](ctx)
 	if err != nil {
