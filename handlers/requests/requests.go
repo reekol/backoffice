@@ -18,6 +18,7 @@ type row struct {
 	ULID      string    `db:"ulid"`
 	Type      string    `db:"type"`
 	Status    string    `db:"status"`
+	EngineID  string    `db:"engine_id"`
 	JSON      string    `db:"json"`
 	Headers   string    `db:"headers"`
 	Timestamp time.Time `db:"timestamp"`
@@ -26,6 +27,7 @@ type row struct {
 type item struct {
 	ID        int64               `json:"id"`
 	ULID      string              `json:"ulid"`
+	EngineID  string              `json:"engine_id"`
 	JSON      json.RawMessage     `json:"json"`
 	Headers   map[string][]string `json:"headers"`
 	Timestamp time.Time           `json:"timestamp"`
@@ -67,15 +69,7 @@ func requestType(raw []byte) string {
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return ""
 	}
-	value, ok := payload["type"]
-	if !ok || string(value) == "null" {
-		return ""
-	}
-	var text string
-	if err := json.Unmarshal(value, &text); err == nil {
-		return text
-	}
-	return strings.TrimSpace(string(value))
+	return jsonScalar(payload["type"])
 }
 
 func requestStatus(raw []byte) string {
@@ -83,8 +77,23 @@ func requestStatus(raw []byte) string {
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return ""
 	}
-	value, ok := payload["status"]
-	if !ok || string(value) == "null" {
+	return jsonScalar(payload["status"])
+}
+
+func requestEngineID(raw []byte) string {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return ""
+	}
+	var engine map[string]json.RawMessage
+	if err := json.Unmarshal(payload["engine"], &engine); err != nil {
+		return ""
+	}
+	return jsonScalar(engine["id"])
+}
+
+func jsonScalar(value json.RawMessage) string {
+	if len(value) == 0 || string(value) == "null" {
 		return ""
 	}
 	var text string
@@ -106,7 +115,7 @@ func toItem(r row) item {
 	if headers == nil {
 		headers = map[string][]string{}
 	}
-	return item{ID: r.ID, ULID: r.ULID, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
+	return item{ID: r.ID, ULID: r.ULID, EngineID: r.EngineID, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
 }
 
 // Store accepts any valid JSON value and records the original HTTP headers.
@@ -128,13 +137,14 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
+	engineID := requestEngineID(body)
 	insertedID, err := db.Table("requests").InsertGetID(r, db.Values{
-		"ulid": id, "type": requestType(body), "status": requestStatus(body), "json": string(body), "headers": string(headers), "timestamp": now,
+		"ulid": id, "type": requestType(body), "status": requestStatus(body), "engine_id": engineID, "json": string(body), "headers": string(headers), "timestamp": now,
 	})
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.Created(toItem(row{ID: insertedID, ULID: id, JSON: string(body), Headers: string(headers), Timestamp: now}))
+	return web.Created(toItem(row{ID: insertedID, ULID: id, EngineID: engineID, JSON: string(body), Headers: string(headers), Timestamp: now}))
 }
 
 // Index returns requests newest-first. Optional from/to filters are RFC3339 timestamps.
