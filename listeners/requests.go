@@ -106,6 +106,16 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 		}
 	}
 
+	// Withdrawals represent bets and deposits represent wins, so GGR is
+	// bets minus wins. Applying the same signed contribution keeps it in
+	// sync when requests are created, updated, or deleted.
+	ggr := withdrawal - deposit
+	if ggr != 0 {
+		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.ggr", integration.Name, month.Format("2006-01")), month, ggr*direction); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 
