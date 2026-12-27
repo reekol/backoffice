@@ -2,6 +2,8 @@ package panel
 
 import (
 	"go.laravel.com/auth"
+
+	"app/access"
 	"go.laravel.com/web"
 
 	"github.com/tungstengo/tungsten/admin"
@@ -52,9 +54,11 @@ func (Requests) Detail() []column.Column {
 }
 
 // Can keeps request creation in the API while allowing admin edits and deletes.
-func (Requests) Can(_ *web.Request, op admin.Op, _ *models.Request) error {
-	if op == admin.OpCreate {
-		return auth.Allow(false)
-	}
-	return nil
+func (Requests) Can(r *web.Request, op admin.Op, _ *models.Request) error {
+	if op == admin.OpCreate { return auth.Allow(false) }
+	u := models.CurrentUser(r)
+	if u == nil { return auth.Allow(false) }
+	allowed, err := access.HasPermission(r, u.ID, "requests."+string(op))
+	if err != nil { return err }
+	return auth.Allow(allowed)
 }
