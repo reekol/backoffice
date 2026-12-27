@@ -10,6 +10,7 @@ type Integration struct {
 	DateFrom  time.Time `json:"date_from"`
 	DateTo    time.Time `json:"date_to"`
 	Active    bool      `json:"active"`
+	Hold      float64   `json:"hold"`
 	Endpoints []Endpoint `json:"endpoints,omitzero" model:"has_many"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
