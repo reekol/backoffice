@@ -34,6 +34,7 @@ func (Requests) Table() []column.Column {
 		column.Text("type").Sortable().Searchable(),
 		column.Text("status").Sortable().Searchable(),
 		column.Text("engine_id").Sortable().Searchable(),
+		column.BelongsTo("integration_id", "integrations").Label("Integration"),
 		column.Text("endpoint_crc32").Sortable().Searchable(),
 		column.Date("timestamp").Sortable(),
 	}
@@ -58,6 +59,7 @@ func (Requests) Detail() []column.Column {
 		column.Text("type"),
 		column.Text("status"),
 		column.Text("engine_id"),
+		column.BelongsTo("integration_id", "integrations").Label("Integration"),
 		column.Text("endpoint_crc32"),
 		column.Date("timestamp"),
 		column.Text("json"),

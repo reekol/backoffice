@@ -29,13 +29,22 @@ func (e *Endpoint) Creating(_ context.Context) error {
 	return nil
 }
 
-// Updating keeps CRC32 in sync even when a caller changes URL or submits CRC32 directly.
-func (e *Endpoint) Updating(_ context.Context, values db.Values) error {
+// Updating keeps CRC32 in sync and follows integration changes in captured requests.
+func (e *Endpoint) Updating(ctx context.Context, values db.Values) error {
 	url := e.URL
 	if newURL, ok := values["url"].(string); ok {
 		url = newURL
 	}
 	values["crc32"] = endpointURLCRC32(url)
+
+	if integrationID, ok := values["integration_id"].(int64); ok && integrationID != e.IntegrationID {
+		if _, err := db.Table("requests").
+			WhereEq("endpoint_crc32", e.CRC32).
+			Update(ctx, db.Values{"integration_id": integrationID}); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 

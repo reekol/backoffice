@@ -18,4 +18,5 @@ var All = []db.Migration{
 	{Name: "20261227080000_add_request_endpoint_crc32", Run: addRequestEndpointCRC32},
 	{Name: "20261227090000_add_endpoint_crc32", Run: addEndpointCRC32},
 	{Name: "20261227100000_add_unique_endpoint_crc32_and_url", Run: addUniqueEndpointCRC32AndURL},
+	{Name: "20261227110000_add_request_integration_id", Run: addRequestIntegrationID},
 }
