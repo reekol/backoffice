@@ -75,7 +75,7 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if len(body) == 0 || !json.Valid(body) {
-		return web.JSONStatus(http.StatusBadRequest, map[string]string{"error": "request body must contain valid JSON"})
+		return jsonError(http.StatusBadRequest, "request body must contain valid JSON")
 	}
 
 	now := time.Now().UTC()
@@ -93,7 +93,7 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	return web.JSON(toItem(row{ID: insertedID, ULID: id, JSON: string(body), Headers: string(headers), Timestamp: now}))
+	return web.Created(toItem(row{ID: insertedID, ULID: id, JSON: string(body), Headers: string(headers), Timestamp: now}))
 }
 
 // Index returns requests newest-first. Optional from/to filters are RFC3339 timestamps.
@@ -108,14 +108,14 @@ func Index(r *web.Request) *web.Response {
 	if raw := r.URL.Query().Get("from"); raw != "" {
 		from, err := time.Parse(time.RFC3339, raw)
 		if err != nil {
-			return web.JSONStatus(http.StatusBadRequest, map[string]string{"error": "from must be an RFC3339 timestamp"})
+			return jsonError(http.StatusBadRequest, "from must be an RFC3339 timestamp")
 		}
 		query = query.Where("timestamp", ">=", from.UTC())
 	}
 	if raw := r.URL.Query().Get("to"); raw != "" {
 		to, err := time.Parse(time.RFC3339, raw)
 		if err != nil {
-			return web.JSONStatus(http.StatusBadRequest, map[string]string{"error": "to must be an RFC3339 timestamp"})
+			return jsonError(http.StatusBadRequest, "to must be an RFC3339 timestamp")
 		}
 		query = query.Where("timestamp", "<=", to.UTC())
 	}
@@ -142,7 +142,7 @@ func Show(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if len(rows) == 0 {
-		return web.JSONStatus(http.StatusNotFound, map[string]string{"error": "request not found"})
+		return web.Fail(&web.Error{Status: http.StatusNotFound, Message: "request not found"})
 	}
 	return web.JSON(toItem(rows[0]))
 }
@@ -170,3 +170,7 @@ func positiveInt(raw string, fallback int) int {
 	return n
 }
 
+
+func jsonError(status int, message string) *web.Response {
+	return web.Fail(&web.Error{Status: status, Message: message})
+}
