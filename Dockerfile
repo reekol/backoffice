@@ -61,4 +61,4 @@ USER app
 
 EXPOSE 8080
 
-CMD ["sh", "-c", "./app migrate --force && exec ./app"]
+CMD ["sh", "-c", "./app migrate --force && ./app admin:provision && exec ./app"]
