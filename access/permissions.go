@@ -3,9 +3,11 @@ package access
 import (
 	"context"
 	"encoding/json"
+	"os"
 	"strings"
 
 	"go.laravel.com/db"
+	"go.laravel.com/model"
 	"github.com/tungstengo/tungsten/admin/field"
 
 	"app/models"
@@ -33,6 +35,20 @@ func PermissionOptions() []field.Option {
 
 // IsAdministrator reports whether a user belongs to the protected Admin role.
 func IsAdministrator(ctx context.Context, userID int64) (bool, error) {
+	// The account configured for admin:provision is the protected administrator.
+	// Recognize it directly as a safety net if the group_user pivot is missing
+	// or was not persisted correctly during provisioning.
+	configuredEmail := strings.ToLower(strings.TrimSpace(os.Getenv("ADMIN_EMAIL")))
+	if configuredEmail != "" {
+		users, err := model.Query[models.User]().WhereEq("id", userID).Limit(1).Get(ctx)
+		if err != nil {
+			return false, err
+		}
+		if len(users) > 0 && strings.EqualFold(strings.TrimSpace(users[0].Email), configuredEmail) {
+			return true, nil
+		}
+	}
+
 	groupIDs, err := db.Table("group_user").WhereEq("user_id", userID).Pluck[int64](ctx, "group_id")
 	if err != nil || len(groupIDs) == 0 {
 		return false, err
