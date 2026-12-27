@@ -106,14 +106,33 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 		}
 	}
 
-	ggr := withdrawal - deposit
-	if ggr != 0 {
-		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.ggr", integration.Name, month.Format("2006-01")), month, ggr*direction); err != nil {
-			return err
-		}
+	depositsName := fmt.Sprintf("stats.%s.%s.eur.deposits", integration.Name, month.Format("2006-01"))
+	withdrawalsName := fmt.Sprintf("stats.%s.%s.eur.withdrawals", integration.Name, month.Format("2006-01"))
+	ggrName := fmt.Sprintf("stats.%s.%s.eur.ggr", integration.Name, month.Format("2006-01"))
+
+	deposits, err := db.Table("stats").WhereEq("name", depositsName).Get[models.Stats](ctx)
+	if err != nil {
+		return err
+	}
+	withdrawals, err := db.Table("stats").WhereEq("name", withdrawalsName).Get[models.Stats](ctx)
+	if err != nil {
+		return err
 	}
 
-	return nil
+	var depositTotal, withdrawalTotal float64
+	if len(deposits) > 0 {
+		depositTotal = deposits[0].Value
+	}
+	if len(withdrawals) > 0 {
+		withdrawalTotal = withdrawals[0].Value
+	}
+
+	_, err = db.Table("stats").UpsertSet(ctx,
+		[]db.Values{{"name": ggrName, "value": withdrawalTotal - depositTotal, "time": month}},
+		[]string{"name"},
+		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time")},
+	)
+	return err
 }
 
 func adjustStat(ctx context.Context, name string, month time.Time, delta float64) error {
