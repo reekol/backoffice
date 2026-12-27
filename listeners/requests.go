@@ -2,27 +2,169 @@ package listeners
 
 import (
 	"context"
+	"encoding/json"
+	"fmt"
 	"log/slog"
+	"math"
+	"strconv"
+	"strings"
+	"time"
 
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
 )
 
 // OnRequestCreate runs after a Request model has been created.
-func OnRequestCreate(_ context.Context, event model.Created[models.Request]) error {
-	slog.Info("request created", "id", event.Model.ID, "ulid", event.Model.ULID, "type", event.Model.Type, "status", event.Model.Status, "engine_id", event.Model.EngineID)
+func OnRequestCreate(ctx context.Context, event model.Created[models.Request]) error {
+	request := event.Model
+	slog.InfoContext(ctx, "request created", "id", request.ID, "ulid", request.ULID, "type", request.Type, "status", request.Status, "engine_id", request.EngineID)
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		return adjustRequestStats(ctx, request, 1)
+	})
+}
+
+// OnRequestUpdate reverses the previous contribution and applies the updated
+// request values, including changes to its JSON, integration, or timestamp.
+func OnRequestUpdate(ctx context.Context, event model.Updated[models.Request]) error {
+	request := event.Model
+	slog.InfoContext(ctx, "request updated", "id", request.ID, "ulid", request.ULID, "type", request.Type, "status", request.Status, "engine_id", request.EngineID)
+
+	previous := request
+	relevant := false
+	for _, change := range event.Changes {
+		switch change.Column {
+		case "json":
+			previous.JSON = change.Old.(string)
+			relevant = true
+		case "integration_id":
+			previous.IntegrationID = cloneIntegrationID(change.Old)
+			relevant = true
+		case "timestamp":
+			previous.Timestamp = change.Old.(time.Time)
+			relevant = true
+		}
+	}
+	if !relevant {
+		return nil
+	}
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		if err := adjustRequestStats(ctx, previous, -1); err != nil {
+			return err
+		}
+		return adjustRequestStats(ctx, request, 1)
+	})
+}
+
+// OnRequestDelete removes the deleted request's contribution from Stats.
+func OnRequestDelete(ctx context.Context, event model.Deleted[models.Request]) error {
+	request := event.Model
+	slog.InfoContext(ctx, "request deleted", "id", request.ID, "ulid", request.ULID, "type", request.Type, "status", request.Status, "engine_id", request.EngineID)
+
+	return db.Transaction(ctx, func(ctx context.Context) error {
+		return adjustRequestStats(ctx, request, -1)
+	})
+}
+
+func cloneIntegrationID(value any) *int64 {
+	if value == nil {
+		return nil
+	}
+	id, ok := value.(*int64)
+	if !ok || id == nil {
+		return nil
+	}
+	cloned := *id
+	return &cloned
+}
+
+func adjustRequestStats(ctx context.Context, request models.Request, direction float64) error {
+	deposit, withdrawal, eligible := requestAmounts(request.JSON)
+	if !eligible || request.IntegrationID == nil || request.Timestamp.IsZero() {
+		return nil
+	}
+
+	integration, err := model.Query[models.Integration]().
+		WhereEq("id", *request.IntegrationID).
+		First(ctx)
+	if err != nil {
+		return err
+	}
+
+	month := time.Date(request.Timestamp.UTC().Year(), request.Timestamp.UTC().Month(), 1, 0, 0, 0, 0, time.UTC)
+	if deposit != 0 {
+		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.deposits", integration.Name, month.Format("2006-01")), month, deposit*direction); err != nil {
+			return err
+		}
+	}
+	if withdrawal != 0 {
+		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.withdrawals", integration.Name, month.Format("2006-01")), month, withdrawal*direction); err != nil {
+			return err
+		}
+	}
+
 	return nil
 }
 
-// OnRequestUpdate runs after a Request model has been updated.
-func OnRequestUpdate(_ context.Context, event model.Updated[models.Request]) error {
-	slog.Info("request updated", "id", event.Model.ID, "ulid", event.Model.ULID, "type", event.Model.Type, "status", event.Model.Status, "engine_id", event.Model.EngineID)
-	return nil
+func adjustStat(ctx context.Context, name string, month time.Time, delta float64) error {
+	_, err := db.Table("stats").UpsertSet(ctx,
+		[]db.Values{{
+			"name":  name,
+			"value": delta,
+			"time":  month,
+		}},
+		[]string{"name"},
+		db.Values{
+			"value": db.Raw("stats.value + ?", db.Excluded("value")),
+		},
+	)
+	return err
 }
 
-// OnRequestDelete runs after a Request model has been deleted.
-func OnRequestDelete(_ context.Context, event model.Deleted[models.Request]) error {
-	slog.Info("request deleted", "id", event.Model.ID, "ulid", event.Model.ULID, "type", event.Model.Type, "status", event.Model.Status, "engine_id", event.Model.EngineID)
-	return nil
+// requestAmounts accepts only a numeric top-level status equal to 1. Amounts
+// may be JSON numbers or numeric strings; absent or invalid amounts are zero.
+func requestAmounts(raw string) (deposit, withdrawal float64, eligible bool) {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal([]byte(raw), &payload); err != nil {
+		return 0, 0, false
+	}
+
+	var status json.Number
+	if err := json.Unmarshal(payload["status"], &status); err != nil {
+		return 0, 0, false
+	}
+	statusValue, err := status.Float64()
+	if err != nil || statusValue != 1 {
+		return 0, 0, false
+	}
+
+	return jsonAmount(payload["deposit_eur"]), jsonAmount(payload["withdraw_eur"]), true
+}
+
+func jsonAmount(raw json.RawMessage) float64 {
+	if len(raw) == 0 || string(raw) == "null" {
+		return 0
+	}
+
+	var number json.Number
+	if err := json.Unmarshal(raw, &number); err == nil {
+		value, err := number.Float64()
+		if err == nil && !math.IsNaN(value) && !math.IsInf(value, 0) {
+			return value
+		}
+		return 0
+	}
+
+	var text string
+	if err := json.Unmarshal(raw, &text); err != nil {
+		return 0
+	}
+	value, err := strconv.ParseFloat(strings.TrimSpace(text), 64)
+	if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+		return 0
+	}
+	return value
 }
