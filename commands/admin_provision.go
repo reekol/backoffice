@@ -58,7 +58,17 @@ func (*ProvisionAdmin) Run(ctx context.Context, c *console.Console) error {
 		c.Successf("Created administrator account %s.", email)
 	} else {
 		user = users[0]
-		c.Line("Administrator account already exists; its name and password were left unchanged.")
+		hashed, err := hash.Make(ctx, password)
+		if err != nil {
+			return fmt.Errorf("hash administrator password: %w", err)
+		}
+		if err := model.Update(ctx, &user, db.Values{
+			"name":     name,
+			"password": hashed,
+		}); err != nil {
+			return fmt.Errorf("update administrator credentials: %w", err)
+		}
+		c.Successf("Updated administrator credentials from environment for %s.", email)
 	}
 
 	now := time.Now().UTC()
