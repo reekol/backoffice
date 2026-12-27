@@ -22,7 +22,10 @@ func OnRequestCreate(ctx context.Context, event model.Created[models.Request]) e
 	slog.InfoContext(ctx, "request created", "id", request.ID, "ulid", request.ULID, "type", request.Type, "status", request.Status, "engine_id", request.EngineID)
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		return adjustRequestStats(ctx, request, 1)
+		if err := adjustRequestStats(ctx, request, 1); err != nil {
+			return err
+		}
+		return markRequestStatsAccounted(ctx, request.ID)
 	})
 }
 
@@ -52,10 +55,17 @@ func OnRequestUpdate(ctx context.Context, event model.Updated[models.Request]) e
 	}
 
 	return db.Transaction(ctx, func(ctx context.Context) error {
-		if err := adjustRequestStats(ctx, previous, -1); err != nil {
+		// Requests that existed before stats tracking was deployed have not
+		// contributed to Stats, so their previous values must not be reversed.
+		if request.StatsAccounted {
+			if err := adjustRequestStats(ctx, previous, -1); err != nil {
+				return err
+			}
+		}
+		if err := adjustRequestStats(ctx, request, 1); err != nil {
 			return err
 		}
-		return adjustRequestStats(ctx, request, 1)
+		return markRequestStatsAccounted(ctx, request.ID)
 	})
 }
 
@@ -64,9 +74,20 @@ func OnRequestDelete(ctx context.Context, event model.Deleted[models.Request]) e
 	request := event.Model
 	slog.InfoContext(ctx, "request deleted", "id", request.ID, "ulid", request.ULID, "type", request.Type, "status", request.Status, "engine_id", request.EngineID)
 
+	if !request.StatsAccounted {
+		return nil
+	}
+
 	return db.Transaction(ctx, func(ctx context.Context) error {
 		return adjustRequestStats(ctx, request, -1)
 	})
+}
+
+func markRequestStatsAccounted(ctx context.Context, requestID int64) error {
+	_, err := db.Table("requests").
+		WhereEq("id", requestID).
+		Update(ctx, db.Values{"stats_accounted": true})
+	return err
 }
 
 func cloneIntegrationID(value any) *int64 {
