@@ -7,6 +7,7 @@ type Request struct {
 	ID        int64     `json:"id"`
 	ULID      string    `json:"ulid"`
 	Type      string    `json:"type"`
+	Status    string    `json:"status"`
 	JSON      string    `json:"json"`
 	Headers   string    `json:"headers"`
 	Timestamp time.Time `json:"timestamp"`
