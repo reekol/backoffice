@@ -85,8 +85,12 @@ func requestEngineID(raw []byte) string {
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return ""
 	}
+	var state map[string]json.RawMessage
+	if err := json.Unmarshal(payload["state"], &state); err != nil {
+		return ""
+	}
 	var engine map[string]json.RawMessage
-	if err := json.Unmarshal(payload["engine"], &engine); err != nil {
+	if err := json.Unmarshal(state["engine"], &engine); err != nil {
 		return ""
 	}
 	return jsonScalar(engine["id"])
