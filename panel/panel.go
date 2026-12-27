@@ -6,7 +6,8 @@ import (
 	"go.laravel.com/web"
 
 	"github.com/tungstengo/tungsten/admin"
-	"github.com/tungstengo/tungsten/plugins/calendar"
+	"github.com/tungstengo/tungsten/admin/page"
+	"github.com/tungstengo/tungsten/admin/widget"
 
 	"app/access"
 	"app/models"
@@ -36,8 +37,11 @@ func Configure(c *admin.Config) {
 
 	c.Scripts = []string{"/js/admin.js"}
 	c.ActivityLog = true
-	c.Plugins = []admin.Plugin{
-		calendar.New().Show("requests", "timestamp").Title("integration_id"),
+	c.Pages = []page.Page{
+		page.New("requests-calendar", "Requests Calendar").
+			Icon("calendar").
+			Group("Monitoring").
+			Blocks(page.Widgets(widget.Custom("Requests", "requests-calendar", requestsCalendarData))),
 	}
 	c.Resources = []admin.Resource{Users{}, Groups{}, Requests{}, Stats{}, Integrations{}, Endpoints{}}
 }
