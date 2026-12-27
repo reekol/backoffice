@@ -2,7 +2,7 @@ package requests
 
 import (
 	"crypto/rand"
-	"encoding/base32"
+	"math/big"
 	"encoding/json"
 	"net/http"
 	"strconv"
@@ -36,8 +36,6 @@ type pageResult struct {
 	Total   int    `json:"total"`
 }
 
-var ulidEncoding = base32.NewEncoding("0123456789ABCDEFGHJKMNPQRSTVWXYZ").WithPadding(base32.NoPadding)
-
 func newULID(now time.Time) (string, error) {
 	var raw [16]byte
 	ms := uint64(now.UnixMilli())
@@ -50,7 +48,16 @@ func newULID(now time.Time) (string, error) {
 	if _, err := rand.Read(raw[6:]); err != nil {
 		return "", err
 	}
-	return ulidEncoding.EncodeToString(raw[:]), nil
+	const alphabet = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
+	value := new(big.Int).SetBytes(raw[:])
+	encoded := make([]byte, 26)
+	mask := big.NewInt(31)
+	for i := len(encoded) - 1; i >= 0; i-- {
+		digit := new(big.Int).And(value, mask).Int64()
+		encoded[i] = alphabet[digit]
+		value.Rsh(value, 5)
+	}
+	return string(encoded), nil
 }
 
 func toItem(r row) item {
@@ -154,7 +161,7 @@ func Destroy(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	if deleted == 0 {
-		return web.JSONStatus(http.StatusNotFound, map[string]string{"error": "request not found"})
+		return jsonError(http.StatusNotFound, "request not found")
 	}
 	return web.JSON(map[string]any{"deleted": true, "ulid": ulid})
 }
@@ -169,7 +176,6 @@ func positiveInt(raw string, fallback int) int {
 	}
 	return n
 }
-
 
 func jsonError(status int, message string) *web.Response {
 	return web.Fail(&web.Error{Status: status, Message: message})
