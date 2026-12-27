@@ -24,13 +24,14 @@ func (Requests) Meta() admin.Meta {
 		Icon:        "activity",
 		Group:       "Monitoring",
 		DefaultSort: "-timestamp",
-		Search:      []string{"ulid"},
+		Search:      []string{"ulid", "type"},
 	}
 }
 
 func (Requests) Table() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Sortable().Searchable(),
+		column.Text("type").Sortable().Searchable(),
 		column.Date("timestamp").Sortable(),
 	}
 }
@@ -38,6 +39,7 @@ func (Requests) Table() []column.Column {
 func (Requests) Form() []field.Field {
 	return []field.Field{
 		field.Text("ulid").ReadOnly(),
+		field.Text("type").ReadOnly(),
 		field.Textarea("json").Required().Component("json-editor"),
 		field.Textarea("headers").Component("json-editor"),
 		field.DateTime("timestamp").Required(),
@@ -47,6 +49,7 @@ func (Requests) Form() []field.Field {
 func (Requests) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid"),
+		column.Text("type"),
 		column.Date("timestamp"),
 		column.Text("json"),
 		column.Text("headers"),
@@ -55,10 +58,16 @@ func (Requests) Detail() []column.Column {
 
 // Can keeps request creation in the API while allowing admin edits and deletes.
 func (Requests) Can(r *web.Request, op admin.Op, _ *models.Request) error {
-	if op == admin.OpCreate { return auth.Allow(false) }
+	if op == admin.OpCreate {
+		return auth.Allow(false)
+	}
 	u := models.CurrentUser(r)
-	if u == nil { return auth.Allow(false) }
+	if u == nil {
+		return auth.Allow(false)
+	}
 	allowed, err := access.HasPermission(r, u.ID, "requests."+string(op))
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	return auth.Allow(allowed)
 }
