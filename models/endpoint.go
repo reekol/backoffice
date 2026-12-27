@@ -18,6 +18,7 @@ type Endpoint struct {
 	URL           string       `json:"url"`
 	CRC32         string       `json:"crc32"`
 	Active        bool         `json:"active"`
+	Requests      []Request    `json:"requests,omitzero" model:"has_many,foreign_key=endpoint_crc32,local_key=crc32"`
 	CreatedAt     time.Time    `json:"created_at"`
 	UpdatedAt     time.Time    `json:"updated_at"`
 }
