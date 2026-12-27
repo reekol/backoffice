@@ -22,6 +22,7 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 		DateFrom: now.AddDate(0, -1, 0),
 		DateTo:   now.AddDate(1, 0, 0),
 		Active:   true,
+		Hold:     20,
 	}
 	if err := model.Create(client.Context(), &integration); err != nil {
 		t.Fatal(err)
@@ -40,6 +41,7 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.deposits", 12.5)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.withdrawals", 3)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.ggr", -9.5)
+	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.hold", -1.9)
 
 	updated := request
 	updated.JSON = `{"status":1,"deposit_eur":20,"withdraw_eur":1.25}`
@@ -57,9 +59,11 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.deposits", 0)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.withdrawals", 0)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.ggr", 0)
+	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.hold", 0)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.deposits", 20)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.withdrawals", 1.25)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.ggr", -18.75)
+	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.hold", -3.75)
 
 	if err := listeners.OnRequestDelete(client.Context(), model.Deleted[models.Request]{Model: updated}); err != nil {
 		t.Fatal(err)
@@ -67,6 +71,7 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.deposits", 0)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.withdrawals", 0)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.ggr", 0)
+	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.hold", 0)
 }
 
 func TestRequestStatsRequireNumericStatusOne(t *testing.T) {
