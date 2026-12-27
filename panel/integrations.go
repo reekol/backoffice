@@ -32,6 +32,7 @@ func (Integrations) Table() []column.Column {
 		column.Date("date_from").Sortable(),
 		column.Date("date_to").Sortable(),
 		column.Boolean("active"),
+		column.Text("hold"),
 	}
 }
 
@@ -42,6 +43,7 @@ func (Integrations) Form() []field.Field {
 		field.DateTime("date_from").Required(),
 		field.DateTime("date_to").Required(),
 		field.Toggle("active"),
+		field.Number("hold"),
 	}
 }
 
