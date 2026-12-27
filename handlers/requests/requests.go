@@ -3,6 +3,7 @@ package requests
 import (
 	"crypto/rand"
 	"encoding/json"
+	"fmt"
 	"hash/crc32"
 	"math/big"
 	"net/http"
@@ -18,25 +19,25 @@ import (
 )
 
 type row struct {
-	ID             int64     `db:"id"`
-	ULID           string    `db:"ulid"`
-	Type           string    `db:"type"`
-	Status         string    `db:"status"`
-	EngineID       string    `db:"engine_id"`
-	EndpointCRC32  uint32    `db:"endpoint_crc32"`
-	JSON           string    `db:"json"`
-	Headers        string    `db:"headers"`
-	Timestamp      time.Time `db:"timestamp"`
+	ID            int64     `db:"id"`
+	ULID          string    `db:"ulid"`
+	Type          string    `db:"type"`
+	Status        string    `db:"status"`
+	EngineID      string    `db:"engine_id"`
+	EndpointCRC32 string    `db:"endpoint_crc32"`
+	JSON          string    `db:"json"`
+	Headers       string    `db:"headers"`
+	Timestamp     time.Time `db:"timestamp"`
 }
 
 type item struct {
-	ID             int64               `json:"id"`
-	ULID           string              `json:"ulid"`
-	EngineID       string              `json:"engine_id"`
-	EndpointCRC32  uint32              `json:"endpoint_crc32"`
-	JSON           json.RawMessage     `json:"json"`
-	Headers        map[string][]string `json:"headers"`
-	Timestamp      time.Time           `json:"timestamp"`
+	ID            int64               `json:"id"`
+	ULID          string              `json:"ulid"`
+	EngineID      string              `json:"engine_id"`
+	EndpointCRC32 string              `json:"endpoint_crc32"`
+	JSON          json.RawMessage     `json:"json"`
+	Headers       map[string][]string `json:"headers"`
+	Timestamp     time.Time           `json:"timestamp"`
 }
 
 type pageResult struct {
@@ -102,12 +103,12 @@ func requestEngineID(raw []byte) string {
 	return jsonScalar(engine["id"])
 }
 
-func requestEndpointCRC32(raw []byte) uint32 {
+func requestEndpointCRC32(raw []byte) string {
 	var payload map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &payload); err != nil {
-		return 0
+		return ""
 	}
-	return crc32.ChecksumIEEE([]byte(jsonScalar(payload["endpoint"])))
+	return fmt.Sprintf("%08x", crc32.ChecksumIEEE([]byte(jsonScalar(payload["endpoint"]))))
 }
 
 func jsonScalar(value json.RawMessage) string {
