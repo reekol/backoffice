@@ -9,8 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"go.laravel.com/db"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
+
+	"app/models"
 )
 
 type row struct {
@@ -142,13 +144,17 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	engineID := requestEngineID(body)
-	insertedID, err := db.Table("requests").InsertGetID(r, db.Values{
-		"ulid": id, "type": requestType(body), "status": requestStatus(body), "engine_id": engineID, "json": string(body), "headers": string(headers), "timestamp": now,
-	})
-	if err != nil {
+	record := models.Request{
+		ULID: id, Type: requestType(body), Status: requestStatus(body),
+		EngineID: engineID, JSON: string(body), Headers: string(headers), Timestamp: now,
+	}
+	if err := model.Create(r, &record); err != nil {
 		return web.Fail(err)
 	}
-	return web.Created(toItem(row{ID: insertedID, ULID: id, EngineID: engineID, JSON: string(body), Headers: string(headers), Timestamp: now}))
+	return web.Created(toItem(row{
+		ID: record.ID, ULID: record.ULID, Type: record.Type, Status: record.Status,
+		EngineID: record.EngineID, JSON: record.JSON, Headers: record.Headers, Timestamp: record.Timestamp,
+	}))
 }
 
 // Index returns requests newest-first. Optional from/to filters are RFC3339 timestamps.
@@ -204,12 +210,15 @@ func Show(r *web.Request) *web.Response {
 
 func Destroy(r *web.Request) *web.Response {
 	ulid := strings.ToUpper(strings.TrimSpace(r.PathValue("ulid")))
-	deleted, err := db.Table("requests").WhereEq("ulid", ulid).Delete(r)
+	rows, err := model.Query[models.Request]().WhereEq("ulid", ulid).Limit(1).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
-	if deleted == 0 {
+	if len(rows) == 0 {
 		return jsonError(http.StatusNotFound, "request not found")
+	}
+	if err := model.Delete(r, &rows[0]); err != nil {
+		return web.Fail(err)
 	}
 	return web.JSON(map[string]any{"deleted": true, "ulid": ulid})
 }
