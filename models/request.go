@@ -10,7 +10,7 @@ type Request struct {
 	Status        string       `json:"status"`
 	EngineID      string       `json:"engine_id"`
 	EndpointCRC32 string       `json:"endpoint_crc32"`
-	Endpoint      *Endpoint   `json:"endpoint,omitzero" model:"belongs_to,foreign_key=endpoint_crc32,owner_key=crc32"`
+	Endpoint      *Endpoint    `json:"endpoint,omitzero" model:"belongs_to,foreign_key=endpoint_crc32,owner_key=crc32"`
 	IntegrationID *int64       `json:"integration_id"`
 	Integration   *Integration `json:"integration,omitzero" model:"belongs_to"`
 	JSON          string       `json:"json"`
