@@ -146,9 +146,15 @@
     let liveUpdateReloadTimer = null;
 
     function currentResource() {
-        const match = window.location.pathname.match(/\/admin\/r\/([^/]+)/);
-        const resource = match ? decodeURIComponent(match[1]) : "";
-        return liveUpdateResources.has(resource) ? resource : null;
+        const segments = window.location.pathname.split("/").filter(Boolean).map((part) => {
+            try { return decodeURIComponent(part); } catch (_) { return part; }
+        });
+        const resourceIndex = segments.findIndex((part) => part === "r" || part === "resources");
+        if (resourceIndex >= 0 && liveUpdateResources.has(segments[resourceIndex + 1])) {
+            return segments[resourceIndex + 1];
+        }
+        // Support resource routes that expose the resource directly under /admin.
+        return segments.find((part) => liveUpdateResources.has(part)) || null;
     }
 
     function stopLiveUpdates() {
@@ -203,10 +209,12 @@
             style.textContent = `
                 .admin-live-update-switch {
                     position: fixed;
-                    right: 24px;
-                    bottom: 24px;
-                    z-index: 10000;
-                    display: inline-flex;
+                    left: 266px;
+                    bottom: 18px;
+                    z-index: 10000 !important;
+                    display: inline-flex !important;
+                    visibility: visible !important;
+                    opacity: 1 !important;
                     align-items: center;
                     gap: 10px;
                     padding: 10px 13px;
