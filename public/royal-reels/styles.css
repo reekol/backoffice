@@ -9351,7 +9351,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
 @media (prefers-reduced-motion: reduce) {
 }
 
-/* Icon-only catalog tabs: All games, New games, and Favourites. */
+/* Icon-only catalog tabs: All games and Favourites. */
 #filters .mobile-menu-navigation > .filter {
   display: inline-flex !important;
   align-items: center !important;
