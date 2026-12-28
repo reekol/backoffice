@@ -138,4 +138,89 @@
     }
 
     register("field", "permission-matrix", PermissionMatrix);
+
+    // Per-resource, opt-in live updates.
+    const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints"]);
+    let liveUpdateSource = null;
+    let liveUpdateControl = null;
+    let liveUpdateReloadTimer = null;
+
+    function currentResource() {
+        const match = window.location.pathname.match(/\/admin\/r\/([^/]+)/);
+        const resource = match ? decodeURIComponent(match[1]) : "";
+        return liveUpdateResources.has(resource) ? resource : null;
+    }
+
+    function stopLiveUpdates() {
+        if (liveUpdateSource) {
+            liveUpdateSource.close();
+            liveUpdateSource = null;
+        }
+        if (liveUpdateReloadTimer) {
+            clearTimeout(liveUpdateReloadTimer);
+            liveUpdateReloadTimer = null;
+        }
+    }
+
+    function startLiveUpdates(resource) {
+        if (liveUpdateSource) liveUpdateSource.close();
+        liveUpdateSource = new EventSource("/admin-live/events");
+        liveUpdateSource.addEventListener("model-changed", (event) => {
+            let change;
+            try { change = JSON.parse(event.data); } catch (_) { return; }
+            if (!change || change.resource !== resource) return;
+            if (liveUpdateReloadTimer) clearTimeout(liveUpdateReloadTimer);
+            liveUpdateReloadTimer = setTimeout(() => {
+                const path = window.location.pathname.replace(/\/$/, "");
+                const resourcePath = "/admin/r/" + resource;
+                const isResourceView = path === resourcePath || path.startsWith(resourcePath + "/");
+                const isForm = /\/(create|edit)(\/|$)/.test(path);
+                if (isResourceView && !isForm) window.location.reload();
+            }, 1000);
+        });
+    }
+
+    function syncLiveUpdateControl() {
+        const resource = currentResource();
+        if (!resource) {
+            stopLiveUpdates();
+            if (liveUpdateControl) liveUpdateControl.remove();
+            liveUpdateControl = null;
+            return;
+        }
+        if (liveUpdateControl && liveUpdateControl.dataset.resource === resource) return;
+
+        stopLiveUpdates();
+        if (liveUpdateControl) liveUpdateControl.remove();
+
+        const key = "admin.live-updates." + resource;
+        let enabled = false;
+        try { enabled = localStorage.getItem(key) === "true"; } catch (_) {}
+
+        const wrapper = document.createElement("label");
+        wrapper.dataset.resource = resource;
+        wrapper.style.cssText = "position:fixed;top:76px;right:24px;z-index:10000;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--color-line, #d1d5db);border-radius:8px;background:var(--color-surface, #fff);color:var(--color-ink, #111827);font:500 13px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px #00000012;cursor:pointer;";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.checked = enabled;
+        checkbox.style.cssText = "accent-color:var(--color-accent, #2563eb);";
+        const label = document.createElement("span");
+        label.textContent = "Live update";
+        wrapper.append(checkbox, label);
+        checkbox.addEventListener("change", () => {
+            enabled = checkbox.checked;
+            try { localStorage.setItem(key, String(enabled)); } catch (_) {}
+            if (enabled) startLiveUpdates(resource);
+            else stopLiveUpdates();
+        });
+        document.body.appendChild(wrapper);
+        liveUpdateControl = wrapper;
+        if (enabled) startLiveUpdates(resource);
+    }
+
+    const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
+    liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
+    window.addEventListener("popstate", syncLiveUpdateControl);
+    syncLiveUpdateControl();
+
 })();

@@ -14,6 +14,7 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/realtime"
 )
 
 // OnRequestCreate runs after a Request model has been created.
@@ -21,15 +22,21 @@ func OnRequestCreate(ctx context.Context, event model.Created[models.Request]) e
 	request := event.Model
 	slog.InfoContext(ctx, "request created", "id", request.ID, "ulid", request.ULID, "type", request.Type, "status", request.Status, "engine_id", request.EngineID)
 
-	return db.Transaction(ctx, func(ctx context.Context) error {
+	if err := db.Transaction(ctx, func(ctx context.Context) error {
 		return adjustRequestStats(ctx, request, 1)
-	})
+	}); err != nil {
+		return err
+	}
+	realtime.Publish("requests", "created")
+	realtime.Publish("stats", "updated")
+	return nil
 }
 
 // OnRequestUpdate reverses the previous contribution and applies the updated
 // request values, including changes to its JSON, integration, or timestamp.
 func OnRequestUpdate(ctx context.Context, event model.Updated[models.Request]) error {
 	request := event.Model
+	realtime.Publish("requests", "updated")
 	slog.InfoContext(ctx, "request updated", "id", request.ID, "ulid", request.ULID, "type", request.Type, "status", request.Status, "engine_id", request.EngineID)
 
 	previous := request
@@ -51,12 +58,16 @@ func OnRequestUpdate(ctx context.Context, event model.Updated[models.Request]) e
 		return nil
 	}
 
-	return db.Transaction(ctx, func(ctx context.Context) error {
+	if err := db.Transaction(ctx, func(ctx context.Context) error {
 		if err := adjustRequestStats(ctx, previous, -1); err != nil {
 			return err
 		}
 		return adjustRequestStats(ctx, request, 1)
-	})
+	}); err != nil {
+		return err
+	}
+	realtime.Publish("stats", "updated")
+	return nil
 }
 
 // OnRequestDelete removes the deleted request's contribution from Stats.
@@ -64,9 +75,14 @@ func OnRequestDelete(ctx context.Context, event model.Deleted[models.Request]) e
 	request := event.Model
 	slog.InfoContext(ctx, "request deleted", "id", request.ID, "ulid", request.ULID, "type", request.Type, "status", request.Status, "engine_id", request.EngineID)
 
-	return db.Transaction(ctx, func(ctx context.Context) error {
+	if err := db.Transaction(ctx, func(ctx context.Context) error {
 		return adjustRequestStats(ctx, request, -1)
-	})
+	}); err != nil {
+		return err
+	}
+	realtime.Publish("requests", "deleted")
+	realtime.Publish("stats", "updated")
+	return nil
 }
 
 func cloneIntegrationID(value any) *int64 {
