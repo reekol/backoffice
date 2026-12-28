@@ -80,6 +80,8 @@ const themes = {
 type ThemeName = keyof typeof themes;
 
 function readSelectedTheme(): ThemeName {
+    if (typeof window === 'undefined') return 'neon';
+
     try {
         const saved = window.localStorage.getItem('royalReelsTheme');
         return saved && saved in themes ? (saved as ThemeName) : 'neon';
@@ -149,7 +151,7 @@ export default function Launch({ url }: LaunchProps) {
                     height: 116px;
                     overflow: visible;
                     transform: rotate(-90deg);
-                    filter: drop-shadow(0 0 16px color-mix(in srgb, var(--launch-accent) 24%, transparent));
+
                 }
                 .launch-countdown-progress {
                     stroke-dasharray: 301.6;
@@ -199,7 +201,6 @@ export default function Launch({ url }: LaunchProps) {
                         background: theme.background,
                         color: theme.text,
                         fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif',
-                        ['--launch-accent' as string]: theme.accent,
                     }}
                 >
                     <div
@@ -214,7 +215,12 @@ export default function Launch({ url }: LaunchProps) {
                             boxShadow: `0 0 0 1px ${theme.line}, inset 0 1px 0 #ffffff12, 0 12px 42px #0003`,
                         }}
                     >
-                        <svg className="launch-countdown-ring" viewBox="0 0 108 108" aria-hidden="true">
+                        <svg
+                            className="launch-countdown-ring"
+                            viewBox="0 0 108 108"
+                            aria-hidden="true"
+                            style={{ filter: `drop-shadow(0 0 16px ${theme.accent}40)` }}
+                        >
                             <circle cx="54" cy="54" r="48" fill="none" stroke={theme.line} strokeWidth="2.5" />
                             {countdown > 0 ? (
                                 <circle
