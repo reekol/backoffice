@@ -4,7 +4,7 @@
   const trigger = document.getElementById('languagePickerTrigger');
   const currentLabel = document.getElementById('languagePickerCurrent');
   const menu = document.getElementById('languagePickerMenu');
-  const localeFiles = { en: '/royal-reels/locales/ui_en.json', fr: '/royal-reels/locales/ui_fr.json', ru: '/royal-reels/locales/ui_ru.json', bg: '/royal-reels/locales/ui_bg.json' };
+  const localeFiles = { en: 'https://casino.dev.seqr.link/locales/ui_en.json', fr: 'https://casino.dev.seqr.link/locales/ui_fr.json', ru: 'https://casino.dev.seqr.link/locales/ui_ru.json', bg: 'https://casino.dev.seqr.link/locales/ui_bg.json' };
   const languageNames = { en: 'English', fr: 'Français', ru: 'Русский', bg: 'Български' };
   const options = menu ? [...menu.querySelectorAll('[data-language-value]')] : [];
   let currentMessages = {};
