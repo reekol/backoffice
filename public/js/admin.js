@@ -147,7 +147,7 @@
             cells.push(h("div", { key: "blank-" + i, "aria-hidden": true, className: "min-h-20 rounded-md bg-surface-sunken/40" }));
         }
         for (let day = 1; day <= (data && data.days_in_month || 0); day++) {
-            const date = data.month + "-" + String(day).padStart(2, "0");
+            const date = data.month_key + "-" + String(day).padStart(2, "0");
             const count = counts.get(date) || 0;
             cells.push(h("div", {
                 key: date,
