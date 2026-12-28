@@ -130,8 +130,12 @@ func Index(r *web.Request) *web.Response {
 
 // FrontendGame resolves a public game ID to its currently running catalog record.
 func FrontendGame(r *web.Request) *web.Response {
-	publicID := strings.TrimSpace(r.PathValue("id"))
-	if publicID == "" {
+	const publicGamePrefix = "/g:"
+	if !strings.HasPrefix(r.URL.Path, publicGamePrefix) {
+		return frontendError(http.StatusNotFound, "game not found")
+	}
+	publicID := strings.TrimSpace(strings.TrimPrefix(r.URL.Path, publicGamePrefix))
+	if publicID == "" || strings.Contains(publicID, "/") {
 		return frontendError(http.StatusNotFound, "game not found")
 	}
 
