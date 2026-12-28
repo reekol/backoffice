@@ -138,4 +138,42 @@
     }
 
     register("field", "permission-matrix", PermissionMatrix);
+
+    function RequestsCalendar({ data }) {
+        const weekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+        const counts = new Map((data && data.days || []).map((day) => [day.date, day.count]));
+        const cells = [];
+        for (let i = 0; i < (data && data.first_weekday || 0); i++) {
+            cells.push(h("div", { key: "blank-" + i, "aria-hidden": true, className: "min-h-20 rounded-md bg-surface-sunken/40" }));
+        }
+        for (let day = 1; day <= (data && data.days_in_month || 0); day++) {
+            const date = data.month + "-" + String(day).padStart(2, "0");
+            const count = counts.get(date) || 0;
+            cells.push(h("div", {
+                key: date,
+                className: "min-h-20 rounded-md border border-line p-2",
+                "aria-label": date + ": " + count + " requests"
+            },
+                h("div", { className: "text-xs text-ink-muted" }, String(day)),
+                h("div", {
+                    className: "mt-3 text-lg font-semibold tabular-nums",
+                    style: { color: count ? "var(--color-accent)" : "var(--color-ink-faint)" }
+                }, count ? count.toLocaleString() : "—"),
+                h("div", { className: "text-xs text-ink-muted" }, count === 1 ? "request" : "requests")
+            ));
+        }
+
+        return h("div", { className: "w-full" },
+            h("div", { className: "mb-3 text-base font-semibold" }, data && data.month || "Requests"),
+            h("div", { className: "grid grid-cols-7 gap-2" },
+                ...weekdays.map((day) => h("div", {
+                    key: day,
+                    className: "pb-1 text-center text-xs font-medium text-ink-muted"
+                }, day)),
+                ...cells
+            )
+        );
+    }
+
+    register("widget", "requests-calendar", RequestsCalendar);
 })();
