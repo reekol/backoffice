@@ -22,4 +22,5 @@ var All = []db.Migration{
 	{Name: "20261228100000_add_unique_stats_name", Run: addUniqueStatsName},
 	{Name: "20261228130000_add_integration_hold", Run: addIntegrationHold},
 	{Name: "20261228140000_add_request_session_and_engine_ulid", Run: addRequestSessionAndEngineULID},
+	{Name: "20261228150000_create_game_catalog_table", Run: createGameCatalogTable},
 }
