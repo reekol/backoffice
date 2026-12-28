@@ -1,0 +1,215 @@
+package services
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"net/http"
+	"net/url"
+	"os"
+	"regexp"
+	"strings"
+	"time"
+
+	"go.laravel.com/model"
+
+	"app/models"
+)
+
+const gameCatalogLabelPrefix = "casino.instance.catalog."
+
+var gameCatalogNamePattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
+
+type dockerContainerSummary struct {
+	ID    string `json:"Id"`
+	State string `json:"State"`
+}
+
+type dockerContainerInspect struct {
+	Config struct {
+		Labels map[string]string `json:"Labels"`
+	} `json:"Config"`
+}
+
+type discoveredGameCatalog struct {
+	ContainerID string
+	State       string
+	Labels      map[string]string
+	Running     bool
+}
+
+func startGameCatalogDiscovery() {
+	host := strings.TrimSpace(os.Getenv("RR_DOCKER_HOST"))
+	if host == "" {
+		log.Printf("Game catalog discovery disabled: RR_DOCKER_HOST is not configured")
+		return
+	}
+
+	client, baseURL, err := gameCatalogDockerClient(host)
+	if err != nil {
+		log.Printf("Game catalog discovery disabled: %v", err)
+		return
+	}
+
+	go func() {
+		for {
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			if err := reconcileGameCatalog(ctx, client, baseURL); err != nil {
+				log.Printf("Game catalog reconciliation failed: %v", err)
+			}
+			cancel()
+			time.Sleep(15 * time.Second)
+		}
+	}()
+}
+
+func gameCatalogDockerClient(host string) (*http.Client, string, error) {
+	if strings.HasPrefix(host, "unix://") {
+		socket := strings.TrimPrefix(host, "unix://")
+		if socket == "" {
+			return nil, "", fmt.Errorf("RR_DOCKER_HOST has an empty Unix socket path")
+		}
+		transport := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+			return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, "unix", socket)
+		}}
+		return &http.Client{Transport: transport, Timeout: 12 * time.Second}, "http://docker", nil
+	}
+
+	parsed, err := url.Parse(host)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" || parsed.User != nil {
+		return nil, "", fmt.Errorf("RR_DOCKER_HOST must be unix:///path or an http(s) Docker socket-proxy URL")
+	}
+	return &http.Client{Timeout: 12 * time.Second}, strings.TrimRight(host, "/"), nil
+}
+
+func reconcileGameCatalog(ctx context.Context, client *http.Client, baseURL string) error {
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/containers/json?all=1", nil)
+	if err != nil {
+		return err
+	}
+	response, err := client.Do(request)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return fmt.Errorf("Docker list returned HTTP %d", response.StatusCode)
+	}
+
+	var containers []dockerContainerSummary
+	if err := json.NewDecoder(io.LimitReader(response.Body, 8<<20)).Decode(&containers); err != nil {
+		return fmt.Errorf("decode Docker container list: %w", err)
+	}
+
+	discovered := make(map[string]discoveredGameCatalog)
+	groupMatches := 0
+	for _, container := range containers {
+		if container.ID == "" {
+			continue
+		}
+		inspectRequest, err := http.NewRequestWithContext(ctx, http.MethodGet, baseURL+"/containers/"+url.PathEscape(container.ID)+"/json", nil)
+		if err != nil {
+			return err
+		}
+		inspectResponse, err := client.Do(inspectRequest)
+		if err != nil {
+			return err
+		}
+		if inspectResponse.StatusCode != http.StatusOK {
+			inspectResponse.Body.Close()
+			return fmt.Errorf("Docker inspect for %s returned HTTP %d", container.ID, inspectResponse.StatusCode)
+		}
+
+		var inspected dockerContainerInspect
+		decodeErr := json.NewDecoder(io.LimitReader(inspectResponse.Body, 2<<20)).Decode(&inspected)
+		inspectResponse.Body.Close()
+		if decodeErr != nil {
+			return fmt.Errorf("decode Docker inspect for %s: %w", container.ID, decodeErr)
+		}
+
+		labels := inspected.Config.Labels
+		if strings.TrimSpace(labels[gameCatalogLabelPrefix+"group"]) != "Games" {
+			continue
+		}
+		groupMatches++
+
+		name := strings.TrimSpace(labels[gameCatalogLabelPrefix+"name"])
+		if !gameCatalogNamePattern.MatchString(name) {
+			log.Printf("ignoring game container with invalid catalog name %q", name)
+			continue
+		}
+
+		game := discoveredGameCatalog{
+			ContainerID: container.ID,
+			State:       container.State,
+			Labels:      labels,
+			Running:     strings.EqualFold(container.State, "running"),
+		}
+		previous, exists := discovered[name]
+		if !exists || game.Running || !previous.Running {
+			discovered[name] = game
+		}
+	}
+
+	if len(containers) > 0 && groupMatches == 0 {
+		log.Printf("no containers have label %sgroup=Games; Game Catalog will be empty", gameCatalogLabelPrefix)
+	}
+	if err := syncGameCatalogRecords(ctx, discovered); err != nil {
+		return err
+	}
+	log.Printf("Game catalog scan: containers=%d game_label_matches=%d games=%d", len(containers), groupMatches, len(discovered))
+	return nil
+}
+
+func syncGameCatalogRecords(ctx context.Context, discovered map[string]discoveredGameCatalog) error {
+	existing, err := model.Query[models.GameCatalog]().Get(ctx)
+	if err != nil {
+		return fmt.Errorf("load current Game Catalog: %w", err)
+	}
+
+	byName := make(map[string]models.GameCatalog, len(existing))
+	for _, record := range existing {
+		byName[record.Name] = record
+	}
+
+	for name, source := range discovered {
+		labelsJSON, err := json.Marshal(source.Labels)
+		if err != nil {
+			return fmt.Errorf("encode labels for %s: %w", name, err)
+		}
+		record := byName[name]
+		record.ContainerID = source.ContainerID
+		record.Name = name
+		record.Group = source.Labels[gameCatalogLabelPrefix+"group"]
+		record.Description = source.Labels[gameCatalogLabelPrefix+"description"]
+		record.Icon = source.Labels[gameCatalogLabelPrefix+"icon"]
+		record.Href = source.Labels[gameCatalogLabelPrefix+"href"]
+		record.IntegURLDemo = source.Labels[gameCatalogLabelPrefix+"integUrlDemo"]
+		record.Configuration = source.Labels[gameCatalogLabelPrefix+"configuration"]
+		record.ConfigurationUI = source.Labels[gameCatalogLabelPrefix+"configurationUi"]
+		record.BroadcastReceiver = source.Labels[gameCatalogLabelPrefix+"broadcastReceiver"]
+		record.State = source.State
+		record.Running = source.Running
+		record.Labels = string(labelsJSON)
+		record.LastSeenAt = time.Now()
+
+		if record.ID == 0 {
+			if err := model.Create(ctx, &record); err != nil {
+				return fmt.Errorf("create Game Catalog record %s: %w", name, err)
+			}
+		} else if err := model.Save(ctx, &record); err != nil {
+			return fmt.Errorf("update Game Catalog record %s: %w", name, err)
+		}
+		delete(byName, name)
+	}
+
+	for _, stale := range byName {
+		if err := model.Delete(ctx, &stale); err != nil {
+			return fmt.Errorf("remove stale Game Catalog record %s: %w", stale.Name, err)
+		}
+	}
+	return nil
+}
