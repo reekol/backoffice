@@ -21,13 +21,14 @@ func (GameCatalogs) Meta() admin.Meta {
 		Icon:        "gamepad-2",
 		Group:       "Configuration",
 		DefaultSort: "name",
-		Search:      []string{"name", "container_id", "href", "integ_url_demo"},
+		Search:      []string{"name", "public_id", "container_id", "href", "integ_url_demo"},
 	}
 }
 
 func (GameCatalogs) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
+		column.Text("public_id").Searchable(),
 		column.Text("container_id").Searchable(),
 		column.Text("group"),
 		column.Text("state").Sortable(),
@@ -43,6 +44,7 @@ func (GameCatalogs) Table() []column.Column {
 func (GameCatalogs) Detail() []column.Column {
 	return []column.Column{
 		column.Text("name"),
+		column.Text("public_id"),
 		column.Text("container_id"),
 		column.Text("group"),
 		column.Text("description"),

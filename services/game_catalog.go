@@ -2,10 +2,12 @@ package services
 
 import (
 	"context"
+	cryptorand "crypto/rand"
 	"encoding/json"
 	"fmt"
 	"io"
 	"log"
+	"math/big"
 	"net"
 	"net/http"
 	"net/url"
@@ -21,6 +23,27 @@ import (
 )
 
 const gameCatalogLabelPrefix = "casino.instance.catalog."
+
+const gameCatalogPublicIDAlphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
+
+func newGameCatalogPublicID(used map[string]bool) (string, error) {
+	for attempt := 0; attempt < 100; attempt++ {
+		var id strings.Builder
+		for i := 0; i < 8; i++ {
+			n, err := cryptorand.Int(cryptorand.Reader, big.NewInt(int64(len(gameCatalogPublicIDAlphabet))))
+			if err != nil {
+				return "", fmt.Errorf("generate public game ID: %w", err)
+			}
+			id.WriteByte(gameCatalogPublicIDAlphabet[n.Int64()])
+		}
+		candidate := id.String()
+		if !used[candidate] {
+			used[candidate] = true
+			return candidate, nil
+		}
+	}
+	return "", fmt.Errorf("could not allocate a unique 8-character public game ID")
+}
 
 var gameCatalogNamePattern = regexp.MustCompile(`^[A-Za-z0-9_-]{1,80}$`)
 
@@ -291,8 +314,12 @@ func syncGameCatalogRecords(ctx context.Context, discovered map[string]discovere
 	}
 
 	byName := make(map[string]models.GameCatalog, len(existing))
+	usedPublicIDs := make(map[string]bool, len(existing))
 	for _, record := range existing {
 		byName[record.Name] = record
+		if record.PublicID != "" {
+			usedPublicIDs[record.PublicID] = true
+		}
 	}
 
 	for name, source := range discovered {
@@ -301,6 +328,12 @@ func syncGameCatalogRecords(ctx context.Context, discovered map[string]discovere
 			return fmt.Errorf("encode labels for %s: %w", name, err)
 		}
 		record := byName[name]
+		if record.PublicID == "" {
+			record.PublicID, err = newGameCatalogPublicID(usedPublicIDs)
+			if err != nil {
+				return err
+			}
+		}
 		record.ContainerID = source.ContainerID
 		record.Name = name
 		record.Group = source.Labels[gameCatalogLabelPrefix+"group"]
