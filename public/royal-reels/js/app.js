@@ -73,19 +73,13 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             toast('Favorites could not be saved in this browser');
         }
     }
-    // Assign each game a deterministic pseudo-random marker color from win_types.json.
-    // Hashing the stable catalog ID keeps the assignment unchanged across reloads and paging.
-    function assignGameMarkerColor(game) {
-        if (!winTypes || !Array.isArray(winTypes.colorPrizes) || !winTypes.colorPrizes.length)
-            return game;
-        const key = String(game.id || game.name || '');
-        let hash = 2166136261;
-        for (let i = 0; i < key.length; i++) {
-            hash ^= key.charCodeAt(i);
-            hash = Math.imul(hash, 16777619);
-        }
-        const prize = winTypes.colorPrizes[(hash >>> 0) % winTypes.colorPrizes.length];
-        return { ...game, markerColorName: prize.name, markerColor: prize.color };
+    // Theme colors are authored per game in /casino/games.json.
+    // The catalog API currently returns a shared fallback palette, so use the
+    // authoritative per-game palette here rather than the API's placeholder.
+    let gameThemeByName = new Map();
+    function applyGameThemeColors(game) {
+        const colors = gameThemeByName.get(String(game.name || '').toLowerCase());
+        return colors ? { ...game, colors } : game;
     }
     const CATALOG_PAGE_SIZE = 16;
     const CATALOG_UNPAGED_SIZE = 500;
@@ -116,7 +110,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             return null;
         catalogServerTotalPages = result.total_pages;
         catalogServerTotal = result.total;
-        return result.games.map(game => assignGameMarkerColor({
+        return result.games.map(game => applyGameThemeColors({
             ...game,
             launch_url: game.launch_url,
             thumbnail_url: game.thumbnail_url,
@@ -127,16 +121,27 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         }));
     }
     try {
-        const [firstPage, winResponse] = await Promise.all([loadGamePage(0), fetch('/win_types.json', { cache: 'no-store' })]);
+        const [firstPage, winResponse, gameThemesResponse] = await Promise.all([
+            loadGamePage(0),
+            fetch('/win_types.json', { cache: 'no-store' }),
+            fetch('/casino/games.json', { cache: 'no-store' })
+        ]);
         if (!winResponse.ok)
             throw new Error(`win_types.json request failed (${winResponse.status})`);
+        if (!gameThemesResponse.ok)
+            throw new Error(`games.json request failed (${gameThemesResponse.status})`);
+        const gameThemes = await gameThemesResponse.json();
+        if (!Array.isArray(gameThemes))
+            throw new Error('games.json has an invalid structure');
+        gameThemeByName = new Map(gameThemes
+            .filter(game => game && typeof game.name === 'string' && game.colors && typeof game.colors === 'object')
+            .map(game => [game.name.toLowerCase(), game.colors]));
         winTypes = await winResponse.json();
         if (!winTypes || !Array.isArray(winTypes.lineTypes) || !Array.isArray(winTypes.colorPrizes) || !winTypes.rules)
             throw new Error('win_types.json has an invalid structure');
         if (!winTypes.colorPrizes.length || !winTypes.lineTypes.length)
             throw new Error('win_types.json must define at least one color prize and line type');
-        // The first page may finish before win_types.json; assign colors now that both are loaded.
-        gameData = firstPage.map(assignGameMarkerColor);
+        gameData = firstPage.map(applyGameThemeColors);
         const seenNames = new Set();
         for (const [index, game] of gameData.entries()) {
             if (!game || typeof game.name !== 'string' || !game.name.trim() || !Array.isArray(game.tags) || !game.colors || typeof game.colors !== 'object')
@@ -164,7 +169,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         if (!Number.isFinite(numeric)) return raw;
         return (Math.floor(numeric * 100) / 100).toFixed(2);
     }
-    function gameCardHTML(g) { const maintenance = g.tags.some(tag => String(tag).toLowerCase() === "maintenance"); return `<article class="game${maintenance ? " game-maintenance" : ""}" data-game-id="${escapeHtml(g.id || '')}" data-launch-url="${escapeHtml(g.launch_url || '')}" data-integration-url="${escapeHtml(g.catalog_href || '')}" data-configuration-url="${escapeHtml(g.configuration_ui_url || '')}" data-broadcast-receiver-url="${escapeHtml(g.broadcast_receiver_url || '')}" data-game-name="${escapeHtml(g.name)}" data-tags="${g.tags.map(escapeHtml).join(' ')}" data-marker-color="${escapeHtml(g.markerColor)}" data-marker-name="${escapeHtml(g.markerColorName)}" style="--marker-color:${escapeHtml(g.markerColor)};${Object.entries(g.colors).map(([k, v]) => `${k}:${escapeHtml(v)}`).join(';')}"><span class="game-color-rail" aria-hidden="true" title="${escapeHtml(g.markerColorName)}"></span><div class="game-art">${maintenance ? '<span class="game-badge game-maintenance-badge">Maintenance</span>' : (g.badge ? `<span class="game-badge">${escapeHtml(g.badge)}</span>` : '')}<img class="game-symbol" src="${escapeHtml(maintenance ? (g.default_thumbnail_url || '/thumbnails/default.svg') : (g.thumbnail_url || g.default_thumbnail_url || '/thumbnails/default.svg'))}" alt="${escapeHtml(g.name)} ${escapeHtml('game thumbnail')}" loading="lazy" onerror="this.onerror=null;this.src='/thumbnails/default.svg'"></div><div class="game-actions-rail"><button class="heart" type="button" aria-label="${escapeHtml('Add to favorites')}" aria-pressed="false">♡</button><button class="compare-pin" type="button" aria-label="Add to comparison" title="${escapeHtml('Add to comparison')}" aria-pressed="false">📌</button><button class="open-game-new-window" type="button" aria-label="Open game in a new window" title="Open game in a new window" ${g.launch_url ? "" : "disabled"}>↗</button></div><div class="game-info"><div class="game-title">${escapeHtml(g.name)}</div><div class="game-meta"><span>${escapeHtml(g.descr)}</span></div>${(g.rtp || g.mac_round_multiplier || (g.config_number_of_reels && g.config_height)) ? `<div class="game-config-meta">${g.rtp ? `<span class="rtp-metric"><b>RTP</b> <strong class="rtp-value">${escapeHtml(formatRTP(g.rtp))}</strong></span>` : ""}${g.config_number_of_reels && g.config_height ? `<span class="grid-size-metric">${escapeHtml(g.config_number_of_reels)} × ${escapeHtml(g.config_height)}</span>` : ""}${g.mac_round_multiplier ? `<span><b>Max round</b> ${escapeHtml(g.mac_round_multiplier)}${/[×x]$/i.test(String(g.mac_round_multiplier)) ? "" : "×"}</span>` : ""}</div>` : ""}</div></article>`; }
+    function gameCardHTML(g) { const maintenance = g.tags.some(tag => String(tag).toLowerCase() === "maintenance"); return `<article class="game${maintenance ? " game-maintenance" : ""}" data-game-id="${escapeHtml(g.id || '')}" data-launch-url="${escapeHtml(g.launch_url || '')}" data-integration-url="${escapeHtml(g.catalog_href || '')}" data-configuration-url="${escapeHtml(g.configuration_ui_url || '')}" data-broadcast-receiver-url="${escapeHtml(g.broadcast_receiver_url || '')}" data-game-name="${escapeHtml(g.name)}" data-tags="${g.tags.map(escapeHtml).join(' ')}" data-marker-color="${escapeHtml(g.colors['--c1'] || '#30334c')}" data-marker-name="${escapeHtml(g.name)}" style="--marker-color:var(--c1);${Object.entries(g.colors).map(([k, v]) => `${k}:${escapeHtml(v)}`).join(';')}"><span class="game-color-rail" aria-hidden="true" title="${escapeHtml(g.name)}"></span><div class="game-art">${maintenance ? '<span class="game-badge game-maintenance-badge">Maintenance</span>' : (g.badge ? `<span class="game-badge">${escapeHtml(g.badge)}</span>` : '')}<img class="game-symbol" src="${escapeHtml(maintenance ? (g.default_thumbnail_url || '/thumbnails/default.svg') : (g.thumbnail_url || g.default_thumbnail_url || '/thumbnails/default.svg'))}" alt="${escapeHtml(g.name)} ${escapeHtml('game thumbnail')}" loading="lazy" onerror="this.onerror=null;this.src='/thumbnails/default.svg'"></div><div class="game-actions-rail"><button class="heart" type="button" aria-label="${escapeHtml('Add to favorites')}" aria-pressed="false">♡</button><button class="compare-pin" type="button" aria-label="Add to comparison" title="${escapeHtml('Add to comparison')}" aria-pressed="false">📌</button><button class="open-game-new-window" type="button" aria-label="Open game in a new window" title="Open game in a new window" ${g.launch_url ? "" : "disabled"}>↗</button></div><div class="game-info"><div class="game-title">${escapeHtml(g.name)}</div><div class="game-meta"><span>${escapeHtml(g.descr)}</span></div>${(g.rtp || g.mac_round_multiplier || (g.config_number_of_reels && g.config_height)) ? `<div class="game-config-meta">${g.rtp ? `<span class="rtp-metric"><b>RTP</b> <strong class="rtp-value">${escapeHtml(formatRTP(g.rtp))}</strong></span>` : ""}${g.config_number_of_reels && g.config_height ? `<span class="grid-size-metric">${escapeHtml(g.config_number_of_reels)} × ${escapeHtml(g.config_height)}</span>` : ""}${g.mac_round_multiplier ? `<span><b>Max round</b> ${escapeHtml(g.mac_round_multiplier)}${/[×x]$/i.test(String(g.mac_round_multiplier)) ? "" : "×"}</span>` : ""}</div>` : ""}</div></article>`; }
     gameData.forEach((game, index) => { game.__pageIndex = 0; game.__pageOrder = index; });
     gameGrid.innerHTML = gameData.map(gameCardHTML).join('');
     [...gameGrid.querySelectorAll('.game')].forEach(card => { card.dataset.catalogLoaded = 'true'; card.dataset.pageIndex = '0'; card.dataset.pageOrder = String(gameData.findIndex(game => game.id === card.dataset.gameId)); });
@@ -559,7 +564,10 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             }],
             ['Features', g => g.tags.map(tag => `<span class="compare-tag">${escapeHtml(tag)}</span>`).join('') || '—'],
             ['Badge', g => g.badge ? `<span class="compare-tag">${escapeHtml(g.badge)}</span>` : '—'],
-            ['Color rail', g => `<span class="compare-color"><span class="compare-color-dot" style="background:${escapeHtml(g.markerColor)};color:${escapeHtml(g.markerColor)}"></span>${escapeHtml(g.markerColorName)}</span>`],
+            ['Game colors', g => {
+                const colors = g.colors || {};
+                return `<span class="compare-color"><span class="compare-color-dot" style="background:linear-gradient(135deg,${escapeHtml(colors['--c1'] || 'transparent')},${escapeHtml(colors['--c2'] || 'transparent')});box-shadow:0 0 10px ${escapeHtml(colors['--glow'] || 'transparent')}"></span><small>${escapeHtml(colors['--c1'] || '—')} · ${escapeHtml(colors['--c2'] || '—')}</small></span>`;
+            }],
             ['Action', g => { const card = cards.find(item => item.dataset.gameName === g.name); const saved = !!card?.querySelector('.heart')?.classList.contains('saved'); return `<div class="compare-actions"><button class="compare-open-game" type="button" data-open-compare="${escapeHtml(g.name)}" aria-label="Open ${escapeHtml(g.name)}">▶ Open game</button><button class="compare-favorite${saved ? ' saved' : ''}" type="button" data-favorite-compare="${escapeHtml(g.name)}" aria-label="${saved ? 'Remove' : 'Add'} ${escapeHtml(g.name)} ${saved ? 'from' : 'to'} favorites" aria-pressed="${saved}" title="${saved ? 'Remove from' : 'Add to'} favorites">${saved ? '♥' : '♡'}</button></div>`; }]
         ];
         compareTable.innerHTML = head + '<tbody>' + rows.map(([label, value]) => `<tr><th scope="row">${label}</th>${selected.map(g => `<td>${value(g)}</td>`).join('')}</tr>`).join('') + '</tbody>';
