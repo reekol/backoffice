@@ -32,7 +32,7 @@
   function applyTheme(name, persist = true) {
     const theme = validThemes.has(name) ? name : 'neon';
     document.body.dataset.theme = theme;
-    currentLabel.textContent = window.t ? window.t(theme, validThemes.get(theme)) : validThemes.get(theme);
+    currentLabel.textContent = validThemes.get(theme);
 
     options.forEach(option => {
       const selected = option.dataset.themeValue === theme;
@@ -65,11 +65,6 @@
   });
   window.addEventListener('storage', event => {
     if (event.key === 'royalReelsTheme') applyTheme(event.newValue || 'neon', false);
-  });
-
-  document.addEventListener('royalreels:languagechange', () => {
-    const theme = validThemes.has(document.body.dataset.theme) ? document.body.dataset.theme : 'neon';
-    currentLabel.textContent = window.t ? window.t(theme, validThemes.get(theme)) : validThemes.get(theme);
   });
 
   trigger.addEventListener('click', () => {
