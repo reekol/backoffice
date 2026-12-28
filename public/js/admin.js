@@ -172,7 +172,10 @@
             if (liveUpdateReloadTimer) clearTimeout(liveUpdateReloadTimer);
             liveUpdateReloadTimer = setTimeout(() => {
                 const path = window.location.pathname.replace(/\\/$/, "");
-                if (path === "/admin/r/" + resource) window.location.reload();
+                const resourcePath = "/admin/r/" + resource;
+                const isResourceView = path === resourcePath || path.startsWith(resourcePath + "/");
+                const isForm = /\\/(create|edit)(\\/|$)/.test(path);
+                if (isResourceView && !isForm) window.location.reload();
             }, 1000);
         });
     }
