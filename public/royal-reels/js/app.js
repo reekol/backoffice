@@ -1348,6 +1348,7 @@
     renderComparison();
     void restoreRememberedComparisonGames();
     function bindGameCard(card) {
+        applyThumbnailPalette(card);
         if (card.dataset.handlersBound === 'true')
             return;
         card.dataset.handlersBound = 'true';
