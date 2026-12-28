@@ -20,6 +20,8 @@ type GameCatalog struct {
 	RTP                  float64   `json:"rtp"`
 	ConfigurationUI      string    `json:"configuration_ui" db:"configuration_ui"`
 	BroadcastReceiver    string    `json:"broadcast_receiver"`
+	MarkerColorName      string    `json:"marker_color_name" db:"marker_color_name"`
+	MarkerColor          string    `json:"marker_color" db:"marker_color"`
 	State                string    `json:"state"`
 	Running              bool      `json:"running"`
 	Labels               string    `json:"labels"`
