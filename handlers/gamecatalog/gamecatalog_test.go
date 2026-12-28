@@ -3,6 +3,9 @@ package gamecatalog
 import (
 	"context"
 	"encoding/json"
+	"image"
+	"image/color"
+	"strings"
 	"net/http"
 	"net/http/httptest"
 	"testing"
@@ -58,4 +61,27 @@ func TestFetchGameLaunchURLRejectsInvalidResponseURL(t *testing.T) {
 	if _, err := fetchGameLaunchURL(context.Background(), server.URL); err == nil {
 		t.Fatal("expected invalid launch URL error")
 	}
+}
+
+func TestDominantThumbnailAccentUsesImagePalette(t *testing.T) {
+    source := image.NewRGBA(image.Rect(0, 0, 32, 32))
+    for y := 0; y < 32; y++ {
+        for x := 0; x < 32; x++ {
+            source.Set(x, y, color.RGBA{R: 240, G: 35, B: 25, A: 255})
+        }
+    }
+
+    accent := dominantThumbnailAccent(source)
+    if !strings.HasPrefix(accent, "hsl(7 ") {
+        t.Fatalf("expected a red thumbnail accent, got %q", accent)
+    }
+}
+
+func TestFetchThumbnailPaletteRejectsNonHTTPAndPrivateHosts(t *testing.T) {
+    if _, err := fetchThumbnailPalette(context.Background(), "file:///etc/passwd"); err == nil {
+        t.Fatal("expected non-HTTP thumbnail URL to be rejected")
+    }
+    if _, err := fetchThumbnailPalette(context.Background(), "http://127.0.0.1/image.png"); err == nil {
+        t.Fatal("expected loopback thumbnail host to be rejected")
+    }
 }
