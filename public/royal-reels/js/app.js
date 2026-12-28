@@ -642,13 +642,13 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
     searchInput?.addEventListener('keydown', event => {
         if (event.key === 'Escape') searchTrigger.click();
     });
-    const supportedCatalogFilters = new Set(['all', 'new', 'favorites']);
+    const supportedCatalogFilters = new Set(['all', 'favorites']);
     function visibleFilteredCards() {
         return cards.filter(card => {
             if (!randomMode && card.dataset.catalogLoaded !== 'true')
                 return false;
-            const tags = card.dataset.tags.split(' '), saved = card.querySelector('.heart').classList.contains('saved');
-            const matchesCategory = activeFilter === 'all' || (activeFilter === 'favorites' ? saved : activeFilter === 'new' && tags.includes('new'));
+            const saved = card.querySelector('.heart').classList.contains('saved');
+            const matchesCategory = activeFilter === 'all' || saved;
             const matchesSearch = !catalogSearchQuery || card.dataset.gameName.toLocaleLowerCase().includes(catalogSearchQuery);
             return matchesCategory && matchesSearch;
         });
@@ -659,7 +659,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         const requestId = ++tabCountRequest;
         const buttons = [...document.querySelectorAll('.filter[data-filter]')];
         const favoriteNames = JSON.stringify([...favoriteGames]);
-        const filters = ['all', 'new', 'favorites'];
+        const filters = ['all', 'favorites'];
         const counts = await Promise.all(filters.map(async filter => {
             const params = new URLSearchParams({
                 page: '1',
