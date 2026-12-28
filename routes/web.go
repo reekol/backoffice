@@ -8,7 +8,6 @@ import (
 	"go.laravel.com/web"
 
 	"app/handlers/frontend"
-	"app/handlers/gamecatalog"
 	"app/handlers/liveupdates"
 	"app/handlers/welcome"
 )
