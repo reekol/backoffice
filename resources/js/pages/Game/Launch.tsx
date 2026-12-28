@@ -183,6 +183,7 @@ export default function Launch({ url }: LaunchProps) {
                     margin: 0,
                     padding: 0,
                     background: theme.page,
+                    visibility: countdown > 0 ? 'hidden' : 'visible',
                 }}
             />
             {!ready && (
