@@ -95,7 +95,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
             filter: catalogServerFilter,
             favorite_names: JSON.stringify([...favoriteGames])
         });
-        const response = await fetch(CASINO_ORIGIN + '/api/catalog?' + params.toString(), {
+        const response = await fetch('/frontend/game-catalog?' + params.toString(), {
             cache: 'no-store',
         });
         if (!response.ok)
@@ -518,7 +518,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
                     filter: 'all',
                     favorite_names: JSON.stringify([...favoriteGames])
                 });
-                const response = await fetch(CASINO_ORIGIN + '/api/catalog?' + params.toString(), {
+                const response = await fetch('/frontend/game-catalog?' + params.toString(), {
                     cache: 'no-store',
                         });
                 if (!response.ok) throw new Error(`Comparison catalog request failed (${response.status})`);
@@ -897,7 +897,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
                 filter,
                 favorite_names: favoriteNames
             });
-            const response = await fetch(CASINO_ORIGIN + '/api/catalog?' + params.toString(), {
+            const response = await fetch('/frontend/game-catalog?' + params.toString(), {
                 cache: 'no-store',
                 });
             if (!response.ok) throw new Error(`Tab count request failed (${filter}): ${response.status}`);
@@ -938,7 +938,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
                                 filter: 'favorites',
                                 favorite_names: JSON.stringify([...favoriteGames])
                             });
-                            const response = await fetch(CASINO_ORIGIN + '/api/catalog?' + params.toString(), {
+                            const response = await fetch('/frontend/game-catalog?' + params.toString(), {
                                 cache: 'no-store',
                                                 });
                             if (!response.ok) throw new Error(`Favorites request failed: ${response.status}`);
@@ -1077,7 +1077,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
                 favorite_names: JSON.stringify([...favoriteGames]),
                 shuffle: '1'
             });
-            const response = await fetch(CASINO_ORIGIN + '/api/catalog?' + params.toString(), {
+            const response = await fetch('/frontend/game-catalog?' + params.toString(), {
                 cache: 'no-store',
                 });
             if (!response.ok) throw new Error(`Random catalog request failed (${response.status})`);
