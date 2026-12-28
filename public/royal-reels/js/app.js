@@ -113,7 +113,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
         catalogServerTotal = result.total;
         return result.games.map(game => ({
             ...game,
-            launch_url: game.launch_url ? new URL(game.launch_url, 'https://casino.dev.seqr.link').href : '',
+            launch_url: casinoUrl(game.launch_url),
             thumbnail_url: casinoUrl(game.thumbnail_url),
             default_thumbnail_url: casinoUrl(game.default_thumbnail_url || '/thumbnails/default.svg'),
             catalog_href: casinoUrl(game.catalog_href),
