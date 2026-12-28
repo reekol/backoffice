@@ -148,8 +148,8 @@ func reconcileGameCatalog(ctx context.Context, client *http.Client, baseURL stri
 			Labels:      labels,
 			Running:     strings.EqualFold(container.State, "running"),
 		}
-		previous, exists := discovered[name]
-		if !exists || game.Running || !previous.Running {
+		_, exists := discovered[name]
+		if !exists || game.Running {
 			discovered[name] = game
 		}
 	}
