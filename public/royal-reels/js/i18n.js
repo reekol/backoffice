@@ -89,8 +89,8 @@
       // The iframe initializes its first locale from rr_lang in its URL.
       // Do not echo that same locale back as a message: it can race the
       // iframe's own DOMContentLoaded initialization and cause a second fetch.
-      const frameUrl = new URL(frame.src, document.baseURI);
-      if (frameUrl.origin === location.origin && frameUrl.searchParams.get('rr_lang') === language) {
+      const frameUrl = new URL(frame.src, 'https://casino.dev.seqr.link/');
+      if (frameUrl.origin === 'https://casino.dev.seqr.link' && frameUrl.searchParams.get('rr_lang') === language) {
         return;
       }
       frame.contentWindow?.postMessage({ type: 'royalreels:set-language', language }, '*');
