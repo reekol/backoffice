@@ -221,16 +221,15 @@
                     return style.display !== 'none' && style.visibility !== 'hidden' && card.getClientRects().length > 0;
                 });
 
-            // Determine the actual rendered column count from the first visible row.
-            // This also handles responsive layouts and any user-selected grid mode.
+            // Read the grid's configured track count, not the number of cards
+            // that happen to fit in its first row. The latter undercounts when
+            // the catalog has fewer cards than the available columns.
             let requiredPlaceholders = 0;
             if (visibleGames.length) {
-                const firstRowTop = Math.min(...visibleGames.map(card => card.getBoundingClientRect().top));
-                const rowTolerance = 3;
-                const firstRowCount = visibleGames.filter(card =>
-                    Math.abs(card.getBoundingClientRect().top - firstRowTop) <= rowTolerance
-                ).length;
-                const columns = Math.max(1, firstRowCount);
+                const gridTemplate = getComputedStyle(gameGrid).gridTemplateColumns;
+                const columns = gridTemplate && gridTemplate !== 'none'
+                    ? gridTemplate.trim().split(/\\s+/).length
+                    : 1;
                 const remainder = visibleGames.length % columns;
                 requiredPlaceholders = remainder ? columns - remainder : 0;
             }
