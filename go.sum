@@ -59,6 +59,8 @@ github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWD
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/tungstengo/tungsten/admin v0.1.0-alpha.49 h1:a0IDeJ8XpFvvOqPT4YdjHVNzB/ftqYa1rI4xG+frVKg=
 github.com/tungstengo/tungsten/admin v0.1.0-alpha.49/go.mod h1:UfKmq00wA3hwPRXRwCpH89id1bE/mX38lFeTpCms5jo=
+github.com/tungstengo/tungsten/plugins/calendar v0.1.0-alpha.8 h1:C23ePTY9FJfaJaf9vos4keCZjIl3iVWJOryHtDhRwdc=
+github.com/tungstengo/tungsten/plugins/calendar v0.1.0-alpha.8/go.mod h1:d9J5Mx3eOM3hJWWuFt5xQQU/QENzjCKvx7GdaWD3dNQ=
 github.com/zeebo/xxh3 v1.1.0 h1:s7DLGDK45Dyfg7++yxI0khrfwq9661w9EN78eP/UZVs=
 github.com/zeebo/xxh3 v1.1.0/go.mod h1:IisAie1LELR4xhVinxWS5+zf1lA4p0MW4T+w+W07F5s=
 go.laravel.com v0.7.0 h1:fFlyc8vwxRQnZEjjN63NQ51SdZOgBTXl6gbSVOH4daE=
