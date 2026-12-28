@@ -61,31 +61,6 @@
     let windowCounter = 0, zCounter = 10;
     const openWindows = new Map();
     let autoArrangeEnabled = false;
-    let gamePageFiles = ['/royal-reels/games_page_(1).json', '/royal-reels/games_page_(2).json', '/royal-reels/games_page_(3).json', '/royal-reels/games_page_(4).json', '/royal-reels/games_page_(5).json', '/royal-reels/games_page_(6).json'];
-    try {
-        const catalogIndexResponse = await fetch('/royal-reels/games_index.json', { cache: 'no-store' });
-        if (catalogIndexResponse.ok) {
-            const catalogIndex = await catalogIndexResponse.json();
-            if (Array.isArray(catalogIndex.pages) && catalogIndex.pages.every(file => typeof file === 'string' && /^games_page_\(\d+\)\.json$/.test(file))) gamePageFiles = catalogIndex.pages.map(file => '/royal-reels/' + file);
-        }
-    } catch (error) { console.warn('Using built-in game page list:', error); }
-    const randomConfigFiles = Array.from({ length: 20 }, (_, i) => `/royal-reels/random_(${i + 1}).json`);
-    async function loadRandomConfig(index) {
-        const file = randomConfigFiles[index];
-        const response = await fetch(file, { cache: 'no-store' });
-        if (!response.ok)
-            throw new Error(`${file} request failed (${response.status})`);
-        const config = await response.json();
-        if (!Array.isArray(config) || config.length > 9)
-            throw new Error(`${file} must contain no more than nine game objects`);
-        const ids = new Set();
-        for (const game of config) {
-            if (!game || typeof game.id !== 'string' || !/^[-A-Za-z0-9]{8}$/.test(game.id) || typeof game.name !== 'string' || !Array.isArray(game.tags) || !game.colors || typeof game.colors !== 'object' || typeof game.markerColor !== 'string' || typeof game.markerColorName !== 'string' || ids.has(game.id))
-                throw new Error(`${file} contains an invalid or duplicate game entry`);
-            ids.add(game.id);
-        }
-        return config;
-    }
     // Favorites are stored by game name so they survive reloads and catalog page changes.
     const FAVORITES_STORAGE_KEY = 'royalReelsFavorites';
     const favoriteGames = new Set();
@@ -141,7 +116,7 @@
         }));
     }
     try {
-        const [firstPage, winResponse] = await Promise.all([gamePageFiles.length ? loadGamePage(0) : Promise.resolve([]), fetch('/royal-reels/win_types.json', { cache: 'no-store' })]);
+        const [firstPage, winResponse] = await Promise.all([loadGamePage(0), fetch('/royal-reels/win_types.json', { cache: 'no-store' })]);
         if (!winResponse.ok)
             throw new Error(`win_types.json request failed (${winResponse.status})`);
         winTypes = await winResponse.json();
@@ -161,7 +136,7 @@
     }
     catch (error) {
         console.error('Unable to load Royal Reels game catalog pages:', error);
-        gameGrid.innerHTML = '<div class="catalog-load-error" role="alert" style="grid-column:1/-1;padding:24px;border:1px solid #ff527766;border-radius:14px;background:#24121d;color:#ffd9e2"><strong>Unable to load game JSON pages</strong><p style="margin:8px 0 0;line-height:1.6">Run this folder through a local web server and make sure the game page JSON files, <code>random_(N).json</code> files, <code>win_types.json</code> are beside <code>index.html</code>.</p></div>';
+        gameGrid.innerHTML = '<div class="catalog-load-error" role="alert" style="grid-column:1/-1;padding:24px;border:1px solid #ff527766;border-radius:14px;background:#24121d;color:#ffd9e2"><strong>Unable to load the live game catalog</strong><p style="margin:8px 0 0;line-height:1.6">Check the connection to the casino catalog service and try again.</p></div>';
         return;
     }
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
@@ -1604,7 +1579,7 @@
         const id = match[1];
         try {
             let card = cards.find(item => item.dataset.gameId === id);
-            for (let page = 0; !card && page < gamePageFiles.length; page++) {
+            for (let page = 0; !card && page < catalogServerTotalPages; page++) {
                 await ensureGamePageLoaded(page + 1);
                 card = cards.find(item => item.dataset.gameId === id);
             }
