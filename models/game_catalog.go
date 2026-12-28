@@ -22,3 +22,8 @@ type GameCatalog struct {
 	CreatedAt            time.Time `json:"created_at"`
 	UpdatedAt            time.Time `json:"updated_at"`
 }
+
+// TableName keeps the model aligned with the existing game_catalog migration.
+func (GameCatalog) TableName() string {
+	return "game_catalog"
+}
