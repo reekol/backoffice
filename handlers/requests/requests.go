@@ -21,6 +21,8 @@ import (
 type row struct {
 	ID            int64     `db:"id"`
 	ULID          string    `db:"ulid"`
+	SessionULID   string    `db:"session_ulid"`
+	EngineULID    string    `db:"engine_ulid"`
 	Type          string    `db:"type"`
 	Status        string    `db:"status"`
 	EngineID      string    `db:"engine_id"`
@@ -33,6 +35,8 @@ type row struct {
 type item struct {
 	ID            int64               `json:"id"`
 	ULID          string              `json:"ulid"`
+	SessionULID   string              `json:"session_ulid"`
+	EngineULID    string              `json:"engine_ulid"`
 	EngineID      string              `json:"engine_id"`
 	EndpointCRC32 string              `json:"endpoint_crc32"`
 	JSON          json.RawMessage     `json:"json"`
@@ -87,6 +91,22 @@ func requestStatus(raw []byte) string {
 	return jsonScalar(payload["status"])
 }
 
+func requestSessionULID(raw []byte) string {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return ""
+	}
+	return jsonScalar(payload["session_ulid"])
+}
+
+func requestEngineULID(raw []byte) string {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return ""
+	}
+	return jsonScalar(payload["ulid"])
+}
+
 func requestEngineID(raw []byte) string {
 	var payload map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &payload); err != nil {
@@ -134,7 +154,7 @@ func toItem(r row) item {
 	if headers == nil {
 		headers = map[string][]string{}
 	}
-	return item{ID: r.ID, ULID: r.ULID, EngineID: r.EngineID, EndpointCRC32: r.EndpointCRC32, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
+	return item{ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID, EngineID: r.EngineID, EndpointCRC32: r.EndpointCRC32, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
 }
 
 // Store accepts any valid JSON value and records the original HTTP headers.
@@ -157,6 +177,8 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	engineID := requestEngineID(body)
+	sessionULID := requestSessionULID(body)
+	engineULID := requestEngineULID(body)
 	endpointCRC32 := requestEndpointCRC32(body)
 
 	var integrationID *int64
@@ -172,7 +194,7 @@ func Store(r *web.Request) *web.Response {
 
 	record := models.Request{
 		ULID: id, Type: requestType(body), Status: requestStatus(body),
-		EngineID: engineID, EndpointCRC32: endpointCRC32, IntegrationID: integrationID,
+		EngineID: engineID, SessionULID: sessionULID, EngineULID: engineULID, EndpointCRC32: endpointCRC32, IntegrationID: integrationID,
 		JSON: string(body), Headers: string(headers), Timestamp: now,
 	}
 	if err := model.Create(r, &record); err != nil {
@@ -180,7 +202,7 @@ func Store(r *web.Request) *web.Response {
 	}
 	return web.Created(toItem(row{
 		ID: record.ID, ULID: record.ULID, Type: record.Type, Status: record.Status,
-		EngineID: record.EngineID, EndpointCRC32: record.EndpointCRC32,
+		EngineID: record.EngineID, SessionULID: record.SessionULID, EngineULID: record.EngineULID, EndpointCRC32: record.EndpointCRC32,
 		JSON: record.JSON, Headers: record.Headers, Timestamp: record.Timestamp,
 	}))
 }

@@ -6,6 +6,8 @@ import "time"
 type Request struct {
 	ID            int64        `json:"id"`
 	ULID          string       `json:"ulid"`
+	SessionULID   string       `json:"session_ulid"`
+	EngineULID    string       `json:"engine_ulid"`
 	Type          string       `json:"type"`
 	Status        string       `json:"status"`
 	EngineID      string       `json:"engine_id"`
