@@ -317,8 +317,8 @@ func syncGameCatalogRecords(ctx context.Context, discovered map[string]discovere
 	usedPublicIDs := make(map[string]bool, len(existing))
 	for _, record := range existing {
 		byName[record.Name] = record
-		if record.PublicID != "" {
-			usedPublicIDs[record.PublicID] = true
+		if record.PublicID != nil && *record.PublicID != "" {
+			usedPublicIDs[*record.PublicID] = true
 		}
 	}
 
@@ -328,11 +328,12 @@ func syncGameCatalogRecords(ctx context.Context, discovered map[string]discovere
 			return fmt.Errorf("encode labels for %s: %w", name, err)
 		}
 		record := byName[name]
-		if record.PublicID == "" {
-			record.PublicID, err = newGameCatalogPublicID(usedPublicIDs)
+		if record.PublicID == nil || *record.PublicID == "" {
+			publicID, err := newGameCatalogPublicID(usedPublicIDs)
 			if err != nil {
 				return err
 			}
+			record.PublicID = &publicID
 		}
 		record.ContainerID = source.ContainerID
 		record.Name = name

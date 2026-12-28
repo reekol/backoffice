@@ -28,6 +28,13 @@ type item struct {
 	RTP         float64 `json:"rtp"`
 }
 
+func gameCatalogPublicID(value *string) string {
+	if value == nil {
+		return ""
+	}
+	return *value
+}
+
 // Index returns the currently running games from the GameCatalog model.
 func Index(r *web.Request) *web.Response {
 	games, err := model.Query[models.GameCatalog]().WhereEq("running", true).Get(r)
@@ -38,7 +45,7 @@ func Index(r *web.Request) *web.Response {
 	data := make([]item, 0, len(games))
 	for _, game := range games {
 		data = append(data, item{
-			PublicID: game.PublicID,
+			PublicID: gameCatalogPublicID(game.PublicID),
 			Name: game.Name,
 			Group: game.Group,
 			Description: game.Description,

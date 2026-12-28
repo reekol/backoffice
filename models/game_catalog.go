@@ -5,7 +5,7 @@ import "time"
 // GameCatalog is the current Docker-discovered game label snapshot.
 type GameCatalog struct {
 	ID                   int64     `json:"id"`
-	PublicID             string    `json:"public_id"`
+	PublicID             *string   `json:"public_id"`
 	ContainerID          string    `json:"container_id"`
 	Name                 string    `json:"name"`
 	Group                string    `json:"group"`
