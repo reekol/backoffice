@@ -10364,25 +10364,6 @@ body.slim-view #gameGrid.games .game.coming-soon-card .game-meta {
   }
 }
 
-/* Let each game card borrow a restrained accent from its own thumbnail.
-   The page theme remains the base surface, preserving text contrast. */
-#gameGrid .game.has-thumbnail-palette {
-  background:
-    linear-gradient(145deg,
-      color-mix(in srgb, var(--theme-panel, #171321) 84%, var(--thumbnail-accent) 16%),
-      color-mix(in srgb, var(--theme-panel, #171321) 94%, var(--thumbnail-accent) 6%)) !important;
-  border-color: color-mix(in srgb, var(--theme-line, #ffffff24) 68%, var(--thumbnail-accent) 32%) !important;
-}
-#gameGrid .game.has-thumbnail-palette .game-art {
-  background:
-    radial-gradient(ellipse at 50% 35%,
-      color-mix(in srgb, var(--thumbnail-accent) 34%, transparent),
-      transparent 68%),
-    linear-gradient(145deg,
-      color-mix(in srgb, var(--theme-panel, #171321) 70%, var(--thumbnail-accent) 30%),
-      color-mix(in srgb, var(--theme-page, #100d18) 88%, var(--thumbnail-accent) 12%)) !important;
-}
-
 /* Coming Soon outer card surfaces use the exact background treatment of regular
    game cards for the currently selected theme. */
 body[data-theme] #gameGrid.games .game.coming-soon-card {
