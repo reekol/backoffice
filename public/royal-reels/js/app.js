@@ -1448,7 +1448,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
             b.className = 'page-btn' + (!randomMode && page === currentPage ? ' active' : '');
             b.textContent = page;
             b.type = 'button';
-            b.setAttribute('aria-label', (window.t ? window.t('page_number', 'Page {number}') : 'Page {number}').replace('{number}', String(page)));
+            b.setAttribute('aria-label', 'Page {number}'.replace('{number}', String(page)));
             if (!randomMode && page === currentPage)
                 b.setAttribute('aria-current', 'page');
             b.addEventListener('click', () => {
