@@ -852,11 +852,18 @@
         // numbered pages return to canonical catalog order.
         grid.classList.remove('page-spinning', 'random-result-grid');
         grid.style.removeProperty('--random-grid-columns');
+        // Keep presentation-only placeholders out of the way while rebuilding
+        // the real card order. Otherwise appending the real cards places them
+        // after the placeholders, leaving Coming Soon cards at the start.
+        const placeholders = [...grid.querySelectorAll(':scope > .coming-soon-card')];
+        placeholders.forEach(card => card.remove());
         grid.querySelectorAll('.game-column').forEach(col => col.remove());
         const catalogOrder = cards.filter(card => card.dataset.catalogLoaded === 'true').sort((a, b) => Number(a.dataset.pageIndex) - Number(b.dataset.pageIndex) || Number(a.dataset.pageOrder) - Number(b.dataset.pageOrder));
         const randomOnly = cards.filter(card => card.dataset.catalogLoaded !== 'true');
         const order = randomMode && randomCardIds.length ? [...randomCardIds, ...cards.filter(card => !randomCardIds.includes(card))] : [...catalogOrder, ...randomOnly];
         order.forEach(card => grid.appendChild(card));
+        // Placeholders always fill the trailing cells of the final row.
+        placeholders.forEach(card => grid.appendChild(card));
     }
     async function spinToPage(nextPage) {
         const requestId = ++catalogRequestSequence;
