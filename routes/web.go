@@ -7,7 +7,7 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
-	"app/handlers/frontend"
+	"app/handlers/gamecatalog"
 	"app/handlers/liveupdates"
 	"app/handlers/welcome"
 )
@@ -15,7 +15,7 @@ import (
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show)
 	route.Get("/admin-live/events", liveupdates.Events)
-	route.Get("/frontend/game-catalog", frontend.GameCatalog)
+	route.Get("/frontend/game-catalog", gamecatalog.IndexFrontend)
 
 	route.Fallback(func(*web.Request) *web.Response {
 		return web.Abort(http.StatusNotFound)
