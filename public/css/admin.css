@@ -5,8 +5,8 @@ main:has(#login-email) > div > div:first-child {
 
 .admin-live-update-switch {
     position: fixed;
-    left: 266px;
-    bottom: 18px;
+    top: 54px;
+    right: 24px;
     z-index: 10000 !important;
     display: inline-flex !important;
     visibility: visible !important;
