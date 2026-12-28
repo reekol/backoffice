@@ -41,7 +41,7 @@ type discoveredGameCatalog struct {
 	Running     bool
 }
 
-func startGameCatalogDiscovery() {
+func startGameCatalogDiscovery(ctx context.Context) {
 	host := strings.TrimSpace(os.Getenv("RR_DOCKER_HOST"))
 	if host == "" {
 		log.Printf("Game catalog discovery disabled: RR_DOCKER_HOST is not configured")
@@ -55,13 +55,21 @@ func startGameCatalogDiscovery() {
 	}
 
 	go func() {
+		ticker := time.NewTicker(15 * time.Second)
+		defer ticker.Stop()
+
 		for {
-			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
-			if err := reconcileGameCatalog(ctx, client, baseURL); err != nil {
+			scanCtx, cancel := context.WithTimeout(ctx, 20*time.Second)
+			if err := reconcileGameCatalog(scanCtx, client, baseURL); err != nil {
 				log.Printf("Game catalog reconciliation failed: %v", err)
 			}
 			cancel()
-			time.Sleep(15 * time.Second)
+
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+			}
 		}
 	}()
 }
