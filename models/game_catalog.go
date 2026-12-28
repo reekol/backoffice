@@ -13,6 +13,10 @@ type GameCatalog struct {
 	Href                 string    `json:"href"`
 	IntegURLDemo         string    `json:"integ_url_demo" db:"integ_url_demo"`
 	Configuration        string    `json:"configuration"`
+	Height               int       `json:"height"`
+	ReelsCount           int       `json:"reels_count"`
+	Mode                 string    `json:"mode"`
+	RTP                  float64   `json:"rtp"`
 	ConfigurationUI      string    `json:"configuration_ui" db:"configuration_ui"`
 	BroadcastReceiver    string    `json:"broadcast_receiver"`
 	State                string    `json:"state"`
