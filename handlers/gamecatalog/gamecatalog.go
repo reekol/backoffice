@@ -78,6 +78,13 @@ func gameCatalogPublicID(value *string) string {
 	return *value
 }
 
+func gameCatalogLaunchURL(publicID string) string {
+	if publicID == "" {
+		return ""
+	}
+	return "/g:" + publicID
+}
+
 // indexItems is the shared data source for both catalog response formats.
 func indexItems(r *web.Request) ([]item, error) {
 	games, err := model.Query[models.GameCatalog]().WhereEq("running", true).Get(r)
@@ -185,7 +192,7 @@ func IndexFrontend(r *web.Request) *web.Response {
 			MarkerColorName:      "Amber",
 			MarkerColor:          "#ffc45e",
 			ID:                   record.PublicID,
-			LaunchURL:            "",
+			LaunchURL:            gameCatalogLaunchURL(record.PublicID),
 			ThumbnailURL:         record.Icon,
 			CatalogHref:          record.Href,
 			ConfigurationURL:     "",
