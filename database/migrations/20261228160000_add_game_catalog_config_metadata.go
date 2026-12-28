@@ -7,7 +7,7 @@ import (
 )
 
 func addGameCatalogConfigMetadata(ctx context.Context) error {
-	return schema.Table(ctx, "game_catalog", func(table *schema.Blueprint) {
+	return schema.Alter(ctx, "game_catalog", func(table *schema.Blueprint) {
 		table.Integer("height").Default(0)
 		table.Integer("reels_count").Default(0)
 		table.String("mode").Default("")
