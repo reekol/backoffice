@@ -2,9 +2,9 @@ package gamecatalog
 
 import (
 	"bytes"
-	"encoding/base64"
 	"context"
 	"crypto/rand"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"image"
@@ -13,14 +13,14 @@ import (
 	_ "image/png"
 	"io"
 	"math"
-	"net"
-	"sync"
 	"math/big"
+	"net"
 	"net/http"
 	"net/url"
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	"go.laravel.com/inertia"
@@ -395,7 +395,7 @@ type thumbnailPaletteEntry struct {
 }
 
 type thumbnailPaletteResult struct {
-    accent string `json:"accent"`
+    Accent string `json:"accent"`
     DataURL string `json:"data_url"`
 }
 
