@@ -37,6 +37,7 @@ func requestsCalendarData(r *web.Request) (any, error) {
 
 	return map[string]any{
 		"month":         monthStart.Format("January 2006"),
+		"month_key":     monthStart.Format("2006-01"),
 		"first_weekday": int(monthStart.Weekday()),
 		"days_in_month": nextMonth.AddDate(0, 0, -1).Day(),
 		"days":          days,
