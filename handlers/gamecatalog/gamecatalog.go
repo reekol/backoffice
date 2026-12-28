@@ -229,7 +229,7 @@ func IndexFrontend(r *web.Request) *web.Response {
 	if filter == "" {
 		filter = "all"
 	}
-	if filter != "all" && filter != "new" && filter != "favorites" {
+	if filter != "all" && filter != "favorites" {
 		return frontendError(http.StatusBadRequest, "invalid catalog filter")
 	}
 
@@ -290,19 +290,6 @@ func IndexFrontend(r *web.Request) *web.Response {
 			ConfigHeight:         positiveString(record.Height),
 			ConfigNumberOfReels:  positiveString(record.ReelsCount),
 		})
-	}
-
-	if filter == "new" {
-		filtered := games[:0]
-		for _, game := range games {
-			for _, tag := range game.Tags {
-				if strings.EqualFold(tag, "new") {
-					filtered = append(filtered, game)
-					break
-				}
-			}
-		}
-		games = filtered
 	}
 
 	if r.URL.Query().Get("shuffle") == "1" {
