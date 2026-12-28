@@ -91,7 +91,23 @@ func requestStatus(raw []byte) string {
 	return jsonScalar(payload["status"])
 }
 
-func requestSessionULID(raw []byte) string {\n\tvar payload map[string]json.RawMessage\n\tif err := json.Unmarshal(raw, &payload); err != nil {\n\t\treturn ""\n\t}\n\treturn jsonScalar(payload["session_ulid"])\n}\n\nfunc requestEngineULID(raw []byte) string {\n\tvar payload map[string]json.RawMessage\n\tif err := json.Unmarshal(raw, &payload); err != nil {\n\t\treturn ""\n\t}\n\treturn jsonScalar(payload["ulid"])\n}\n\nfunc requestEngineID(raw []byte) string {
+func requestSessionULID(raw []byte) string {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return ""
+	}
+	return jsonScalar(payload["session_ulid"])
+}
+
+func requestEngineULID(raw []byte) string {
+	var payload map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &payload); err != nil {
+		return ""
+	}
+	return jsonScalar(payload["ulid"])
+}
+
+func requestEngineID(raw []byte) string {
 	var payload map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &payload); err != nil {
 		return ""
