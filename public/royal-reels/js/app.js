@@ -461,7 +461,8 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
     }
     function connectCatalogSocket() {
         const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const socket = new WebSocket(`${scheme}//${location.host}/ws/catalog`);
+        const casinoHost = new URL(CASINO_ORIGIN).host;
+        const socket = new WebSocket(`${scheme}//${casinoHost}/ws/catalog`);
         socket.addEventListener('message', event => {
             let update;
             try { update = JSON.parse(event.data); } catch { return; }
