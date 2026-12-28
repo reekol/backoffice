@@ -122,7 +122,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
         }));
     }
     try {
-        const [firstPage, winResponse] = await Promise.all([loadGamePage(0), fetch(casinoUrl('/win_types.json'), { cache: 'no-store' })]);
+        const [firstPage, winResponse] = await Promise.all([loadGamePage(0), fetch('/win_types.json', { cache: 'no-store' })]);
         if (!winResponse.ok)
             throw new Error(`win_types.json request failed (${winResponse.status})`);
         winTypes = await winResponse.json();
