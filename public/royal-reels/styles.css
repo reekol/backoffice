@@ -10540,3 +10540,11 @@ body[data-theme] #gameGrid.games .game .game-meta {
       0 0 22px color-mix(in srgb,var(--theme-accent) 30%,transparent) !important;
   }
 }
+
+/* The card action rail is only a layout wrapper; keep its area fully
+   transparent so only the individual circular buttons have a surface. */
+body[data-theme] #gameGrid.games .game > .game-actions-rail {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
