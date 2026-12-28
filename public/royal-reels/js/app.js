@@ -135,6 +135,73 @@
         if (!Number.isFinite(numeric)) return raw;
         return (Math.floor(numeric * 100) / 100).toFixed(2);
     }
+    function applyThumbnailPalette(card) {
+        const thumbnail = card.querySelector('.game-symbol');
+        const source = thumbnail?.currentSrc || thumbnail?.src;
+        if (!source || source.includes('/thumbnails/default.svg') || card.dataset.thumbnailPaletteChecked === 'true')
+            return;
+        card.dataset.thumbnailPaletteChecked = 'true';
+
+        // Use a separate CORS-enabled probe so a remote host without CORS never
+        // prevents the actual thumbnail from displaying.
+        const probe = new Image();
+        probe.crossOrigin = 'anonymous';
+        probe.onload = () => {
+            if (!probe.naturalWidth || !probe.naturalHeight)
+                return;
+            const canvas = document.createElement('canvas');
+            canvas.width = 24;
+            canvas.height = 24;
+            const context = canvas.getContext('2d', { willReadFrequently: true });
+            if (!context)
+                return;
+            try {
+                context.drawImage(probe, 0, 0, canvas.width, canvas.height);
+                const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+                const hueBins = Array.from({ length: 24 }, () => ({ weight: 0, saturation: 0, lightness: 0 }));
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const alpha = pixels[i + 3] / 255;
+                    if (alpha < 0.45)
+                        continue;
+                    const red = pixels[i] / 255;
+                    const green = pixels[i + 1] / 255;
+                    const blue = pixels[i + 2] / 255;
+                    const max = Math.max(red, green, blue);
+                    const min = Math.min(red, green, blue);
+                    const delta = max - min;
+                    const lightness = (max + min) / 2;
+                    if (delta < 0.055 || lightness < 0.09 || lightness > 0.88)
+                        continue;
+                    const saturation = delta / (1 - Math.abs(2 * lightness - 1));
+                    let hue = 0;
+                    if (max === red)
+                        hue = ((green - blue) / delta) % 6;
+                    else if (max === green)
+                        hue = (blue - red) / delta + 2;
+                    else
+                        hue = (red - green) / delta + 4;
+                    hue = (hue * 60 + 360) % 360;
+                    const weight = alpha * saturation * (0.35 + (1 - Math.abs(lightness - 0.5)));
+                    const bin = hueBins[Math.floor(hue / 15) % 24];
+                    bin.weight += weight;
+                    bin.saturation += saturation * weight;
+                    bin.lightness += lightness * weight;
+                }
+                const dominant = hueBins.reduce((best, bin) => bin.weight > best.weight ? bin : best, { weight: 0, saturation: 0, lightness: 0 });
+                if (dominant.weight < 0.5)
+                    return;
+                const hue = hueBins.indexOf(dominant) * 15 + 7.5;
+                const saturation = Math.round(Math.max(38, Math.min(72, dominant.saturation / dominant.weight * 100)));
+                const lightness = Math.round(Math.max(46, Math.min(62, dominant.lightness / dominant.weight * 100)));
+                card.style.setProperty('--thumbnail-accent', `hsl(${hue} ${saturation}% ${lightness}%)`);
+                card.classList.add('has-thumbnail-palette');
+            } catch {
+                // Canvas reads can be blocked by remote image CORS policies.
+            }
+        };
+        probe.src = source;
+    }
+
     function gameCardHTML(g) { const maintenance = g.tags.some(tag => String(tag).toLowerCase() === "maintenance"); return `<article class="game${maintenance ? " game-maintenance" : ""}" data-game-id="${escapeHtml(g.id || '')}" data-launch-url="${escapeHtml(g.launch_url || '')}" data-integration-url="${escapeHtml(g.catalog_href || '')}" data-configuration-url="${escapeHtml(g.configuration_ui_url || '')}" data-broadcast-receiver-url="${escapeHtml(g.broadcast_receiver_url || '')}" data-game-name="${escapeHtml(g.name)}" data-tags="${g.tags.map(escapeHtml).join(' ')}"><div class="game-art">${maintenance ? '<span class="game-badge game-maintenance-badge">Maintenance</span>' : (g.badge ? `<span class="game-badge">${escapeHtml(g.badge)}</span>` : '')}<img class="game-symbol" src="${escapeHtml(maintenance ? (g.default_thumbnail_url || '/thumbnails/default.svg') : (g.thumbnail_url || g.default_thumbnail_url || '/thumbnails/default.svg'))}" alt="${escapeHtml(g.name)} ${escapeHtml('game thumbnail')}" loading="lazy" onerror="this.onerror=null;this.src='/thumbnails/default.svg'"></div><div class="game-actions-rail"><button class="heart" type="button" aria-label="${escapeHtml('Add to favorites')}" aria-pressed="false">♡</button><button class="compare-pin" type="button" aria-label="Add to comparison" title="${escapeHtml('Add to comparison')}" aria-pressed="false">📌</button><button class="open-game-new-window" type="button" aria-label="Open game in a new window" title="Open game in a new window" ${g.launch_url ? "" : "disabled"}>↗</button></div><div class="game-info"><div class="game-title">${escapeHtml(g.name)}</div><div class="game-meta"><span>${escapeHtml(g.descr)}</span></div>${(g.rtp || g.mac_round_multiplier || (g.config_number_of_reels && g.config_height)) ? `<div class="game-config-meta">${g.rtp ? `<span class="rtp-metric"><b>RTP</b> <strong class="rtp-value">${escapeHtml(formatRTP(g.rtp))}</strong></span>` : ""}${g.config_number_of_reels && g.config_height ? `<span class="grid-size-metric">${escapeHtml(g.config_number_of_reels)} × ${escapeHtml(g.config_height)}</span>` : ""}${g.mac_round_multiplier ? `<span><b>Max round</b> ${escapeHtml(g.mac_round_multiplier)}${/[×x]$/i.test(String(g.mac_round_multiplier)) ? "" : "×"}</span>` : ""}</div>` : ""}</div></article>`; }
     gameData.forEach((game, index) => { game.__pageIndex = 0; game.__pageOrder = index; });
     gameGrid.innerHTML = gameData.map(gameCardHTML).join('');
@@ -1281,6 +1348,7 @@
     renderComparison();
     void restoreRememberedComparisonGames();
     function bindGameCard(card) {
+        applyThumbnailPalette(card);
         if (card.dataset.handlersBound === 'true')
             return;
         card.dataset.handlersBound = 'true';
