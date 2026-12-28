@@ -6,7 +6,6 @@ import (
 	"go.laravel.com/web"
 
 	"github.com/tungstengo/tungsten/admin"
-	"github.com/tungstengo/tungsten/plugins/calendar"
 
 	"app/access"
 	"app/models"
@@ -36,8 +35,5 @@ func Configure(c *admin.Config) {
 
 	c.Scripts = []string{"/js/admin.js"}
 	c.ActivityLog = true
-	c.Plugins = []admin.Plugin{
-		calendar.New().Show("requests", "timestamp").Title("integration_id"),
-	}
 	c.Resources = []admin.Resource{Users{}, Groups{}, Requests{}, Stats{}, Integrations{}, Endpoints{}}
 }
