@@ -380,6 +380,34 @@
             console.warn('Unable to restore remembered comparison games:', error);
         }
     }
+    function toggleFavoriteGame(name) {
+        const saved = !favoriteGames.has(name);
+        if (saved)
+            favoriteGames.add(name);
+        else
+            favoriteGames.delete(name);
+
+        persistFavoriteGames();
+        document.querySelectorAll('#gameGrid .game[data-game-name]').forEach(card => {
+            if (card.dataset.gameName !== name)
+                return;
+            const heart = card.querySelector('.heart');
+            if (!heart)
+                return;
+            heart.classList.toggle('saved', saved);
+            heart.textContent = saved ? '♥' : '♡';
+            heart.setAttribute('aria-label', saved ? 'Remove from favorites' : 'Add to favorites');
+            heart.setAttribute('aria-pressed', String(saved));
+        });
+
+        toast(saved ? 'Added to favorites' : 'Removed from favorites');
+        renderComparison();
+        if (activeFilter === 'favorites')
+            applyFilter('favorites');
+        else
+            renderPagination();
+    }
+
     function renderComparison() {
         const selected = [...comparisonSelection].map(comparisonGame).filter(Boolean);
         if (!selected.length)
@@ -427,7 +455,7 @@
             }],
             ['Features', g => g.tags.map(tag => `<span class="compare-tag">${escapeHtml(tag)}</span>`).join('') || '—'],
             ['Badge', g => g.badge ? `<span class="compare-tag">${escapeHtml(g.badge)}</span>` : '—'],
-            ['Action', g => { const card = cards.find(item => item.dataset.gameName === g.name); const saved = !!card?.querySelector('.heart')?.classList.contains('saved'); return `<div class="compare-actions"><button class="compare-open-game" type="button" data-open-compare="${escapeHtml(g.name)}" aria-label="Open ${escapeHtml(g.name)}">▶ Open game</button><button class="compare-favorite${saved ? ' saved' : ''}" type="button" data-favorite-compare="${escapeHtml(g.name)}" aria-label="${saved ? 'Remove' : 'Add'} ${escapeHtml(g.name)} ${saved ? 'from' : 'to'} favorites" aria-pressed="${saved}" title="${saved ? 'Remove from' : 'Add to'} favorites">${saved ? '♥' : '♡'}</button></div>`; }]
+            ['Action', g => { const saved = favoriteGames.has(g.name); return `<div class="compare-actions"><button class="compare-open-game" type="button" data-open-compare="${escapeHtml(g.name)}" aria-label="Open ${escapeHtml(g.name)}">▶ Open game</button><button class="compare-favorite${saved ? ' saved' : ''}" type="button" data-favorite-compare="${escapeHtml(g.name)}" aria-label="${saved ? 'Remove' : 'Add'} ${escapeHtml(g.name)} ${saved ? 'from' : 'to'} favorites" aria-pressed="${saved}" title="${saved ? 'Remove from' : 'Add to'} favorites">${saved ? '♥' : '♡'}</button></div>`; }]
         ];
         compareTable.innerHTML = head + '<tbody>' + rows.map(([label, value]) => `<tr><th scope="row">${label}</th>${selected.map(g => `<td>${value(g)}</td>`).join('')}</tr>`).join('') + '</tbody>';
     }
@@ -507,13 +535,7 @@
         }
         const favoriteButton = e.target.closest('[data-favorite-compare]');
         if (favoriteButton) {
-            const name = favoriteButton.dataset.favoriteCompare;
-            const card = cards.find(item => item.dataset.gameName === name);
-            const heart = card?.querySelector('.heart');
-            if (heart) {
-                heart.click();
-                renderComparison();
-            }
+            toggleFavoriteGame(favoriteButton.dataset.favoriteCompare);
             return;
         }
         const openButton = e.target.closest('[data-open-compare]');
@@ -1379,20 +1401,7 @@
         card.querySelector('.heart').addEventListener('click', e => {
             e.preventDefault();
             e.stopPropagation();
-            const b = e.currentTarget;
-            const saved = b.classList.toggle('saved');
-            if (saved) favoriteGames.add(card.dataset.gameName);
-            else favoriteGames.delete(card.dataset.gameName);
-            persistFavoriteGames();
-            b.textContent = saved ? '♥' : '♡';
-            b.setAttribute('aria-label', saved ? 'Remove from favorites' : 'Add to favorites');
-            b.setAttribute('aria-pressed', String(saved));
-            toast(saved ? 'Added to favorites' : 'Removed from favorites');
-            renderComparison();
-            if (activeFilter === 'favorites')
-                applyFilter('favorites');
-            else
-                renderPagination();
+            toggleFavoriteGame(card.dataset.gameName);
         });
         // The card itself opens the game; the dedicated Play button was removed.
         card.addEventListener('click', e => {
