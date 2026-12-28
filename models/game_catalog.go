@@ -1,0 +1,24 @@
+package models
+
+import "time"
+
+// GameCatalog is the current Docker-discovered game label snapshot.
+type GameCatalog struct {
+	ID                   int64     `json:"id"`
+	ContainerID          string    `json:"container_id"`
+	Name                 string    `json:"name"`
+	Group                string    `json:"group"`
+	Description          string    `json:"description"`
+	Icon                 string    `json:"icon"`
+	Href                 string    `json:"href"`
+	IntegURLDemo         string    `json:"integ_url_demo"`
+	Configuration        string    `json:"configuration"`
+	ConfigurationUI      string    `json:"configuration_ui"`
+	BroadcastReceiver    string    `json:"broadcast_receiver"`
+	State                string    `json:"state"`
+	Running              bool      `json:"running"`
+	Labels               string    `json:"labels"`
+	LastSeenAt           time.Time `json:"last_seen_at"`
+	CreatedAt            time.Time `json:"created_at"`
+	UpdatedAt            time.Time `json:"updated_at"`
+}
