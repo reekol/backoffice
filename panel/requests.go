@@ -25,13 +25,15 @@ func (Requests) Meta() admin.Meta {
 		Icon:        "activity",
 		Group:       "Monitoring",
 		DefaultSort: "-timestamp",
-		Search:      []string{"ulid", "type", "status", "engine_id", "endpoint_crc32"},
+		Search:      []string{"ulid", "session_ulid", "engine_ulid", "type", "status", "engine_id", "endpoint_crc32"},
 	}
 }
 
 func (Requests) Table() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Sortable().Searchable(),
+		column.Text("session_ulid").Sortable().Searchable(),
+		column.Text("engine_ulid").Sortable().Searchable(),
 		column.Text("type").Sortable().Searchable(),
 		column.Text("status").Sortable().Searchable(),
 		column.Text("engine_id").Sortable().Searchable(),
@@ -44,6 +46,8 @@ func (Requests) Table() []column.Column {
 func (Requests) Filters() []filter.Filter {
 	return []filter.Filter{
 		filter.Text("ulid"),
+		filter.Text("session_ulid"),
+		filter.Text("engine_ulid"),
 		filter.Text("type"),
 		filter.Text("status"),
 		filter.Text("engine_id"),
@@ -56,6 +60,8 @@ func (Requests) Filters() []filter.Filter {
 func (Requests) Form() []field.Field {
 	return []field.Field{
 		field.Text("ulid").ReadOnly(),
+		field.Text("session_ulid").ReadOnly(),
+		field.Text("engine_ulid").ReadOnly(),
 		field.Text("type").ReadOnly(),
 		field.Text("status").ReadOnly(),
 		field.Text("engine_id").ReadOnly(),
@@ -69,6 +75,8 @@ func (Requests) Form() []field.Field {
 func (Requests) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid"),
+		column.Text("session_ulid"),
+		column.Text("engine_ulid"),
 		column.Text("type"),
 		column.Text("status"),
 		column.Text("engine_id"),
