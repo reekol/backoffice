@@ -10,6 +10,7 @@ import (
 type Services struct{}
 
 func New(env *config.Env, app *laravel.App) Services {
+	startGameCatalogDiscovery()
 	return Services{}
 }
 
