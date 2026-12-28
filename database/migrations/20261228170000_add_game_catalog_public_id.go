@@ -8,7 +8,7 @@ import (
 
 func addGameCatalogPublicID(ctx context.Context) error {
 	return schema.Alter(ctx, "game_catalog", func(table *schema.Blueprint) {
-		table.String("public_id")
+		table.String("public_id").Nullable()
 		table.Unique("public_id")
 	})
 }
