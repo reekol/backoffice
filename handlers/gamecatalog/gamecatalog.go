@@ -49,8 +49,6 @@ type frontendItem struct {
 	Badge                string            `json:"badge"`
 	Symbol               string            `json:"symbol"`
 	Colors               map[string]string `json:"colors"`
-	MarkerColorName      string            `json:"markerColorName"`
-	MarkerColor          string            `json:"markerColor"`
 	ID                   string            `json:"id"`
 	LaunchURL            string            `json:"launch_url"`
 	ThumbnailURL         string            `json:"thumbnail_url"`
@@ -288,8 +286,6 @@ func IndexFrontend(r *web.Request) *web.Response {
 			Badge:                "",
 			Symbol:               "🎰",
 			Colors:               copyFrontendColors(),
-			MarkerColorName:      "Amber",
-			MarkerColor:          "#ffc45e",
 			ID:                   record.PublicID,
 			LaunchURL:            frontendGameLaunchURL(record.PublicID, record.Running),
 			ThumbnailURL:         record.Icon,
