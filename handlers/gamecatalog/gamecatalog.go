@@ -145,16 +145,6 @@ func FrontendGame(r *web.Request) *web.Response {
 		return frontendError(http.StatusNotFound, "game not found")
 	}
 
-	return inertia.Render("Game/Launch", inertia.Props{"id": publicID})
-}
-
-// LaunchTarget requests the integration demo endpoint and returns its launch URL.
-func LaunchTarget(r *web.Request) *web.Response {
-	publicID := strings.TrimSpace(r.PathValue("id"))
-	if publicID == "" || strings.Contains(publicID, "/") {
-		return frontendError(http.StatusNotFound, "game not found")
-	}
-
 	games, err := indexItems(r)
 	if err != nil {
 		return web.Fail(err)
@@ -167,7 +157,7 @@ func LaunchTarget(r *web.Request) *web.Response {
 		if err != nil {
 			return frontendError(http.StatusBadGateway, "unable to launch game")
 		}
-		return web.JSON(map[string]string{"url": launchURL})
+		return inertia.Render("Game/Launch", inertia.Props{"url": launchURL})
 	}
 
 	return frontendError(http.StatusNotFound, "game not found")
