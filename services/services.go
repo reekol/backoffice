@@ -10,7 +10,7 @@ import (
 type Services struct{}
 
 func New(env *config.Env, app *laravel.App) Services {
-	startGameCatalogDiscovery()
+	startGameCatalogDiscovery(app.Context(context.Background()))
 	return Services{}
 }
 
