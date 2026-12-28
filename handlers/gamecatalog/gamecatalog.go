@@ -38,6 +38,8 @@ type item struct {
 	ReelsCount        int     `json:"reels_count"`
 	Mode              string  `json:"mode"`
 	RTP               float64 `json:"rtp"`
+	MarkerColorName   string  `json:"marker_color_name"`
+	MarkerColor       string  `json:"marker_color"`
 	Running           bool    `json:"running"`
 }
 
@@ -115,6 +117,8 @@ func indexItems(r *web.Request) ([]item, error) {
 			ReelsCount:        game.ReelsCount,
 			Mode:              game.Mode,
 			RTP:               game.RTP,
+			MarkerColorName:   game.MarkerColorName,
+			MarkerColor:       game.MarkerColor,
 			Running:           game.Running,
 		})
 	}
@@ -288,8 +292,8 @@ func IndexFrontend(r *web.Request) *web.Response {
 			Badge:                "",
 			Symbol:               "🎰",
 			Colors:               copyFrontendColors(),
-			MarkerColorName:      "Amber",
-			MarkerColor:          "#ffc45e",
+			MarkerColorName:      record.MarkerColorName,
+			MarkerColor:          record.MarkerColor,
 			ID:                   record.PublicID,
 			LaunchURL:            frontendGameLaunchURL(record.PublicID, record.Running),
 			ThumbnailURL:         record.Icon,
