@@ -41,6 +41,8 @@ func Index(r *web.Request) *web.Response {
 			Icon: game.Icon,
 			Href: game.Href,
 			IntegURLDemo: game.IntegURLDemo,
+			ConfigurationUI: game.ConfigurationUI,
+			BroadcastReceiver: game.BroadcastReceiver,
 			Height: game.Height,
 			ReelsCount: game.ReelsCount,
 			Mode: game.Mode,
