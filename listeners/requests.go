@@ -28,6 +28,7 @@ func OnRequestCreate(ctx context.Context, event model.Created[models.Request]) e
 		return err
 	}
 	realtime.Publish("requests", "created")
+	realtime.Publish("stats", "updated")
 	return nil
 }
 
@@ -57,12 +58,16 @@ func OnRequestUpdate(ctx context.Context, event model.Updated[models.Request]) e
 		return nil
 	}
 
-	return db.Transaction(ctx, func(ctx context.Context) error {
+	if err := db.Transaction(ctx, func(ctx context.Context) error {
 		if err := adjustRequestStats(ctx, previous, -1); err != nil {
 			return err
 		}
 		return adjustRequestStats(ctx, request, 1)
-	})
+	}); err != nil {
+		return err
+	}
+	realtime.Publish("stats", "updated")
+	return nil
 }
 
 // OnRequestDelete removes the deleted request's contribution from Stats.
@@ -76,6 +81,7 @@ func OnRequestDelete(ctx context.Context, event model.Deleted[models.Request]) e
 		return err
 	}
 	realtime.Publish("requests", "deleted")
+	realtime.Publish("stats", "updated")
 	return nil
 }
 
