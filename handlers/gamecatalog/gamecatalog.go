@@ -134,13 +134,23 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(games)
 }
 
-// FrontendGame resolves a public game ID and loads its integration launch URL.
+// FrontendGame renders the public game launch page.
 func FrontendGame(r *web.Request) *web.Response {
 	const publicGamePrefix = "/g:"
 	if !strings.HasPrefix(r.URL.Path, publicGamePrefix) {
 		return frontendError(http.StatusNotFound, "game not found")
 	}
 	publicID := strings.TrimSpace(strings.TrimPrefix(r.URL.Path, publicGamePrefix))
+	if publicID == "" || strings.Contains(publicID, "/") {
+		return frontendError(http.StatusNotFound, "game not found")
+	}
+
+	return inertia.Render("Game/Launch", inertia.Props{"id": publicID})
+}
+
+// LaunchTarget requests the integration demo endpoint and returns its launch URL.
+func LaunchTarget(r *web.Request) *web.Response {
+	publicID := strings.TrimSpace(r.PathValue("id"))
 	if publicID == "" || strings.Contains(publicID, "/") {
 		return frontendError(http.StatusNotFound, "game not found")
 	}
@@ -157,7 +167,7 @@ func FrontendGame(r *web.Request) *web.Response {
 		if err != nil {
 			return frontendError(http.StatusBadGateway, "unable to launch game")
 		}
-		return inertia.Render("Game/Launch", inertia.Props{"url": launchURL})
+		return web.JSON(map[string]string{"url": launchURL})
 	}
 
 	return frontendError(http.StatusNotFound, "game not found")
