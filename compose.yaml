@@ -4,6 +4,7 @@ services:
       context: .
       dockerfile: Dockerfile
     container_name: backoffice
+    user: "0:0"
     restart: unless-stopped
 
     ports:
@@ -18,8 +19,10 @@ services:
       SERVER_HOST: 0.0.0.0
       SERVER_PORT: 8080
       DATABASE_URL: sqlite:storage/database.sqlite
+      RR_DOCKER_HOST: "unix:///var/run/docker.sock"
 
     volumes:
+      - /var/run/user/1000/podman/podman.sock:/var/run/docker.sock
       - backoffice-storage:/app/storage
 
 volumes:
