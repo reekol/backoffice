@@ -1,7 +1,6 @@
 // Extracted from the original index.html; behavior preserved.
 
 const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
-const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
 
 (async () => {
     function updateSelectedGameTabTitle() {
@@ -105,12 +104,12 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
         catalogServerTotal = result.total;
         return result.games.map(game => ({
             ...game,
-            launch_url: game.launch_url?.startsWith('/g:') ? game.launch_url : casinoUrl(game.launch_url),
-            thumbnail_url: casinoUrl(game.thumbnail_url),
-            default_thumbnail_url: casinoUrl(game.default_thumbnail_url || '/thumbnails/default.svg'),
-            catalog_href: casinoUrl(game.catalog_href),
-            configuration_ui_url: casinoUrl(game.configuration_ui_url),
-            broadcast_receiver_url: casinoUrl(game.broadcast_receiver_url)
+            launch_url: game.launch_url,
+            thumbnail_url: game.thumbnail_url,
+            default_thumbnail_url: game.default_thumbnail_url || '/thumbnails/default.svg',
+            catalog_href: game.catalog_href,
+            configuration_ui_url: game.configuration_ui_url,
+            broadcast_receiver_url: game.broadcast_receiver_url
         }));
     }
     try {
@@ -150,7 +149,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
         if (!Number.isFinite(numeric)) return raw;
         return (Math.floor(numeric * 100) / 100).toFixed(2);
     }
-    function gameCardHTML(g) { const maintenance = g.tags.some(tag => String(tag).toLowerCase() === "maintenance"); return `<article class="game${maintenance ? " game-maintenance" : ""}" data-game-id="${escapeHtml(g.id || '')}" data-launch-url="${escapeHtml(g.launch_url || '')}" data-integration-url="${escapeHtml(g.catalog_href || '')}" data-configuration-url="${escapeHtml(g.configuration_ui_url || '')}" data-broadcast-receiver-url="${escapeHtml(g.broadcast_receiver_url || '')}" data-game-name="${escapeHtml(g.name)}" data-tags="${g.tags.map(escapeHtml).join(' ')}" data-marker-color="${escapeHtml(g.markerColor)}" data-marker-name="${escapeHtml(g.markerColorName)}" style="--marker-color:${escapeHtml(g.markerColor)};${Object.entries(g.colors).map(([k, v]) => `${k}:${escapeHtml(v)}`).join(';')}"><span class="game-color-rail" aria-hidden="true" title="${escapeHtml(g.markerColorName)}"></span><div class="game-art">${maintenance ? '<span class="game-badge game-maintenance-badge">Maintenance</span>' : (g.badge ? `<span class="game-badge">${escapeHtml(g.badge)}</span>` : '')}<img class="game-symbol" src="${escapeHtml(g.thumbnail_url || g.default_thumbnail_url || casinoUrl('/thumbnails/default.svg'))}" alt="${escapeHtml(g.name)} ${escapeHtml('game thumbnail')}" loading="lazy" onerror="this.onerror=null;this.src=casinoUrl('/thumbnails/default.svg')"></div><div class="game-actions-rail"><button class="heart" type="button" aria-label="${escapeHtml('Add to favorites')}" aria-pressed="false">♡</button><button class="compare-pin" type="button" aria-label="Add to comparison" title="${escapeHtml('Add to comparison')}" aria-pressed="false">📌</button><button class="open-game-new-window" type="button" aria-label="Open game in a new window" title="Open game in a new window" ${g.launch_url ? "" : "disabled"}>↗</button></div><div class="game-info"><div class="game-title">${escapeHtml(g.name)}</div><div class="game-meta"><span>${escapeHtml(g.descr)}</span></div>${(g.rtp || g.mac_round_multiplier || (g.config_number_of_reels && g.config_height)) ? `<div class="game-config-meta">${g.rtp ? `<span class="rtp-metric"><b>RTP</b> <strong class="rtp-value">${escapeHtml(formatRTP(g.rtp))}</strong></span>` : ""}${g.config_number_of_reels && g.config_height ? `<span class="grid-size-metric">${escapeHtml(g.config_number_of_reels)} × ${escapeHtml(g.config_height)}</span>` : ""}${g.mac_round_multiplier ? `<span><b>Max round</b> ${escapeHtml(g.mac_round_multiplier)}${/[×x]$/i.test(String(g.mac_round_multiplier)) ? "" : "×"}</span>` : ""}</div>` : ""}</div></article>`; }
+    function gameCardHTML(g) { const maintenance = g.tags.some(tag => String(tag).toLowerCase() === "maintenance"); return `<article class="game${maintenance ? " game-maintenance" : ""}" data-game-id="${escapeHtml(g.id || '')}" data-launch-url="${escapeHtml(g.launch_url || '')}" data-integration-url="${escapeHtml(g.catalog_href || '')}" data-configuration-url="${escapeHtml(g.configuration_ui_url || '')}" data-broadcast-receiver-url="${escapeHtml(g.broadcast_receiver_url || '')}" data-game-name="${escapeHtml(g.name)}" data-tags="${g.tags.map(escapeHtml).join(' ')}" data-marker-color="${escapeHtml(g.markerColor)}" data-marker-name="${escapeHtml(g.markerColorName)}" style="--marker-color:${escapeHtml(g.markerColor)};${Object.entries(g.colors).map(([k, v]) => `${k}:${escapeHtml(v)}`).join(';')}"><span class="game-color-rail" aria-hidden="true" title="${escapeHtml(g.markerColorName)}"></span><div class="game-art">${maintenance ? '<span class="game-badge game-maintenance-badge">Maintenance</span>' : (g.badge ? `<span class="game-badge">${escapeHtml(g.badge)}</span>` : '')}<img class="game-symbol" src="${escapeHtml(g.thumbnail_url || g.default_thumbnail_url || '/thumbnails/default.svg')}" alt="${escapeHtml(g.name)} ${escapeHtml('game thumbnail')}" loading="lazy" onerror="this.onerror=null;this.src='/thumbnails/default.svg'"></div><div class="game-actions-rail"><button class="heart" type="button" aria-label="${escapeHtml('Add to favorites')}" aria-pressed="false">♡</button><button class="compare-pin" type="button" aria-label="Add to comparison" title="${escapeHtml('Add to comparison')}" aria-pressed="false">📌</button><button class="open-game-new-window" type="button" aria-label="Open game in a new window" title="Open game in a new window" ${g.launch_url ? "" : "disabled"}>↗</button></div><div class="game-info"><div class="game-title">${escapeHtml(g.name)}</div><div class="game-meta"><span>${escapeHtml(g.descr)}</span></div>${(g.rtp || g.mac_round_multiplier || (g.config_number_of_reels && g.config_height)) ? `<div class="game-config-meta">${g.rtp ? `<span class="rtp-metric"><b>RTP</b> <strong class="rtp-value">${escapeHtml(formatRTP(g.rtp))}</strong></span>` : ""}${g.config_number_of_reels && g.config_height ? `<span class="grid-size-metric">${escapeHtml(g.config_number_of_reels)} × ${escapeHtml(g.config_height)}</span>` : ""}${g.mac_round_multiplier ? `<span><b>Max round</b> ${escapeHtml(g.mac_round_multiplier)}${/[×x]$/i.test(String(g.mac_round_multiplier)) ? "" : "×"}</span>` : ""}</div>` : ""}</div></article>`; }
     gameData.forEach((game, index) => { game.__pageIndex = 0; game.__pageOrder = index; });
     gameGrid.innerHTML = gameData.map(gameCardHTML).join('');
     [...gameGrid.querySelectorAll('.game')].forEach(card => { card.dataset.catalogLoaded = 'true'; card.dataset.pageIndex = '0'; card.dataset.pageOrder = String(gameData.findIndex(game => game.id === card.dataset.gameId)); });
@@ -534,7 +533,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
             compareTable.innerHTML = '';
             return;
         }
-        const head = `<thead><tr><th scope="col">Game details</th>${selected.map(g => { const thumbnail = g.thumbnail_url || g.default_thumbnail_url || casinoUrl('/thumbnails/default.svg'); return `<th scope="col"><div class="compare-game-head"><img class="compare-game-thumbnail" src="${escapeHtml(thumbnail)}" alt="${escapeHtml(g.name)} thumbnail" loading="lazy" onerror="this.onerror=null;this.src=casinoUrl('/thumbnails/default.svg')"><span class="compare-game-name">${escapeHtml(g.name)}</span><button class="compare-remove" type="button" data-remove-compare="${escapeHtml(g.name)}" aria-label="Remove ${escapeHtml(g.name)}" title="Remove">×</button></div></th>`; }).join('')}</tr></thead>`;
+        const head = `<thead><tr><th scope="col">Game details</th>${selected.map(g => { const thumbnail = g.thumbnail_url || g.default_thumbnail_url || '/thumbnails/default.svg'; return `<th scope="col"><div class="compare-game-head"><img class="compare-game-thumbnail" src="${escapeHtml(thumbnail)}" alt="${escapeHtml(g.name)} thumbnail" loading="lazy" onerror="this.onerror=null;this.src='/thumbnails/default.svg'"><span class="compare-game-name">${escapeHtml(g.name)}</span><button class="compare-remove" type="button" data-remove-compare="${escapeHtml(g.name)}" aria-label="Remove ${escapeHtml(g.name)}" title="Remove">×</button></div></th>`; }).join('')}</tr></thead>`;
         const rows = [
             ['Description', g => escapeHtml(g.descr)],
             ['RTP', g => g.rtp ? `<span class="rtp-metric"><b>RTP</b> <strong class="rtp-value">${escapeHtml(formatRTP(g.rtp))}</strong></span>` : '—'],
@@ -1166,12 +1165,12 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
             item.setAttribute('aria-label', `${compared ? '📌 Selected for comparison · ' : ''}Open ${title}`);
 
             const image = document.createElement('img');
-            image.src = thumbnail?.currentSrc || thumbnail?.src || casinoUrl('/thumbnails/default.svg');
+            image.src = thumbnail?.currentSrc || thumbnail?.src || '/thumbnails/default.svg';
             image.alt = '';
             image.loading = 'lazy';
             image.onerror = () => {
                 image.onerror = null;
-                image.src = casinoUrl('/thumbnails/default.svg');
+                image.src = '/thumbnails/default.svg';
             };
 
             const name = document.createElement('span');
@@ -1201,7 +1200,7 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
             return;
         list.replaceChildren();
         try {
-            const response = await fetch(casinoUrl('/modal_links.json'), { cache: 'no-store' });
+            const response = await fetch('/modal_links.json', { cache: 'no-store' });
             if (!response.ok)
                 throw new Error(`modal_links.json request failed (${response.status})`);
             const links = await response.json();
