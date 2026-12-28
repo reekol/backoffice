@@ -10527,3 +10527,16 @@ body[data-theme] #gameGrid.games .game .game-title {
 body[data-theme] #gameGrid.games .game .game-meta {
   color: var(--theme-muted) !important;
 }
+
+/* Preserve the theme-accent hover glow on real game cards.
+   The themed card rules above set border colors with !important, so this
+   explicit hover rule restores the interactive accent treatment. */
+@media (hover: hover) and (pointer: fine) {
+  body[data-theme] #gameGrid.games .game:not(.coming-soon-card):hover {
+    border-color: var(--theme-accent) !important;
+    box-shadow:
+      0 12px 28px #0007,
+      0 0 0 1px color-mix(in srgb,var(--theme-accent) 48%,transparent),
+      0 0 22px color-mix(in srgb,var(--theme-accent) 30%,transparent) !important;
+  }
+}
