@@ -432,38 +432,6 @@ const casinoUrl = value => value ? new URL(value, CASINO_ORIGIN).href : '';
         });
         cards = [...document.querySelectorAll('#gameGrid .game:not(.coming-soon-card)')];
     }
-    let catalogRefreshRunning = false;
-    async function refreshLiveCatalog() {
-        if (catalogRefreshRunning) return;
-        catalogRefreshRunning = true;
-        try {
-            const targetPage = pagingEnabled ? currentPage : 1;
-            const requestId = ++catalogRequestSequence;
-            await ensureGamePageLoaded(targetPage, requestId, pagingEnabled ? CATALOG_PAGE_SIZE : CATALOG_UNPAGED_SIZE);
-            if (requestId !== catalogRequestSequence) return;
-            currentPage = Math.min(targetPage, catalogServerTotalPages);
-            renderPagination();
-            renderComparison();
-            toast('Game catalog updated');
-        } catch (error) {
-            console.error('Live catalog refresh failed:', error);
-        } finally {
-            catalogRefreshRunning = false;
-        }
-    }
-    function connectCatalogSocket() {
-        const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
-        const casinoHost = new URL(CASINO_ORIGIN).host;
-        const socket = new WebSocket(`${scheme}//${casinoHost}/ws/catalog`);
-        socket.addEventListener('message', event => {
-            let update;
-            try { update = JSON.parse(event.data); } catch { return; }
-            if (update?.type === 'catalog.updated') void refreshLiveCatalog();
-        });
-        socket.addEventListener('close', () => window.setTimeout(connectCatalogSocket, 3000));
-        socket.addEventListener('error', () => socket.close());
-    }
-    connectCatalogSocket();
     // Comparison pins are stored by game name so the selection survives page reloads.
     const COMPARISON_STORAGE_KEY = 'royalReelsComparison';
     const comparisonSelection = new Set();
