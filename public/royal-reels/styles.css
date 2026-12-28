@@ -1,4 +1,4 @@
-
+/* Extracted from the original index.html. Rule order is preserved. */
 :root {
   --gold: #f7d27a;
   --gold2: #b9822d;
@@ -890,7 +890,7 @@ footer strong {
     flex-shrink: 0;
   }
 }
-
+/* Reel-spin transition between catalog pages */
 .games.page-spinning {
   pointer-events: none;
 }
@@ -940,7 +940,7 @@ footer strong {
     animation-delay: 0ms !important;
   }
 }
-
+/* Whole-column 3D reel rotation on page changes */
 .games {
   transform-style: preserve-3d;
   perspective: 1500px;
@@ -1032,7 +1032,7 @@ footer strong {
     animation-delay: 0ms !important;
   }
 }
-
+/* Full-card slot reels: each entire game card rolls vertically */
 .games {
   perspective: 1400px;
   transform-style: preserve-3d;
@@ -1062,7 +1062,7 @@ footer strong {
   bottom: 0;
   background: linear-gradient(transparent,#0b0914);
 }
-
+/* Animate the complete card element — art, title, details, and play button together. */
 .games.page-spinning .game-column .game {
   animation: wholeCardReel .9s cubic-bezier(.2,.65,.2,1) both !important;
   animation-delay: calc(var(--column-index,0)*120ms) !important;
@@ -1207,7 +1207,7 @@ footer strong {
     margin-left: 7px;
   }
 }
-
+/* 3x3 game catalog pagination */
 .games {
   grid-template-columns: repeat(3,minmax(0,1fr));
 }
@@ -1266,7 +1266,7 @@ footer strong {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
 }
-
+/* Interactive 3D game cards */
 .games {
   perspective: 1200px;
   perspective-origin: 50% 45%;
@@ -1321,7 +1321,7 @@ footer strong {
     transform: none;
   }
 }
-
+/* Multi-game desktop workspace */
 #gameWorkspace {
   display: none;
   opacity: 1;
@@ -1552,7 +1552,7 @@ footer strong {
     flex-wrap: wrap;
   }
 }
-
+/* Competition statistics panel */
 .competition {
   margin: 30px 0 0;
   padding: clamp(18px,3vw,30px);
@@ -1851,7 +1851,7 @@ footer strong {
     font-size: 10px;
   }
 }
-
+/* Sidebar activity tabs and transaction entries */
 .history-tabs {
   display: flex;
   gap: 7px;
@@ -1971,7 +1971,7 @@ footer strong {
   color: #8e879e;
   font-size: 10px;
 }
-
+/* Original style block: theme-system */
 :root {
   color-scheme: dark;
   --theme-accent: #f7d27a;
@@ -2247,8 +2247,8 @@ body[data-theme="neon"] .theme-picker-wrap, body[data-theme="clear"] .theme-pick
     gap: 6px;
   }
 }
-
-
+/* Original style block: theme-game-card-overrides */
+/* Carry the selected page theme all the way into each catalog card. */
 body[data-theme] .game {
   background: var(--theme-panel);
   color: var(--theme-text);
@@ -2399,13 +2399,9 @@ body[data-theme="waterfall"] .game:hover .play {
   background: linear-gradient(110deg,#b3f3ff,#48b9d5);
   color: #062331;
 }
-
-.game {
-  position: relative;
-}
 @media(prefers-reduced-motion:reduce) {
 }
-
+/* Original style block: game-comparison-styles */
 .game-art .compare-pin {
   position: absolute;
   z-index: 4;
@@ -2728,6 +2724,31 @@ body[data-theme] .game-art .compare-pin.selected {
     justify-content: space-between;
   }
 }
+/* Keep the win-message close control square {
+  position: relative;
+  right: auto;
+  top: auto;
+  transform: none;
+  margin-left: 0;
+  box-sizing: border-box;
+  width: 42px;
+  min-width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #ffe58c;
+  border-radius: 10px;
+  background: linear-gradient(145deg,#fff2a8,#e6aa36 58%,#9c5b12);
+  color: #2b1904;
+  font-size: 25px;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: none;
+  box-shadow: inset 0 1px #fff9d6,0 0 18px #ffc83d55;
+}
 @media(max-width:850px) {
 }
 @media(max-width:700px) {
@@ -2738,13 +2759,13 @@ body[data-theme] .game-art .compare-pin.selected {
 }
 @media(max-width:700px) {
 }
-
+/* Demo launch smoothly grows the floating window around its newly revealed content. */
 #gameWorkspace .game-modal {
   box-sizing: border-box;
   overflow: hidden;
   transition: width .42s cubic-bezier(.2,.8,.2,1),height .42s cubic-bezier(.2,.8,.2,1),box-shadow .18s;
 }
-
+/* Position must follow the pointer immediately; animating left/top on every pointermove makes dragging feel heavy. */
 #gameWorkspace .game-modal.dragging {
   transition: none !important;
   will-change: left,top;
@@ -2800,7 +2821,7 @@ body[data-theme] .game-art .compare-pin.selected {
     padding-bottom: 28px;
   }
 }
-
+/* Original style block: random-spin-ready-pop-styles */
 @keyframes spinReadyPop {
   0% {
     transform: scale(1);
@@ -2832,7 +2853,7 @@ body[data-theme] .game-art .compare-pin.selected {
     animation: none !important;
   }
 }
-
+/* Keep the spin control truly circular in every layout. */
 #randomGames.random-page-btn {
   box-sizing: border-box !important;
   width: 116px !important;
@@ -2882,8 +2903,8 @@ body[data-theme] .game-art .compare-pin.selected {
 #randomGames.random-page-btn:not(.active):hover {
   box-shadow: 0 0 0 8px #050b16e8,0 0 0 9px #24344d66,0 10px 26px #0009,inset 0 1px 1px #ffffff18 !important;
 }
-
-
+/* Original style block: touch-friendly-card-actions */
+/* Comfortable 44px touch targets with clear spacing and accessible feedback. */
 .game .game-art .heart, .game .game-art .compare-pin {
   width: 44px !important;
   height: 44px !important;
@@ -2938,7 +2959,7 @@ body[data-theme] .game-art .compare-pin.selected {
     right: 62px !important;
   }
 }
-
+/* Stable hover: card geometry never changes beneath the pointer. */
 .game, .game:hover {
   transform: none !important;
   transition: border-color .18s ease,box-shadow .18s ease !important;
@@ -2961,7 +2982,7 @@ body[data-theme] .game-art .compare-pin.selected {
   position: relative;
   z-index: 5;
 }
-
+/* Consistent luxury-dark scrollbars across the page and nested scrollable panels. */
 :root {
   scrollbar-color: #8b7445 #0b0a12;
   scrollbar-width: thin;
@@ -2995,7 +3016,7 @@ body[data-theme] .game-art .compare-pin.selected {
   height: 0;
   display: none;
 }
-
+/* Sleek rounded game windows */
 #gameWorkspace .game-modal {
   border: 1px solid rgba(246,202,100,.42);
   border-radius: 20px;
@@ -3058,7 +3079,7 @@ body[data-theme] .game-art .compare-pin.selected {
     border-radius: 16px 16px 0 0;
   }
 }
-
+/* Premium, unmistakable game-window close control */
 #gameWorkspace .window-close {
   position: relative;
   flex: 0 0 30px;
@@ -3117,7 +3138,7 @@ body[data-theme] .game-art .compare-pin.selected {
     height: 32px;
   }
 }
-
+/* Alignment fix: keep the X perfectly centered in the close control */
 #gameWorkspace .window-bar .window-close {
   box-sizing: border-box;
   align-self: center;
@@ -3161,15 +3182,15 @@ body[data-theme] .game-art .compare-pin.selected {
 #gameWorkspace .window-bar .window-close:active {
   transform: scale(.96);
 }
-
+/* Position the whole close button closer to the title bar's right edge */
 #gameWorkspace .window-bar {
   padding-right: 6px;
 }
 #gameWorkspace .window-bar .window-close {
   margin-right: 0;
 }
-
-
+/* Modal windows remain steady while being dragged. */
+/* Embedded game launch view: keep the existing window bar and replace the preview with the JSON launch URL. */
 #gameWorkspace .game-modal.launching-game {
   display: flex;
   flex-direction: column;
@@ -3218,7 +3239,7 @@ body[data-theme] .game-art .compare-pin.selected {
   padding: 0;
   background: transparent !important;
 }
-
+/* Keep the preloaded game alive and loading without showing it before countdown ends. */
 #gameWorkspace .game-launch-frame iframe.rr-game-preload {
   position: absolute;
   inset: 0;
@@ -3245,7 +3266,7 @@ body[data-theme] .game-art .compare-pin.selected {
     resize: both;
   }
 }
-
+/* Fullscreen controls for each floating game modal. */
 #gameWorkspace .window-controls {
   display: flex;
   align-items: center;
@@ -3456,8 +3477,8 @@ body[data-theme] .game-art .compare-pin.selected {
     white-space: nowrap;
   }
 }
-
-
+/* Original style block: theme-panel-coverage */
+/* Theme coverage for competition statistics, spin-history drawer and game modals */
 body[data-theme] .competition {
   color: var(--theme-text);
   border-color: var(--theme-line);
@@ -3623,8 +3644,8 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
 }
 @media(prefers-reduced-motion:reduce) {
 }
-
-
+/* Original style block: random-button-visible-glow-fix */
+/* Strong always-visible halo: use an inset rim and multiple outer shadows so it remains visible on dark themes. */
 #randomGames.random-page-btn:not(:disabled) {
   border: 2px solid #ffe4a0 !important;
   box-shadow: 0 0 0 3px #f7d27a33,0 0 14px 5px #f7d27a99,0 0 30px 10px #d99b365c,0 8px 22px #0009,inset 0 0 12px #ffe7a044 !important;
@@ -3644,7 +3665,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
     box-shadow: 0 0 0 4px #ffe7a044,0 0 20px 8px #ffe7a0bb,0 0 38px 13px #d99b3680,0 8px 22px #0009,inset 0 0 15px #ffe7a066;
   }
 }
-
+/* Run the pop and the glow together; the glow rule otherwise overrides animation shorthand. */
 #randomGames.random-page-btn.spin-ready-pop:not(:disabled) {
   animation: spinReadyPop 760ms cubic-bezier(.2,.85,.25,1) both, randomButtonGlow 2s ease-in-out infinite !important;
   transform-origin: center !important;
@@ -3662,7 +3683,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
     box-shadow: 0 0 0 3px #f7d27a55,0 0 18px 7px #f7d27aaa,0 0 30px 10px #d99b3666 !important;
   }
 }
-
+/* Theme selector: polished, compact control matching the active theme. */
 .theme-picker-wrap {
   position: relative;
   gap: 9px;
@@ -3751,7 +3772,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
     transition: none;
   }
 }
-
+/* Fully custom theme dropdown; avoids the browser's native select popup. */
 .theme-picker-wrap {
   position: relative;
   overflow: visible;
@@ -3904,7 +3925,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
     transition: none;
   }
 }
-
+/* Current-page game list in the multi-game workspace. */
 #gameWorkspace .workspace-sidebar {
   position: absolute;
   z-index: 998;
@@ -4023,7 +4044,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
     height: 34px;
   }
 }
-
+/* Pagination and Random controls inside the game workspace sidebar. */
 #gameWorkspace .workspace-sidebar-controls {
   display: flex !important;
   flex: 0 0 auto;
@@ -4112,7 +4133,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
     transition: none;
   }
 }
-
+/* JSON-configured links that open inside workspace modal windows. */
 #gameWorkspace .workspace-custom-links {
   display: flex;
   flex: 0 0 auto;
@@ -4174,7 +4195,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
   border: 0;
   background: transparent;
 }
-
+/* Homepage links use the same JSON configuration and modal-opening behavior as the workspace sidebar. */
 .homepage-custom-links {
   display: flex;
   align-items: center;
@@ -4254,7 +4275,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
     transition: none;
   }
 }
-
+/* Custom language selector styled to match the theme selector. */
 .language-picker-wrap {
   position: relative;
   display: inline-flex;
@@ -4423,7 +4444,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
     animation: none;
   }
 }
-
+/* Launched game windows remain resizable in Auto Arrange; scroll only when needed. */
 #gameWorkspace .game-modal.auto-arranged.launching-game {
   overflow: auto !important;
   resize: both !important;
@@ -4439,7 +4460,7 @@ body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competi
   flex-wrap:wrap;
   align-items:center
 }
-
+/* Modal favorite/compare controls mirror the homepage game-card actions. */
 #gameWorkspace .game-modal .modal-hero {
   position: relative;
 }
@@ -4510,7 +4531,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     min-height: 46px;
   }
 }
-
+/* Comparison workflow feedback */
 .compare-action.compare-ready {
   border-color: var(--theme-accent,#f7d27a);
   background: color-mix(in srgb,var(--theme-accent,#f7d27a) 18%,var(--theme-panel,#191624));
@@ -4530,7 +4551,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 #gameWorkspace .workspace-compare-indicator[hidden] {
   display:none;
 }
-
+/* Delicate modal comparison feedback */
 .modal-window {
   position:relative
 }
@@ -4587,7 +4608,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-
+/* Mobile workspace: give the current-page sidebar enough room to be useful. */
 @media (max-width: 700px) {
   #gameWorkspace {
     overflow-y: auto;
@@ -4634,7 +4655,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-
+/* Mobile: keep the modal sidebar collapsed until the user asks for it. */
 .workspace-sidebar-toggle { display: none; }
 
 @media (max-width: 700px) {
@@ -4692,9 +4713,10 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-
+/* Compact mobile modal layout: preserve every control while making the window usable on short screens. */
 @media (max-width: 700px) {
-  #gameWorkspace .game-modal, #gameWorkspace .game-modal.auto-arranged {
+  #gameWorkspace .game-modal,
+  #gameWorkspace .game-modal.auto-arranged {
     width: calc(100vw - 16px) !important;
     min-width: 0 !important;
     height: auto !important;
@@ -4720,7 +4742,8 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
   }
 
   #gameWorkspace .window-controls { gap: 5px; }
-  #gameWorkspace .window-fullscreen, #gameWorkspace .window-bar .window-close {
+  #gameWorkspace .window-fullscreen,
+  #gameWorkspace .window-bar .window-close {
     width: 30px;
     min-width: 30px;
     height: 30px;
@@ -4746,7 +4769,8 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     gap: 6px;
   }
 
-  #gameWorkspace .game-modal .modal-game-actions .heart, #gameWorkspace .game-modal .modal-game-actions .compare-pin {
+  #gameWorkspace .game-modal .modal-game-actions .heart,
+  #gameWorkspace .game-modal .modal-game-actions .compare-pin {
     width: 38px !important;
     min-width: 38px !important;
     height: 38px !important;
@@ -4783,14 +4807,16 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     font-size: 10px;
   }
 
-  #gameWorkspace .modal-actions, #gameWorkspace .integration-state-actions {
+  #gameWorkspace .modal-actions,
+  #gameWorkspace .integration-state-actions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     width: 100%;
     gap: 8px;
   }
 
-  #gameWorkspace .modal-actions .btn, #gameWorkspace .integration-state-actions .btn {
+  #gameWorkspace .modal-actions .btn,
+  #gameWorkspace .integration-state-actions .btn {
     width: 100%;
     min-width: 0;
     min-height: 42px;
@@ -4798,7 +4824,8 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     font-size: 13px;
   }
 
-  #gameWorkspace .game-modal.launching-game, #gameWorkspace .game-modal.auto-arranged.launching-game {
+  #gameWorkspace .game-modal.launching-game,
+  #gameWorkspace .game-modal.auto-arranged.launching-game {
     height: min(72vh, 560px) !important;
     overflow: auto !important;
   }
@@ -4814,9 +4841,10 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-
+/* Compact mobile modal: hidden overflow and a side-by-side game summary. */
 @media (max-width: 700px) {
-  #gameWorkspace .game-modal, #gameWorkspace .game-modal.auto-arranged {
+  #gameWorkspace .game-modal,
+  #gameWorkspace .game-modal.auto-arranged {
     width: calc(100vw - 16px) !important;
     min-width: 0 !important;
     height: auto !important;
@@ -4847,14 +4875,15 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 
   #gameWorkspace .window-controls { gap: 5px; }
 
-  #gameWorkspace .window-fullscreen, #gameWorkspace .window-bar .window-close {
+  #gameWorkspace .window-fullscreen,
+  #gameWorkspace .window-bar .window-close {
     width: 30px;
     min-width: 30px;
     height: 30px;
     min-height: 30px;
   }
 
-  
+  /* Left: thumbnail. Right: controls, details and integration buttons. */
   #gameWorkspace .game-modal .modal-hero {
     float: left;
     width: 42%;
@@ -4885,7 +4914,8 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     gap: 6px;
   }
 
-  #gameWorkspace .game-modal .modal-game-actions .heart, #gameWorkspace .game-modal .modal-game-actions .compare-pin {
+  #gameWorkspace .game-modal .modal-game-actions .heart,
+  #gameWorkspace .game-modal .modal-game-actions .compare-pin {
     width: 38px !important;
     min-width: 38px !important;
     height: 38px !important;
@@ -4918,14 +4948,16 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     font-size: 10px;
   }
 
-  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions {
+  #gameWorkspace .game-modal .modal-actions,
+  #gameWorkspace .game-modal .integration-state-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     gap: 8px;
   }
 
-  #gameWorkspace .game-modal .modal-actions .btn, #gameWorkspace .game-modal .integration-state-actions .btn {
+  #gameWorkspace .game-modal .modal-actions .btn,
+  #gameWorkspace .game-modal .integration-state-actions .btn {
     width: 100%;
     min-width: 0;
     min-height: 42px;
@@ -4939,7 +4971,8 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     clear: both;
   }
 
-  #gameWorkspace .game-modal.launching-game, #gameWorkspace .game-modal.auto-arranged.launching-game {
+  #gameWorkspace .game-modal.launching-game,
+  #gameWorkspace .game-modal.auto-arranged.launching-game {
     height: min(72vh, 560px) !important;
     overflow: hidden !important;
   }
@@ -4976,7 +5009,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-
+/* Mobile modal: keep favourite and comparison actions fixed at the top-right. */
 @media (max-width: 700px) {
   #gameWorkspace .game-modal .modal-hero {
     position: relative;
@@ -4994,7 +5027,8 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     margin: 0 !important;
   }
 
-  #gameWorkspace .game-modal .modal-game-actions .heart, #gameWorkspace .game-modal .modal-game-actions .compare-pin {
+  #gameWorkspace .game-modal .modal-game-actions .heart,
+  #gameWorkspace .game-modal .modal-game-actions .compare-pin {
     width: 38px !important;
     min-width: 38px !important;
     height: 38px !important;
@@ -5004,7 +5038,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-
+/* Theme transparency: use translucent surfaces consistently across every theme. */
 body[data-theme="light"] {
   --theme-panel: #fffdf8d9;
   --theme-header: #fffdf2cc;
@@ -5029,7 +5063,7 @@ body[data-theme="sunset"] {
   --theme-hero: #592440d9;
 }
 
-
+/* The base/default theme receives the same translucent surface treatment. */
 body:not([data-theme]), body[data-theme="default"] {
   --theme-panel: #13131ed9;
   --theme-header: #09090fcc;
@@ -5037,7 +5071,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Increase modal translucency while preserving contrast and readability. */
 .game-modal {
   background: radial-gradient(ellipse at 50% 0%,#47235cb3 0,#171321b8 48%,#0d0b14b3 100%);
   backdrop-filter: blur(10px) saturate(1.08);
@@ -5065,7 +5099,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Real modal transparency: override opaque modal/window layers. */
 .game-modal, #gameWorkspace .game-modal, #gameWorkspace .game-modal.auto-arranged {
   background: rgba(18, 13, 27, 0.56) !important;
   background-color: rgba(18, 13, 27, 0.56) !important;
@@ -5092,13 +5126,13 @@ body:not([data-theme]), body[data-theme="default"] {
   background-color: rgba(255, 255, 255, 0.06);
 }
 
-
+/* Keep the outer workspace transparent enough to show depth behind each modal. */
 #gameWorkspace .game-modal {
   box-shadow: 0 22px 70px rgba(0, 0, 0, 0.38);
 }
 
 
-
+/* Theme selector: suppress any legacy/native arrow so only the custom chevron is visible. */
 .theme-picker-wrap::after {
   content: none !important;
   display: none !important;
@@ -5121,7 +5155,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Collapsible workspace modals: keep the title bar visible as the compact state. */
 #gameWorkspace .window-collapse {
   box-sizing: border-box;
   display: flex;
@@ -5186,13 +5220,15 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Mobile iframe touch fix: the embedded game's surface must receive touch/pointer input. */
 @media (max-width: 700px) {
-  #gameWorkspace .game-modal.launching-game, #gameWorkspace .custom-link-modal.launching-game {
+  #gameWorkspace .game-modal.launching-game,
+  #gameWorkspace .custom-link-modal.launching-game {
     touch-action: pan-x pan-y;
   }
 
-  #gameWorkspace .game-modal .game-launch-frame, #gameWorkspace .custom-link-modal .game-launch-frame {
+  #gameWorkspace .game-modal .game-launch-frame,
+  #gameWorkspace .custom-link-modal .game-launch-frame {
     position: relative !important;
     z-index: 2 !important;
     touch-action: auto !important;
@@ -5200,7 +5236,8 @@ body:not([data-theme]), body[data-theme="default"] {
     -webkit-overflow-scrolling: touch;
   }
 
-  #gameWorkspace .game-modal .game-launch-frame iframe, #gameWorkspace .custom-link-modal .game-launch-frame iframe {
+  #gameWorkspace .game-modal .game-launch-frame iframe,
+  #gameWorkspace .custom-link-modal .game-launch-frame iframe {
     position: relative !important;
     z-index: 3 !important;
     display: block !important;
@@ -5210,14 +5247,17 @@ body:not([data-theme]), body[data-theme="default"] {
     pointer-events: auto !important;
   }
 
-  
-  #gameWorkspace .game-modal .game-launch-frame, #gameWorkspace .game-modal .game-launch-frame *, #gameWorkspace .custom-link-modal .game-launch-frame, #gameWorkspace .custom-link-modal .game-launch-frame * {
+  /* Do not let modal drag/resize gestures capture touches inside the embedded game. */
+  #gameWorkspace .game-modal .game-launch-frame,
+  #gameWorkspace .game-modal .game-launch-frame *,
+  #gameWorkspace .custom-link-modal .game-launch-frame,
+  #gameWorkspace .custom-link-modal .game-launch-frame * {
     pointer-events: auto;
   }
 }
 
 
-
+/* Adaptive mobile lobby and responsive workspace modals. */
 
 @media (max-width: 700px) {
   html { scroll-padding-top: 72px; }
@@ -5300,8 +5340,9 @@ body:not([data-theme]), body[data-theme="default"] {
   .promo > button { width: 100%; min-height: 44px; }
   footer { padding: 22px 14px calc(18px + env(safe-area-inset-bottom)); gap: 10px; flex-direction: column; }
 
-  
-  #gameWorkspace.modal-backdrop, #gameWorkspace.modal-backdrop.open {
+  /* The multi-window workspace becomes a full-screen, vertically scrollable mobile stack. */
+  #gameWorkspace.modal-backdrop,
+  #gameWorkspace.modal-backdrop.open {
     position: fixed;
     inset: 0;
     display: none;
@@ -5359,7 +5400,8 @@ body:not([data-theme]), body[data-theme="default"] {
   #gameWorkspace .workspace-custom-links { display: none; }
   #gameWorkspace .workspace-game-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
   #gameWorkspace .workspace-game-item { min-height: 48px; padding: 6px; font-size: 11px; }
-  #gameWorkspace .game-modal, #gameWorkspace .game-modal.auto-arranged {
+  #gameWorkspace .game-modal,
+  #gameWorkspace .game-modal.auto-arranged {
     position: relative !important;
     inset: auto !important;
     width: 100% !important;
@@ -5392,9 +5434,11 @@ body:not([data-theme]), body[data-theme="default"] {
   #gameWorkspace .game-modal .modal-thumbnail { width: min(54vw, 190px) !important; height: 70px !important; }
   #gameWorkspace .game-modal .modal-copy { min-height: 0; padding: 14px; }
   #gameWorkspace .game-modal .modal-copy h2 { font-size: 21px; }
-  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  #gameWorkspace .game-modal .modal-actions,
+  #gameWorkspace .game-modal .integration-state-actions { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
   #gameWorkspace .game-modal .integration-state-actions .btn { min-height: 44px; }
-  #gameWorkspace .game-modal.launching-game, #gameWorkspace .game-modal.auto-arranged.launching-game {
+  #gameWorkspace .game-modal.launching-game,
+  #gameWorkspace .game-modal.auto-arranged.launching-game {
     height: min(76dvh, 760px) !important;
     min-height: 420px !important;
     display: flex;
@@ -5425,7 +5469,9 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Ensure mobile modal controls and launch actions remain in normal document flow.
+   The legacy compact layout floated the hero; with a full-width mobile hero this
+   pushed the modal copy (and its integration buttons) below a zero-height box. */
 @media (max-width: 700px) {
   #gameWorkspace .game-modal .modal-hero {
     float: none !important;
@@ -5449,7 +5495,8 @@ body:not([data-theme]), body[data-theme="default"] {
     overflow: visible !important;
   }
 
-  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions {
+  #gameWorkspace .game-modal .modal-actions,
+  #gameWorkspace .game-modal .integration-state-actions {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     width: 100% !important;
@@ -5476,7 +5523,8 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* A launched game has stronger, later sizing rules than the generic collapsed
+   state. Keep the title bar dimensions authoritative after the iframe is open. */
 #gameWorkspace .game-modal.launching-game.modal-collapsed {
   min-height: 34px !important;
   height: 34px !important;
@@ -5501,7 +5549,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* The lobby has no fixed top header; display the retained controls beside the game filters. */
 .game-menu-tools {
   display: flex;
   align-items: center;
@@ -5534,7 +5582,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Games discovered from stopped containers remain visible but are clearly marked. */
 .game-maintenance .game-symbol {
   filter: grayscale(1) brightness(.72) drop-shadow(0 9px 10px #0008);
 }
@@ -5547,7 +5595,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Compact neon paging pill */
  .paging-toggle.arrange-switch {
   position: relative;
   display: inline-flex;
@@ -5631,16 +5679,16 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Keep the Paging label clear of the OFF indicator */
 .paging-toggle:not(.is-enabled) {
   padding-left: 43px;
   padding-right: 10px;
 }
 
 
-
+/* Slim catalog cards: poster on the left, details and launch action on the right. */
 .slim-view #gameGrid {
-  
+  /* Keep the same responsive column count as full view. */
   gap: 12px;
 }
 .slim-view #gameGrid .game {
@@ -5744,7 +5792,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 @media(max-width:700px) {
   .slim-view #gameGrid {
-    
+    /* Inherit the full-view responsive column count. */
     gap: 9px;
   }
   .slim-view #gameGrid .game {
@@ -5766,7 +5814,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Slim view refinements: compact horizontal game tile matching the reference layout. */
 .slim-view #gameGrid .game {
   grid-template-columns: 70px minmax(0,1fr);
   min-height: 150px;
@@ -5865,7 +5913,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Apply the same ON/OFF indicator styling to both toolbar switches. */
 .paging-toggle .paging-toggle-state, .paging-toggle .slim-view-toggle-state {
   position: absolute;
   top: 3px;
@@ -5891,7 +5939,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Slim view: short horizontal cards with artwork, details, and a dedicated play rail. */
 .slim-view #gameGrid .game {
   display: grid;
   grid-template-columns: minmax(92px, 31%) minmax(0,1fr) 58px;
@@ -6014,7 +6062,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Slim-view Play Demo: circular glass button with a cool blue glow. */
 .slim-view #gameGrid .play {
   position: relative;
   align-self: center;
@@ -6073,7 +6121,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Give the circular Slim View play control more breathing room from the card edge. */
 .slim-view #gameGrid .play {
   margin-right: 14px;
 }
@@ -6084,7 +6132,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Slim-view play rail: tall rounded panel with a centered arrow and blue glow. */
 .slim-view #gameGrid .play {
   align-self: stretch;
   justify-self: stretch;
@@ -6132,7 +6180,9 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Restore the artwork as the positioning/stacking context for the comparison pin.
+   Slim View previously made .game-art static, allowing the image/card layers to
+   overlap the pin and preventing reliable pointer interaction. */
 .slim-view #gameGrid .game-art {
   position: relative !important;
   isolation: isolate;
@@ -6151,7 +6201,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Hover feedback is deliberately distinct from the enabled (green) state. */
 .paging-toggle.arrange-switch:hover {
   border-color: #9b8cff;
   background: linear-gradient(110deg,#40316d,#514184);
@@ -6165,7 +6215,7 @@ body:not([data-theme]), body[data-theme="default"] {
   color: #6851a8;
   box-shadow: 0 1px 5px #0005,inset 0 1px 1px #fff;
 }
-
+/* OFF remains grey; hover only adds a subtle violet edge and glow. */
 .paging-toggle.arrange-switch:not(.is-enabled):hover {
   border-color: #9b8cff;
   background: linear-gradient(110deg,#4a4563,#625b7e);
@@ -6179,7 +6229,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Mobile toolbar controls live inside a compact burger menu. */
 .mobile-tools-menu-button {
   display: none;
   flex: 0 0 42px;
@@ -6252,7 +6302,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Navigation filters are part of the same mobile burger panel as settings. */
 .mobile-menu-navigation {
   display: contents;
 }
@@ -6292,7 +6342,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Slim View play rail follows the active theme's accent palette. */
 .slim-view #gameGrid .play {
   border-color: color-mix(in srgb,var(--theme-accent,#55f7ff) 82%,white 18%);
   background: linear-gradient(160deg,
@@ -6323,7 +6373,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Card actions are a sibling of the artwork, not overlaid on the thumbnail. */
 .game-actions-rail {
   position: absolute;
   z-index: 22;
@@ -6425,7 +6475,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Slim View composition: artwork | game details + action icons | themed play rail. */
 .slim-view #gameGrid .game {
   grid-template-columns: minmax(92px,31%) minmax(0,1fr) 58px;
   grid-template-rows: minmax(0,1fr);
@@ -6504,7 +6554,8 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Comparison pin: prevent touch devices from retaining emulated :hover after a tap.
+   Keep the selected appearance controlled exclusively by the .selected class. */
 .game-actions-rail .compare-pin {
   transform: none !important;
   filter: none;
@@ -6529,7 +6580,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Match the comparison pin's circular button treatment to the favorite icon. */
 .game-actions-rail .compare-pin {
   color: #fff;
   background: #08071080;
@@ -6557,7 +6608,7 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Favorite and comparison pin share one identical visual treatment. */
 .game-actions-rail .heart, .game-actions-rail .compare-pin {
   color: #fff;
   background: #08071080;
@@ -6598,7 +6649,8 @@ body:not([data-theme]), body[data-theme="default"] {
 }
 
 
-
+/* Theme-aware shared colors for both card action buttons.
+   Keep the selectors equally specific so neither control is overridden alone. */
 body[data-theme] .game-actions-rail .heart, body[data-theme] .game-actions-rail .compare-pin {
   color: var(--theme-text);
   background: color-mix(in srgb,var(--theme-page) 72%,transparent);
@@ -6612,7 +6664,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim View play rail sits flush against the card on every edge. */
 .slim-view #gameGrid .game > .play {
   margin: 0 !important;
   border-radius: 0;
@@ -6621,13 +6673,14 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim View play rail sits flush against the card edges. */
 .slim-view #gameGrid .game > .play {
   margin: 0 !important;
 }
 
 
-
+/* Slim View: the Play control is nested in .game-info, so target it as a descendant.
+   Stretch it to the card's right edge without an outer gutter. */
 .slim-view #gameGrid .game .play {
   margin: 0 !important;
   border-radius: 0 !important;
@@ -6636,7 +6689,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Keep the flush Play rail aligned with the card's rounded outer-right corners. */
 .slim-view #gameGrid .game .play {
   margin: 0 !important;
   border-radius: 0 12px 12px 0 !important;
@@ -6652,7 +6705,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim View cards: reduce vertical footprint while retaining the same layout. */
 .slim-view #gameGrid .game {
   height: 120px;
   min-height: 120px;
@@ -6665,7 +6718,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim View: bring the description block closer to the game title. */
 .slim-view #gameGrid .game-meta {
   transform: translateY(-14px);
 }
@@ -6676,7 +6729,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim View: poster, vertical actions, right-aligned details, and flush Play rail. */
 .slim-view #gameGrid .game {
   grid-template-columns: minmax(92px,31%) 52px minmax(0,1fr) 58px !important;
   grid-template-rows: minmax(0,1fr);
@@ -6758,7 +6811,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim View: poster | vertical actions | right-aligned details | full-height play rail. */
 .slim-view #gameGrid .game {
   grid-template-columns: minmax(92px,30%) 52px minmax(0,1fr) 58px;
   height: 104px;
@@ -6840,7 +6893,8 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim View thumbnail: keep the artwork in a square poster column.
+   Cover the poster area so thumbnails do not letterbox or shrink inside a wide cell. */
 .slim-view #gameGrid .game {
   grid-template-columns: 104px 52px minmax(0,1fr) 58px !important;
 }
@@ -6871,7 +6925,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Elegant casino navigation tabs: quiet inactive labels, luminous active underline. */
 #filters .mobile-menu-navigation .filter {
   position: relative;
   display: inline-flex;
@@ -6943,7 +6997,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Keep navigation tabs on the left and collect all lobby controls on the right. */
 #filters .game-menu-tools {
   width: 100%;
   flex: 1 1 100%;
@@ -6977,7 +7031,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Navigation wrapper uses the existing mobile-menu-navigation class. */
 #filters .mobile-menu-navigation {
   margin-right: auto;
   flex: 0 1 auto;
@@ -6989,7 +7043,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Mobile navigation becomes a labeled trigger and a right-side slide-out drawer. */
 @media (max-width:700px) {
   #filters .mobile-tools-menu-button {
     order: 20;
@@ -7046,28 +7100,32 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
     padding-bottom: 12px;
     border-bottom: 1px solid var(--theme-line,#ffffff24);
   }
-  #mobileGameMenuTools .mobile-menu-navigation .filter, #mobileGameMenuTools .mobile-menu-navigation .favorites-open-all {
+  #mobileGameMenuTools .mobile-menu-navigation .filter,
+  #mobileGameMenuTools .mobile-menu-navigation .favorites-open-all {
     width: 100%;
     min-height: 44px;
     justify-content: flex-start;
     text-align: left;
     padding: 11px 14px;
   }
-  #mobileGameMenuTools .paging-toggle, #mobileGameMenuTools .language-picker-wrap, #mobileGameMenuTools .theme-picker-wrap {
+  #mobileGameMenuTools .paging-toggle,
+  #mobileGameMenuTools .language-picker-wrap,
+  #mobileGameMenuTools .theme-picker-wrap {
     width: 100%;
     box-sizing: border-box;
   }
   #mobileGameMenuTools .paging-toggle {
     justify-content: flex-start;
   }
-  #mobileGameMenuTools .language-picker-trigger, #mobileGameMenuTools .theme-picker-trigger {
+  #mobileGameMenuTools .language-picker-trigger,
+  #mobileGameMenuTools .theme-picker-trigger {
     width: 100%;
     justify-content: space-between;
   }
 }
 
 
-
+/* Mobile menu trigger: a slim, vertical bookshelf-style side label. */
 @media (max-width:700px) {
   #filters .mobile-tools-menu-button {
     position: fixed;
@@ -7118,7 +7176,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Keep the bookshelf tab high and dock it to the drawer's outer edge when open. */
 @media (max-width:700px) {
   #filters .mobile-tools-menu-button {
     top: 15px;
@@ -7133,7 +7191,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Mobile menu tab uses a compact icon; the selected catalog tab gets the freed header area. */
 .mobile-menu-button-icon {
   display: block;
   width: 18px;
@@ -7172,7 +7230,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Compact the bookshelf tab and reserve a narrow gutter so it never covers game cards. */
 @media (max-width:700px) {
   #filters .mobile-tools-menu-button {
     width: 25px;
@@ -7195,7 +7253,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 
 
 
-
+/* Keep the menu tab compact without changing the catalog grid geometry. */
 @media (max-width:700px) {
   #gameGrid {
     width: auto;
@@ -7238,7 +7296,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Dock the vertical menu tab to the drawer edge while it is open. */
 @media (max-width:700px) {
   #games > #filters.mobile-tools-open .mobile-tools-menu-button {
     position: fixed;
@@ -7262,23 +7320,25 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Align the compact side tab vertically with the catalog title. */
 @media (max-width:700px) {
-  #games > #filters .mobile-tools-menu-button, #games > #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games > #filters .mobile-tools-menu-button,
+  #games > #filters.mobile-tools-open .mobile-tools-menu-button {
     top: 0;
   }
 }
 
 
-
+/* Final override: anchor the closed tab at the very top of the catalog heading. */
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button, #games #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games #filters .mobile-tools-menu-button,
+  #games #filters.mobile-tools-open .mobile-tools-menu-button {
     top: 0 !important;
   }
 }
 
 
-
+/* Closed state: lift the tab to the title's top edge. Keep open-state docking unchanged. */
 @media (max-width:700px) {
   #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button {
     top: 0 !important;
@@ -7289,17 +7349,19 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Keep the vertical tab aligned with the catalog title in both drawer states. */
 @media (max-width:700px) {
-  #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button, #games #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button,
+  #games #filters.mobile-tools-open .mobile-tools-menu-button {
     top: 0 !important;
   }
 }
 
 
-
+/* Seamless bookshelf-tab / drawer join: one shared border and surface. */
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button,
+  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     border: 1px solid var(--theme-line,#ffffff35);
     border-right: 0;
     border-radius: 10px 0 0 10px;
@@ -7328,7 +7390,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Double the width of the attached vertical menu tab. */
 @media (max-width:700px) {
   #games #filters .mobile-tools-menu-button {
     width: 50px;
@@ -7338,9 +7400,10 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Apply the doubled tab width consistently in both drawer states. */
 @media (max-width:700px) {
-  #games > #filters:not(.mobile-tools-open) .mobile-tools-menu-button, #games > #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games > #filters:not(.mobile-tools-open) .mobile-tools-menu-button,
+  #games > #filters.mobile-tools-open .mobile-tools-menu-button {
     width: 50px !important;
     min-width: 50px !important;
     flex-basis: 50px !important;
@@ -7348,9 +7411,10 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Remove the tab's top edge so it joins the screen edge cleanly. */
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button,
+  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     border-top: 0 !important;
     border-top-left-radius: 0 !important;
     border-top-right-radius: 0 !important;
@@ -7358,20 +7422,21 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Remove the shared seam line where the tab meets the drawer. */
 @media (max-width:700px) {
   #games #filters #mobileGameMenuTools {
     border-left: 0 !important;
     box-shadow: -18px 0 48px #0009 !important;
   }
-  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button,
+  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     border-right: 0 !important;
     box-shadow: -10px 0 28px #0005 !important;
   }
 }
 
 
-
+/* Start the drawer navigation below the attached 50px menu tab. */
 @media (max-width:700px) {
   #games #filters #mobileGameMenuTools .mobile-menu-navigation {
     margin-top: 34px;
@@ -7379,9 +7444,10 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Detached menu control: fixed at the top-right, independent of drawer motion. */
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button, #games #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games #filters .mobile-tools-menu-button,
+  #games #filters.mobile-tools-open .mobile-tools-menu-button {
     position: fixed !important;
     top: 0 !important;
     right: 0 !important;
@@ -7401,9 +7467,10 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Keep the complete site header pinned above the content on mobile. */
 @media (max-width:700px) {
-  body > header, header {
+  body > header,
+  header {
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -7416,7 +7483,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Pin the selected catalog tab name to the viewport like the menu button. */
 @media (max-width:700px) {
   #games > .selected-game-tab-title {
     position: fixed !important;
@@ -7442,7 +7509,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Let the fixed catalog title bar span the full viewport beneath the menu button. */
 @media (max-width:700px) {
   #games > .selected-game-tab-title {
     right: 0 !important;
@@ -7451,16 +7518,17 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Restore rounded corners on every edge of the detached mobile menu button. */
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button,
+  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     border-radius: 12px !important;
     overflow: hidden;
   }
 }
 
 
-
+/* Vertically center the fixed mobile catalog title text in its bar. */
 @media (max-width:700px) {
   #games > .selected-game-tab-title {
     align-items: center !important;
@@ -7472,7 +7540,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 
 
 
-
+/* Compact search launcher; active state matches the supplied rounded search-bar reference. */
 #filters .catalog-search-wrap {
   display: flex;
   align-items: center;
@@ -7559,7 +7627,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Inactive search launcher: circular grey bezel and larger white icon disc. */
 #filters .catalog-search-wrap:not(.search-active) {
   width: 56px;
   min-width: 56px;
@@ -7607,7 +7675,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Normalize the idle search bezel and white disc to the toolbar switch indicator scale. */
 #filters .catalog-search-wrap:not(.search-active) {
   width: 52px;
   min-width: 52px;
@@ -7629,7 +7697,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Final size match: search bezel is scaled to the OFF indicator disc (34x32px). */
 #filters .catalog-search-wrap:not(.search-active) {
   width: 42px !important;
   min-width: 42px !important;
@@ -7651,7 +7719,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Keep the toolbar switch slots reserved so search expands from its original left edge. */
 #filters .game-menu-controls.search-active .paging-toggle {
   display: inline-flex !important;
   visibility: hidden !important;
@@ -7664,7 +7732,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Anchor expanded search to the original left edge of its toolbar slot. */
 #filters .game-menu-controls {
   position: relative;
 }
@@ -7687,14 +7755,14 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Reserve the search button's original in-flow width while its expanded field overlays it. */
 #filters .game-menu-controls.search-active {
   padding-left: 42px !important;
   box-sizing: content-box !important;
 }
 
 
-
+/* Final search expansion: keep the launcher in its original flex slot and extend only its visual field to the right. */
 #filters .game-menu-controls.search-active {
   padding-left: 0 !important;
   box-sizing: border-box !important;
@@ -7785,7 +7853,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Animate the search pill itself from the circular launcher to its expanded width. */
 #filters .catalog-search-wrap::before {
   content: "";
   position: absolute;
@@ -7829,7 +7897,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Higher-specificity override for the expanded search pill (its base rule is scoped to game-menu-controls). */
 #filters .game-menu-controls.search-active .catalog-search-wrap::before {
   border-color: #00e6a0 !important;
   background: linear-gradient(110deg,#00bd82,#00e5a0) !important;
@@ -7837,7 +7905,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Match search text to the dark label color used by enabled paging toggles. */
 #filters .game-menu-controls.search-active .catalog-search-wrap .catalog-search-input {
   color: #071d55 !important;
 }
@@ -7847,7 +7915,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Smooth ON/OFF movement and colour changes for both toolbar switches. */
 #filters .paging-toggle.arrange-switch {
   transition:
     background-color .24s ease,
@@ -7880,7 +7948,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Keep the search field visible while its closing fade finishes. */
 #filters .catalog-search-wrap .catalog-search-input {
   transition: opacity .16s ease, visibility 0s linear .28s !important;
 }
@@ -7889,7 +7957,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slower, clearly visible search collapse and toolbar-control return. */
 #filters .catalog-search-wrap::before {
   transition:
     width .68s cubic-bezier(.4,0,.2,1),
@@ -7920,7 +7988,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Mobile toolbar: keep the search field expanded and both view toggles available. */
 @media (max-width:700px) {
   #filters .catalog-search-wrap.search-active {
     width: 42px !important;
@@ -7940,7 +8008,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Mobile sidebar: make the expanded search pill match the toggle rows exactly. */
 @media (max-width:700px) {
   #filters #mobileGameMenuTools .catalog-search-wrap.search-active {
     position: relative !important;
@@ -7980,7 +8048,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Mobile sidebar final alignment: all controls share one row geometry. */
 @media (max-width:700px) {
   #filters #mobileGameMenuTools .catalog-search-wrap {
     position: relative !important;
@@ -8022,7 +8090,8 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
     background: linear-gradient(145deg,#fff,#e9e9ef) !important;
     color: #596078 !important;
   }
-  #filters #mobileGameMenuTools .catalog-search-input, #filters #mobileGameMenuTools .catalog-search-input[hidden] {
+  #filters #mobileGameMenuTools .catalog-search-input,
+  #filters #mobileGameMenuTools .catalog-search-input[hidden] {
     position: absolute !important;
     z-index: 2 !important;
     display: block !important;
@@ -8048,7 +8117,8 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
     padding: 0 42px 0 43px !important;
     overflow: hidden !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state,
+  #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
     position: absolute !important;
     top: 2px !important;
     left: auto !important;
@@ -8062,7 +8132,8 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
     justify-content: center !important;
     border-radius: 50% !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state,
+  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
     left: 2px !important;
     right: auto !important;
     transform: none !important;
@@ -8070,7 +8141,8 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Anchor both toggle indicators to the same edge instead of using a fixed translate.
+   This keeps ON/OFF positions symmetrical even when the controls have different widths. */
 #filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   left: auto !important;
   right: 3px !important;
@@ -8083,7 +8155,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Restore the sliding indicator animation with width-independent endpoints. */
 #filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   left: 3px !important;
   right: auto !important;
@@ -8107,7 +8179,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim View: turn the existing Play action into a transparent thumbnail overlay. */
 .slim-view #gameGrid .game {
   position: relative !important;
 }
@@ -8162,7 +8234,7 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim view: replace the text launch action with a translucent play overlay on the artwork. */
 .slim-view #gameGrid .game {
   position: relative;
 }
@@ -8217,12 +8289,12 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
 }
 
 
-
+/* Slim view uses the thumbnail itself as the launch surface; hide the old button. */
 .slim-view #gameGrid .game-info .play {
   display: none !important;
 }
 
-
+/* Slim View: align game title and description to the left. */
 .slim-view #gameGrid .game-title {
   text-align: left !important;
   justify-self: stretch !important;
@@ -8235,19 +8307,19 @@ body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions
   text-align: left !important;
 }
 
-
+/* Catalog page layout: four columns on desktop, responsive two-column mobile. */
 @media (min-width: 701px) {
   #gameGrid.games {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 
-
+/* Random results use a compact grid sized to the number of returned games. */
 #gameGrid.games.random-result-grid {
   grid-template-columns: repeat(var(--random-grid-columns, 4), minmax(0, 1fr)) !important;
 }
 
-
+/* Prevent theme backgrounds from tiling as the page grows or scrolls. */
 html, body {
   min-height: 100%;
 }
@@ -8260,7 +8332,7 @@ body, body[data-theme="light"], body[data-theme="neon"], body[data-theme="clear"
   background-attachment: fixed !important;
 }
 
-
+/* Keep the floating game-window chrome and controls; strip only the modal's inner game details. */
 #gameWorkspace .game-modal.launching-game > :not(.window-bar):not(.game-launch-frame):not(.game-modal-tabs):not(.game-modal-content) {
   display: none !important;
 }
@@ -8288,7 +8360,7 @@ body, body[data-theme="light"], body[data-theme="neon"], body[data-theme="clear"
   overflow: hidden;
 }
 
-
+/* Show each selected game's artwork in the comparison table header. */
 .compare-game-thumbnail {
   display: block;
   width: 58px;
@@ -8304,7 +8376,7 @@ body, body[data-theme="light"], body[data-theme="neon"], body[data-theme="clear"
 }
 
 
-
+/* Slim view: compact the actual card box, overriding earlier legacy dimensions. */
 body.slim-view #gameGrid.games .game {
   box-sizing: border-box !important;
   height: 78px !important;
@@ -8328,7 +8400,7 @@ body.slim-view #gameGrid.games .game .game-info {
 }
 
 
-
+/* Compact result counts on the All / New / Favorites tabs. */
 #filters .mobile-menu-navigation .filter {
   display: inline-flex;
   align-items: center;
@@ -8357,7 +8429,7 @@ body.slim-view #gameGrid.games .game .game-info {
 }
 
 
-
+/* Favorites tab: compact expand action beside its count badge. */
 #filters .mobile-menu-navigation .favorites-expand {
   display: inline-flex;
   align-items: center;
@@ -8394,7 +8466,7 @@ body.slim-view #gameGrid.games .game .game-info {
 }
 
 
-
+/* Compact provider configuration metrics shown on each game card. */
 .game-config-meta {
   display: flex;
   flex-wrap: wrap;
@@ -8434,13 +8506,14 @@ body[data-theme="light"] .game-config-meta b {
 }
 
 
-
+/* In Slim View, keep RTP on its own line below the game description. */
 .slim-view #gameGrid .game-config-meta > span:first-child {
   flex: 0 0 100%;
 }
 
 
-
+/* Slim View uses display:contents for .game-info, so position metrics as
+   their own card-grid item beneath the description rather than inline. */
 body.slim-view #gameGrid.games .game-config-meta {
   grid-column: 3 !important;
   grid-row: 1 !important;
@@ -8460,7 +8533,7 @@ body.slim-view #gameGrid.games .game-config-meta > span:first-child {
 }
 
 
-
+/* Slim View: bring RTP closer to the title/description stack and improve legibility. */
 body.slim-view #gameGrid.games .game-config-meta {
   align-self: center !important;
   margin: 15px 10px 0 12px !important;
@@ -8473,14 +8546,15 @@ body.slim-view #gameGrid.games .game-config-meta b {
 }
 
 
-
+/* Final Slim View RTP alignment: match the title's left inset and sit slightly lower. */
 body.slim-view #gameGrid.games .game-config-meta {
   margin: 0 10px 0 6px !important;
   transform: translateY(3px);
 }
 
 
-
+/* Slim View card details: keep title, description and RTP in one vertical stack.
+   Use a real grid container instead of display:contents so these lines cannot overlap. */
 body.slim-view #gameGrid.games .game-info {
   display: grid !important;
   grid-column: 3 !important;
@@ -8542,7 +8616,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta b {
 
 
 
-
+/* Mobile header tab title: consistent label and count badge presentation. */
 @media (max-width:700px) {
   #games > .selected-game-tab-title {
     gap: 9px;
@@ -8573,7 +8647,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta b {
   }
 }
 
-
+/* Stack catalog tabs vertically in the mobile menu: one full-width tab per row. */
 @media (max-width:700px) {
   #games #filters #mobileGameMenuTools .mobile-menu-navigation {
     display: flex !important;
@@ -8581,7 +8655,8 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta b {
     align-items: stretch !important;
     width: 100% !important;
   }
-  #games #filters #mobileGameMenuTools .mobile-menu-navigation > .filter, #games #filters #mobileGameMenuTools .mobile-menu-navigation > .favorites-open-all {
+  #games #filters #mobileGameMenuTools .mobile-menu-navigation > .filter,
+  #games #filters #mobileGameMenuTools .mobile-menu-navigation > .favorites-open-all {
     display: flex !important;
     width: 100% !important;
     max-width: none !important;
@@ -8590,18 +8665,21 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta b {
   }
 }
 
-
+/* Mobile lobby: display one game card per row in every grid mode. */
 @media (max-width:700px) {
-  #gameGrid.games, #gameGrid.games.random-result-grid {
+  #gameGrid.games,
+  #gameGrid.games.random-result-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
-  #gameGrid.games > .game, #gameGrid.games > .game-column, #gameGrid.games .game-column {
+  #gameGrid.games > .game,
+  #gameGrid.games > .game-column,
+  #gameGrid.games .game-column {
     width: 100% !important;
     min-width: 0 !important;
   }
 }
 
-
+/* Make RTP easy to scan in every theme and in both card layouts. */
 #gameGrid .game-config-meta .rtp-metric {
   display: inline-flex;
   align-items: baseline;
@@ -8648,7 +8726,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   text-shadow: none;
 }
 
-
+/* Icon-only names for Pagination and Slim View toolbar switches. */
 #filters .paging-toggle .arrange-switch-label {
   display: inline-flex !important;
   align-items: center;
@@ -8685,7 +8763,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
 }
 
 
-
+/* Icon-only on/off state indicators for the catalog switches. */
 #filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   display: inline-flex;
   align-items: center;
@@ -8708,7 +8786,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   display: block;
 }
 
-
+/* Use clear check/minus icons for the enabled and disabled switch states. */
 .paging-toggle .paging-toggle-state, .paging-toggle .slim-view-toggle-state {
   width: 34px;
   height: 32px;
@@ -8729,7 +8807,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   display: block;
 }
 
-
+/* Final toolbar switch layout: center both icons and keep the state badge
+   anchored symmetrically at the end opposite the main control icon. */
 #filters .paging-toggle.arrange-switch {
   position: relative !important;
   display: inline-flex !important;
@@ -8805,7 +8884,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Definitive switch layout: keep both glyphs in normal flex flow.
+   This replaces the legacy absolute-positioned state badge rules. */
 #filters .paging-toggle.arrange-switch {
   display: inline-flex !important;
   align-items: center !important;
@@ -8892,7 +8972,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Clean switch layout: the circular state badge slides between the two ends.
+   The main symbol moves to the opposite side so the two never overlap. */
 #filters .paging-toggle.arrange-switch {
   position: relative !important;
   display: inline-flex !important;
@@ -8981,7 +9062,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Enlarge only the check/minus glyph inside the circular switch badge. */
 #filters .paging-toggle .state-icon {
   width: 25px !important;
   height: 25px !important;
@@ -8989,7 +9070,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   stroke-width: 2.2 !important;
 }
 
-
+/* Center and size the state glyph itself; the badge supplies the outer circle. */
 #filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   display: flex !important;
   align-items: center !important;
@@ -9015,13 +9096,13 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   display: block !important;
 }
 
-
+/* Give the ON badge a little more right-side clearance inside the narrow pill. */
 #filters .paging-toggle.is-enabled .paging-toggle-state, #filters .paging-toggle.is-enabled .slim-view-toggle-state {
   right: 6px !important;
   left: auto !important;
 }
 
-
+/* Final state endpoints: preserve the working OFF position; inset only ON. */
 #filters .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   left: 3px !important;
   right: auto !important;
@@ -9031,7 +9112,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   right: 9px !important;
 }
 
-
+/* Fine-tune the two end positions and reserve non-overlapping space for each icon. */
 #filters .paging-toggle.is-enabled .arrange-switch-label {
   padding-left: 9px !important;
   padding-right: 40px !important;
@@ -9049,7 +9130,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   right: auto !important;
 }
 
-
+/* Keep language and theme selectors above the expanded search pill. */
 #filters .game-menu-controls #languagePickerWrap, #filters .game-menu-controls #themePickerWrap {
   position: relative !important;
   z-index: 8 !important;
@@ -9064,7 +9145,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   z-index: 20 !important;
 }
 
-
+/* Expanded search should span the search launcher plus the two toggle slots only.
+   Keep the language and theme selectors outside its painted background. */
 @media (min-width: 701px) {
   #filters .game-menu-controls.search-active .catalog-search-wrap::before {
     width: 200px !important;
@@ -9076,7 +9158,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Mobile menu toggles use the same compact width and geometry as desktop. */
 @media (max-width: 700px) {
   #filters #mobileGameMenuTools .paging-toggle.arrange-switch {
     width: 70px !important;
@@ -9101,22 +9183,25 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .arrange-switch-label {
     padding: 0 9px 0 40px !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state,
+  #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
     top: 3px !important;
     width: 32px !important;
     height: 32px !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle.is-enabled .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle.is-enabled .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle.is-enabled .paging-toggle-state,
+  #filters #mobileGameMenuTools .paging-toggle.is-enabled .slim-view-toggle-state {
     left: auto !important;
     right: 2px !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state,
+  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
     left: 2px !important;
     right: auto !important;
   }
 }
 
-
+/* Mobile drawer: compact horizontal switch pills, not circular icon buttons. */
 @media (max-width: 700px) {
   #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch {
     display: inline-flex !important;
@@ -9155,7 +9240,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
     height: 22px !important;
     flex: 0 0 22px !important;
   }
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch .paging-toggle-state, #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch .slim-view-toggle-state {
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch .paging-toggle-state,
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch .slim-view-toggle-state {
     position: absolute !important;
     top: 3px !important;
     width: 32px !important;
@@ -9167,17 +9253,19 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
     justify-content: center !important;
     transform: none !important;
   }
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch.is-enabled .paging-toggle-state, #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch.is-enabled .slim-view-toggle-state {
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch.is-enabled .paging-toggle-state,
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch.is-enabled .slim-view-toggle-state {
     left: auto !important;
     right: 2px !important;
   }
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch:not(.is-enabled) .paging-toggle-state, #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch:not(.is-enabled) .slim-view-toggle-state {
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch:not(.is-enabled) .paging-toggle-state,
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch:not(.is-enabled) .slim-view-toggle-state {
     left: 2px !important;
     right: auto !important;
   }
 }
 
-
+/* Mobile drawer: both switches span the same full width as the search field. */
 @media (max-width: 700px) {
   #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch {
     display: inline-flex !important;
@@ -9193,7 +9281,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Unified glowing outline for both custom dropdowns, desktop and mobile. */
 .language-picker-wrap, .theme-picker-wrap {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 58%, var(--theme-line)) !important;
   box-shadow:
@@ -9226,7 +9314,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Open dropdowns must stack above neighboring controls, including each other. */
 #filters .game-menu-controls .language-picker-wrap.is-open, #filters .game-menu-controls .theme-picker-wrap.is-open, #mobileGameMenuTools .language-picker-wrap.is-open, #mobileGameMenuTools .theme-picker-wrap.is-open {
   position: relative !important;
   z-index: 1400 !important;
@@ -9235,21 +9323,24 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   z-index: 1401 !important;
 }
 
-
+/* Mobile dropdown stacking: elevate the entire open selector above its sibling row. */
 @media (max-width: 700px) {
   #filters #mobileGameMenuTools {
     position: absolute !important;
     isolation: isolate !important;
   }
-  #filters #mobileGameMenuTools .language-picker-wrap, #filters #mobileGameMenuTools .theme-picker-wrap {
+  #filters #mobileGameMenuTools .language-picker-wrap,
+  #filters #mobileGameMenuTools .theme-picker-wrap {
     position: relative !important;
     z-index: 1 !important;
     overflow: visible !important;
   }
-  #filters #mobileGameMenuTools .language-picker-wrap.is-open, #filters #mobileGameMenuTools .theme-picker-wrap.is-open {
+  #filters #mobileGameMenuTools .language-picker-wrap.is-open,
+  #filters #mobileGameMenuTools .theme-picker-wrap.is-open {
     z-index: 10000 !important;
   }
-  #filters #mobileGameMenuTools .language-picker-menu, #filters #mobileGameMenuTools .theme-picker-menu {
+  #filters #mobileGameMenuTools .language-picker-menu,
+  #filters #mobileGameMenuTools .theme-picker-menu {
     position: absolute !important;
     z-index: 10001 !important;
     isolation: isolate !important;
@@ -9260,7 +9351,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
 @media (prefers-reduced-motion: reduce) {
 }
 
-
+/* Icon-only catalog tabs: All games, New games, and Favourites. */
 #filters .mobile-menu-navigation > .filter {
   display: inline-flex !important;
   align-items: center !important;
@@ -9306,7 +9397,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Give each icon-only catalog tab its own subtle surface and clear separation. */
 @media (min-width: 701px) {
   #filters .mobile-menu-navigation {
     display: inline-flex !important;
@@ -9355,7 +9446,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Match the fixed mobile selected-tab title to the individual catalog tab controls. */
 @media (max-width: 700px) {
   #games > .selected-game-tab-title {
     left: 12px !important;
@@ -9381,7 +9472,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Mobile selected-tab header displays the active tab's icon, not its text label. */
 @media (max-width: 700px) {
   #games > .selected-game-tab-title .selected-game-tab-icon {
     display: block !important;
@@ -9396,21 +9487,21 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Burger/menu trigger: remove every border and border-like outline in all states. */
 #filters .mobile-tools-menu-button, #filters .mobile-tools-menu-button:hover, #filters .mobile-tools-menu-button:focus, #filters .mobile-tools-menu-button:focus-visible, #filters .mobile-tools-menu-button:active, #filters .mobile-tools-menu-button[aria-expanded="true"], #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
 }
 
-
+/* Burger menu trigger: show only the three-bar icon, with no button surface. */
 #filters .mobile-tools-menu-button, #filters .mobile-tools-menu-button:hover, #filters .mobile-tools-menu-button:focus, #filters .mobile-tools-menu-button:focus-visible, #filters .mobile-tools-menu-button:active, #filters .mobile-tools-menu-button[aria-expanded="true"], #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
 }
 
-
+/* Mobile Slim View: give each compact card a little more vertical height. */
 @media (max-width: 700px) {
   body.slim-view #gameGrid.games .game {
     height: 70px !important;
@@ -9419,7 +9510,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-
+/* Mobile selected-tab title: keep the icon and count, remove the surrounding surface. */
 @media (max-width: 700px) {
   #games > .selected-game-tab-title {
     border: 0 !important;
@@ -9433,7 +9524,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
 }
 
 
-
+/* Slim cards: artwork | favorite/compare controls | full-width game details.
+   The removed Play button must not leave an empty action column on the right. */
 body.slim-view #gameGrid.games .game {
   grid-template-columns: minmax(92px, 31%) 52px minmax(0, 1fr) !important;
 }
@@ -9460,7 +9552,8 @@ body.slim-view #gameGrid.games .game-actions-rail .heart, body.slim-view #gameGr
   font-size: 15px !important;
 }
 
-
+/* Keep the new-window action out of the stacked favorite/compare rail.
+   Pin it to the card's bottom-right corner so it remains visible on short cards. */
 body.slim-view #gameGrid.games .game {
   position: relative !important;
 }
@@ -9477,12 +9570,14 @@ body.slim-view #gameGrid.games .game-actions-rail .open-game-new-window {
   font-size: 14px !important;
 }
 
-
+/* At the narrow breakpoint cards are only 70px tall, so compact all three
+   vertically stacked actions to keep every control fully inside the card. */
 @media (max-width: 700px) {
   body.slim-view #gameGrid.games .game-actions-rail {
     gap: 1px !important;
   }
-  body.slim-view #gameGrid.games .game-actions-rail .heart, body.slim-view #gameGrid.games .game-actions-rail .compare-pin {
+  body.slim-view #gameGrid.games .game-actions-rail .heart,
+  body.slim-view #gameGrid.games .game-actions-rail .compare-pin {
     width: 22px !important;
     height: 22px !important;
     min-width: 22px !important;
@@ -9531,7 +9626,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   }
 }
 
-
+/* Per-game modal views: Demo plus the optional container-label destinations. */
 #gameWorkspace .game-modal-tabs {
   display: flex;
   flex: 0 0 auto;
@@ -9590,7 +9685,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   #gameWorkspace .game-modal-tab { padding: 8px 10px; font-size: 11px; }
 }
 
-
+/* Keep the modal tab strip and content visible in the launched-game layout. */
 #gameWorkspace .game-modal.launching-game > .game-modal-tabs {
   display: flex !important;
   flex: 0 0 auto !important;
@@ -9622,7 +9717,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   display: none !important;
 }
 
-
+/* Game view tabs sit inline in the modal title bar. */
 #gameWorkspace .game-modal.launching-game > .window-bar {
   display: flex !important;
   align-items: center !important;
@@ -9669,7 +9764,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   #gameWorkspace .game-modal.launching-game .game-modal-tab { padding: 0 8px; font-size: 10px; }
 }
 
-
+/* Refine titlebar tabs: remove the top accent and separate each tab clearly. */
 #gameWorkspace .game-modal.launching-game .game-modal-tab {
   position: relative;
   border: 0 !important;
@@ -9694,7 +9789,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   #gameWorkspace .game-modal.launching-game .game-modal-tab { padding: 0 10px !important; }
 }
 
-
+/* Small per-tab action opens that view in its own workspace window. */
 #gameWorkspace .game-modal.launching-game .game-modal-tab-item {
   display: inline-flex;
   flex: 0 0 auto;
@@ -9745,7 +9840,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-
+/* Per-tab reload action in game modal titlebars. */
 #gameWorkspace .game-modal.launching-game .game-modal-tab-reload {
   display: inline-flex;
   align-items: center;
@@ -9783,7 +9878,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-
+/* Mobile catalog drawer: mirror the existing right-side drawer to the left. */
 @media (max-width: 700px) {
   #games #filters #mobileGameMenuTools {
     left: 0 !important;
@@ -9796,7 +9891,8 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   #games #filters.mobile-tools-open #mobileGameMenuTools {
     transform: translateX(0) !important;
   }
-  #games #filters .mobile-tools-menu-button, #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button {
+  #games #filters .mobile-tools-menu-button,
+  #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button {
     left: 0 !important;
     right: auto !important;
     border-left: 0 !important;
@@ -9819,9 +9915,14 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-
+/* Mobile menu trigger stays viewport-fixed above the left drawer, without a frame. */
 @media (max-width: 700px) {
-  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button:hover, #games #filters .mobile-tools-menu-button:focus, #games #filters .mobile-tools-menu-button:focus-visible, #games #filters .mobile-tools-menu-button:active, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button,
+  #games #filters .mobile-tools-menu-button:hover,
+  #games #filters .mobile-tools-menu-button:focus,
+  #games #filters .mobile-tools-menu-button:focus-visible,
+  #games #filters .mobile-tools-menu-button:active,
+  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     position: fixed !important;
     z-index: 1105 !important;
     top: 0 !important;
@@ -9834,15 +9935,25 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
     background: transparent !important;
     transition: left .26s ease, color .18s ease !important;
   }
-  #games #filters.mobile-tools-open .mobile-tools-menu-button, #games #filters.mobile-tools-open .mobile-tools-menu-button:hover, #games #filters.mobile-tools-open .mobile-tools-menu-button:focus, #games #filters.mobile-tools-open .mobile-tools-menu-button:focus-visible, #games #filters.mobile-tools-open .mobile-tools-menu-button:active, #games #filters.mobile-tools-open .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters.mobile-tools-open .mobile-tools-menu-button,
+  #games #filters.mobile-tools-open .mobile-tools-menu-button:hover,
+  #games #filters.mobile-tools-open .mobile-tools-menu-button:focus,
+  #games #filters.mobile-tools-open .mobile-tools-menu-button:focus-visible,
+  #games #filters.mobile-tools-open .mobile-tools-menu-button:active,
+  #games #filters.mobile-tools-open .mobile-tools-menu-button[aria-expanded="true"] {
     left: min(320px,86vw) !important;
   }
 }
 
 
-
+/* Final mobile burger reset: no visible button frame or pseudo-element decoration. */
 @media (max-width: 700px) {
-  #games #filters button#mobileToolsMenuButton, #games #filters button#mobileToolsMenuButton:hover, #games #filters button#mobileToolsMenuButton:focus, #games #filters button#mobileToolsMenuButton:focus-visible, #games #filters button#mobileToolsMenuButton:active, #games #filters button#mobileToolsMenuButton[aria-expanded] {
+  #games #filters button#mobileToolsMenuButton,
+  #games #filters button#mobileToolsMenuButton:hover,
+  #games #filters button#mobileToolsMenuButton:focus,
+  #games #filters button#mobileToolsMenuButton:focus-visible,
+  #games #filters button#mobileToolsMenuButton:active,
+  #games #filters button#mobileToolsMenuButton[aria-expanded] {
     position: fixed !important;
     z-index: 12000 !important;
     top: 0 !important;
@@ -9857,7 +9968,8 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
     -webkit-appearance: none !important;
     appearance: none !important;
   }
-  #games #filters button#mobileToolsMenuButton::before, #games #filters button#mobileToolsMenuButton::after {
+  #games #filters button#mobileToolsMenuButton::before,
+  #games #filters button#mobileToolsMenuButton::after {
     content: none !important;
     display: none !important;
     border: 0 !important;
@@ -9869,9 +9981,10 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-
+/* Keep the mobile burger anchored to the viewport's left edge in both drawer states. */
 @media (max-width: 700px) {
-  #games #filters button#mobileToolsMenuButton, #games #filters.mobile-tools-open button#mobileToolsMenuButton {
+  #games #filters button#mobileToolsMenuButton,
+  #games #filters.mobile-tools-open button#mobileToolsMenuButton {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
@@ -9882,7 +9995,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-
+/* Empty slots at the end of the catalog keep the final grid row visually complete. */
 #gameGrid .coming-soon-card {
   display: grid !important;
   place-items: center !important;
@@ -9921,7 +10034,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-
+/* Empty slots at the end of an incomplete catalog row. */
 #gameGrid .coming-soon-card {
   position: relative;
   display: grid !important;
@@ -9973,7 +10086,7 @@ body.slim-view #gameGrid .coming-soon-card {
 }
 
 
-
+/* Coming Soon cards use the same visual structure and theme treatment as game cards. */
 #gameGrid .coming-soon-card {
   display: flex !important;
   flex-direction: column;
@@ -10063,7 +10176,7 @@ body.slim-view #gameGrid .coming-soon-card .coming-soon-info {
 }
 
 
-
+/* Correct Coming Soon geometry: mirror the normal game card's stacked layout. */
 #gameGrid.games .game.coming-soon-card {
   display: block !important;
   position: relative !important;
@@ -10168,7 +10281,7 @@ body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-info {
 }
 
 
-
+/* Fill the complete game-details area so Coming Soon cards have no empty footer strip. */
 #gameGrid.games .game.coming-soon-card > .coming-soon-info {
   box-sizing: border-box !important;
   min-height: 97px !important;
@@ -10188,7 +10301,7 @@ body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-info {
 }
 
 
-
+/* Slim Coming Soon cards mirror the real three-column card: art, action rail, info. */
 body.slim-view #gameGrid.games .game.coming-soon-card {
   display: grid !important;
   grid-template-columns: minmax(92px,31%) 52px minmax(0,1fr) !important;
