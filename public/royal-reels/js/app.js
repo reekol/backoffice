@@ -1265,7 +1265,7 @@
             return;
         list.replaceChildren();
         try {
-            const response = await fetch('./modal_links.json', { cache: 'no-store' });
+            const response = await fetch('/royal-reels/modal_links.json', { cache: 'no-store' });
             if (!response.ok)
                 throw new Error(`modal_links.json request failed (${response.status})`);
             const links = await response.json();
