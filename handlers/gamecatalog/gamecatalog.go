@@ -1,11 +1,19 @@
 package gamecatalog
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
+	"image"
+	_ "image/gif"
+	_ "image/jpeg"
+	_ "image/png"
 	"io"
+	"math"
+	"net"
+	"sync"
 	"math/big"
 	"net/http"
 	"net/url"
@@ -369,4 +377,186 @@ func positiveInt(raw string, fallback int) int {
 
 func frontendError(status int, message string) *web.Response {
 	return web.Fail(&web.Error{Status: status, Message: message})
+}
+
+
+// Thumbnail palette results are cached so repeated catalog renders do not
+// repeatedly download and decode the same remote image.
+var thumbnailPaletteCache = struct {
+    sync.Mutex
+    values map[string]thumbnailPaletteEntry
+}{values: make(map[string]thumbnailPaletteEntry)}
+
+type thumbnailPaletteEntry struct {
+    accent string
+    expires time.Time
+}
+
+// ThumbnailPalette returns a same-origin palette value for a catalog game's
+// thumbnail. The client never needs CORS access to the original image.
+func ThumbnailPalette(r *web.Request) *web.Response {
+    const prefix = "/frontend/game-palette/"
+    if !strings.HasPrefix(r.URL.Path, prefix) {
+        return frontendError(http.StatusNotFound, "game not found")
+    }
+    publicID := strings.TrimPrefix(r.URL.Path, prefix)
+    if publicID == "" || strings.Contains(publicID, "/") {
+        return frontendError(http.StatusNotFound, "game not found")
+    }
+
+    games, err := indexItems(r)
+    if err != nil {
+        return web.Fail(err)
+    }
+    for _, game := range games {
+        if game.PublicID != publicID || strings.TrimSpace(game.Icon) == "" {
+            continue
+        }
+        accent, err := cachedThumbnailPalette(r, game.Icon)
+        if err != nil {
+            return frontendError(http.StatusBadGateway, "thumbnail palette unavailable")
+        }
+        return web.JSON(map[string]string{"accent": accent})
+    }
+    return frontendError(http.StatusNotFound, "game not found")
+}
+
+func cachedThumbnailPalette(ctx context.Context, imageURL string) (string, error) {
+    thumbnailPaletteCache.Lock()
+    if entry, ok := thumbnailPaletteCache.values[imageURL]; ok && time.Now().Before(entry.expires) {
+        thumbnailPaletteCache.Unlock()
+        return entry.accent, nil
+    }
+    thumbnailPaletteCache.Unlock()
+
+    accent, err := fetchThumbnailPalette(ctx, imageURL)
+    if err != nil {
+        return "", err
+    }
+    thumbnailPaletteCache.Lock()
+    thumbnailPaletteCache.values[imageURL] = thumbnailPaletteEntry{accent: accent, expires: time.Now().Add(30 * time.Minute)}
+    thumbnailPaletteCache.Unlock()
+    return accent, nil
+}
+
+func fetchThumbnailPalette(ctx context.Context, imageURL string) (string, error) {
+    parsed, err := url.Parse(strings.TrimSpace(imageURL))
+    if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Hostname() == "" || parsed.User != nil {
+        return "", fmt.Errorf("invalid thumbnail URL")
+    }
+    port := parsed.Port()
+    if port == "" {
+        if parsed.Scheme == "https" {
+            port = "443"
+        } else {
+            port = "80"
+        }
+    }
+    if (parsed.Scheme == "https" && port != "443") || (parsed.Scheme == "http" && port != "80") {
+        return "", fmt.Errorf("unsupported thumbnail port")
+    }
+
+    transport := &http.Transport{
+        Proxy: nil,
+        DisableKeepAlives: true,
+        DialContext: func(dialCtx context.Context, network, _ string) (net.Conn, error) {
+            addresses, lookupErr := net.DefaultResolver.LookupIPAddr(dialCtx, parsed.Hostname())
+            if lookupErr != nil {
+                return nil, lookupErr
+            }
+            for _, address := range addresses {
+                ip := address.IP
+                if !ip.IsGlobalUnicast() || ip.IsPrivate() || ip.IsLoopback() || ip.IsLinkLocalUnicast() || ip.IsUnspecified() || ip.IsMulticast() {
+                    continue
+                }
+                return (&net.Dialer{Timeout: 4 * time.Second}).DialContext(dialCtx, network, net.JoinHostPort(ip.String(), port))
+            }
+            return nil, fmt.Errorf("thumbnail host does not resolve to a public address")
+        },
+    }
+    defer transport.CloseIdleConnections()
+    client := &http.Client{
+        Transport: transport,
+        Timeout: 7 * time.Second,
+        CheckRedirect: func(*http.Request, []*http.Request) error {
+            return http.ErrUseLastResponse
+        },
+    }
+    request, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
+    if err != nil {
+        return "", err
+    }
+    response, err := client.Do(request)
+    if err != nil {
+        return "", err
+    }
+    defer response.Body.Close()
+    if response.StatusCode != http.StatusOK {
+        return "", fmt.Errorf("thumbnail returned HTTP %d", response.StatusCode)
+    }
+    if response.ContentLength > 5<<20 {
+        return "", fmt.Errorf("thumbnail is too large")
+    }
+    body, err := io.ReadAll(io.LimitReader(response.Body, (5<<20)+1))
+    if err != nil || len(body) > 5<<20 {
+        return "", fmt.Errorf("unable to read thumbnail")
+    }
+    config, _, err := image.DecodeConfig(bytes.NewReader(body))
+    if err != nil {
+        return "", fmt.Errorf("unsupported thumbnail image: %w", err)
+    }
+    if config.Width < 1 || config.Height < 1 || config.Width > 4096 || config.Height > 4096 || int64(config.Width)*int64(config.Height) > 16_000_000 {
+        return "", fmt.Errorf("thumbnail dimensions are too large")
+    }
+    decoded, _, err := image.Decode(bytes.NewReader(body))
+    if err != nil {
+        return "", fmt.Errorf("decode thumbnail image: %w", err)
+    }
+    return dominantThumbnailAccent(decoded), nil
+}
+
+func dominantThumbnailAccent(source image.Image) string {
+    bounds := source.Bounds()
+    bins := make([]float64, 24)
+    stepX := max(1, bounds.Dx()/48)
+    stepY := max(1, bounds.Dy()/48)
+    for y := bounds.Min.Y; y < bounds.Max.Y; y += stepY {
+        for x := bounds.Min.X; x < bounds.Max.X; x += stepX {
+            r, g, b, a := source.At(x, y).RGBA()
+            if a < 0x7000 {
+                continue
+            }
+            red, green, blue := float64(r)/65535, float64(g)/65535, float64(b)/65535
+            high := math.Max(red, math.Max(green, blue))
+            low := math.Min(red, math.Min(green, blue))
+            delta := high-low
+            lightness := (high+low)/2
+            if delta < 0.055 || lightness < 0.09 || lightness > 0.88 {
+                continue
+            }
+            saturation := delta/(1-math.Abs(2*lightness-1))
+            var hue float64
+            switch high {
+            case red:
+                hue = math.Mod((green-blue)/delta, 6)
+            case green:
+                hue = (blue-red)/delta+2
+            default:
+                hue = (red-green)/delta+4
+            }
+            hue = math.Mod(hue*60+360, 360)
+            weight := saturation*(0.35+(1-math.Abs(lightness-0.5)))
+            bins[int(hue/15)%24] += weight
+        }
+    }
+    best := 0
+    for i := 1; i < len(bins); i++ {
+        if bins[i] > bins[best] {
+            best = i
+        }
+    }
+    if bins[best] < 0.5 {
+        return "hsl(260 38% 52%)"
+    }
+    return fmt.Sprintf("hsl(%d 58%% 54%%)", best*15+7)
 }
