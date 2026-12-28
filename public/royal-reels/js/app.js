@@ -228,7 +228,7 @@
             if (visibleGames.length) {
                 const gridTemplate = getComputedStyle(gameGrid).gridTemplateColumns;
                 const columns = gridTemplate && gridTemplate !== 'none'
-                    ? gridTemplate.trim().split(/\\s+/).length
+                    ? gridTemplate.trim().split(/\s+/).length
                     : 1;
                 const remainder = visibleGames.length % columns;
                 requiredPlaceholders = remainder ? columns - remainder : 0;
