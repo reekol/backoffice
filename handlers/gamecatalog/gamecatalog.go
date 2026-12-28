@@ -2,6 +2,7 @@ package gamecatalog
 
 import (
 	"bytes"
+	"encoding/base64"
 	"context"
 	"crypto/rand"
 	"encoding/json"
@@ -380,20 +381,25 @@ func frontendError(status int, message string) *web.Response {
 }
 
 
-// Thumbnail palette results are cached so repeated catalog renders do not
-// repeatedly download and decode the same remote image.
+// Thumbnail palette results are cached, including the image bytes, so each
+// thumbnail is fetched once per cache lifetime and served to the browser as a
+// same-origin data URL. This avoids both duplicate remote downloads and CORS.
 var thumbnailPaletteCache = struct {
     sync.Mutex
     values map[string]thumbnailPaletteEntry
 }{values: make(map[string]thumbnailPaletteEntry)}
 
 type thumbnailPaletteEntry struct {
-    accent string
+    result thumbnailPaletteResult
     expires time.Time
 }
 
-// ThumbnailPalette returns a same-origin palette value for a catalog game's
-// thumbnail. The client never needs CORS access to the original image.
+type thumbnailPaletteResult struct {
+    accent string `json:"accent"`
+    DataURL string `json:"data_url"`
+}
+
+// ThumbnailPalette returns a same-origin palette and image for a catalog game.
 func ThumbnailPalette(r *web.Request) *web.Response {
     const prefix = "/frontend/game-palette/"
     if !strings.HasPrefix(r.URL.Path, prefix) {
@@ -412,37 +418,47 @@ func ThumbnailPalette(r *web.Request) *web.Response {
         if game.PublicID != publicID || strings.TrimSpace(game.Icon) == "" {
             continue
         }
-        accent, err := cachedThumbnailPalette(r, game.Icon)
+        result, err := cachedThumbnailPalette(r, game.Icon)
         if err != nil {
             return frontendError(http.StatusBadGateway, "thumbnail palette unavailable")
         }
-        return web.JSON(map[string]string{"accent": accent})
+        return web.JSON(result)
     }
     return frontendError(http.StatusNotFound, "game not found")
 }
 
-func cachedThumbnailPalette(ctx context.Context, imageURL string) (string, error) {
+func cachedThumbnailPalette(ctx context.Context, imageURL string) (thumbnailPaletteResult, error) {
     thumbnailPaletteCache.Lock()
     if entry, ok := thumbnailPaletteCache.values[imageURL]; ok && time.Now().Before(entry.expires) {
         thumbnailPaletteCache.Unlock()
-        return entry.accent, nil
+        return entry.result, nil
     }
     thumbnailPaletteCache.Unlock()
 
-    accent, err := fetchThumbnailPalette(ctx, imageURL)
+    result, err := fetchThumbnailPalette(ctx, imageURL)
     if err != nil {
-        return "", err
+        return thumbnailPaletteResult{}, err
     }
     thumbnailPaletteCache.Lock()
-    thumbnailPaletteCache.values[imageURL] = thumbnailPaletteEntry{accent: accent, expires: time.Now().Add(30 * time.Minute)}
+    if len(thumbnailPaletteCache.values) >= 64 {
+        var oldestKey string
+        var oldest time.Time
+        for key, entry := range thumbnailPaletteCache.values {
+            if oldest.IsZero() || entry.expires.Before(oldest) {
+                oldestKey, oldest = key, entry.expires
+            }
+        }
+        delete(thumbnailPaletteCache.values, oldestKey)
+    }
+    thumbnailPaletteCache.values[imageURL] = thumbnailPaletteEntry{result: result, expires: time.Now().Add(30 * time.Minute)}
     thumbnailPaletteCache.Unlock()
-    return accent, nil
+    return result, nil
 }
 
-func fetchThumbnailPalette(ctx context.Context, imageURL string) (string, error) {
+func fetchThumbnailPalette(ctx context.Context, imageURL string) (thumbnailPaletteResult, error) {
     parsed, err := url.Parse(strings.TrimSpace(imageURL))
     if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Hostname() == "" || parsed.User != nil {
-        return "", fmt.Errorf("invalid thumbnail URL")
+        return thumbnailPaletteResult{}, fmt.Errorf("invalid thumbnail URL")
     }
     port := parsed.Port()
     if port == "" {
@@ -453,7 +469,7 @@ func fetchThumbnailPalette(ctx context.Context, imageURL string) (string, error)
         }
     }
     if (parsed.Scheme == "https" && port != "443") || (parsed.Scheme == "http" && port != "80") {
-        return "", fmt.Errorf("unsupported thumbnail port")
+        return thumbnailPaletteResult{}, fmt.Errorf("unsupported thumbnail port")
     }
 
     transport := &http.Transport{
@@ -484,35 +500,49 @@ func fetchThumbnailPalette(ctx context.Context, imageURL string) (string, error)
     }
     request, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
     if err != nil {
-        return "", err
+        return thumbnailPaletteResult{}, err
     }
     response, err := client.Do(request)
     if err != nil {
-        return "", err
+        return thumbnailPaletteResult{}, err
     }
     defer response.Body.Close()
     if response.StatusCode != http.StatusOK {
-        return "", fmt.Errorf("thumbnail returned HTTP %d", response.StatusCode)
+        return thumbnailPaletteResult{}, fmt.Errorf("thumbnail returned HTTP %d", response.StatusCode)
     }
-    if response.ContentLength > 5<<20 {
-        return "", fmt.Errorf("thumbnail is too large")
+    if response.ContentLength > 2<<20 {
+        return thumbnailPaletteResult{}, fmt.Errorf("thumbnail is too large")
     }
-    body, err := io.ReadAll(io.LimitReader(response.Body, (5<<20)+1))
-    if err != nil || len(body) > 5<<20 {
-        return "", fmt.Errorf("unable to read thumbnail")
+    body, err := io.ReadAll(io.LimitReader(response.Body, (2<<20)+1))
+    if err != nil || len(body) == 0 || len(body) > 2<<20 {
+        return thumbnailPaletteResult{}, fmt.Errorf("unable to read thumbnail")
     }
-    config, _, err := image.DecodeConfig(bytes.NewReader(body))
-    if err != nil {
-        return "", fmt.Errorf("unsupported thumbnail image: %w", err)
+
+    contentType := strings.ToLower(strings.TrimSpace(strings.Split(response.Header.Get("Content-Type"), ";")[0]))
+    switch contentType {
+    case "image/png", "image/jpeg", "image/gif", "image/webp", "image/avif":
+    default:
+        contentType = http.DetectContentType(body)
+        switch contentType {
+        case "image/png", "image/jpeg", "image/gif", "image/webp", "image/avif":
+        default:
+            return thumbnailPaletteResult{}, fmt.Errorf("unsupported thumbnail content type")
+        }
     }
-    if config.Width < 1 || config.Height < 1 || config.Width > 4096 || config.Height > 4096 || int64(config.Width)*int64(config.Height) > 16_000_000 {
-        return "", fmt.Errorf("thumbnail dimensions are too large")
+
+    accent := "hsl(260 38% 52%)"
+    if config, _, configErr := image.DecodeConfig(bytes.NewReader(body)); configErr == nil {
+        if config.Width < 1 || config.Height < 1 || config.Width > 4096 || config.Height > 4096 || int64(config.Width)*int64(config.Height) > 16_000_000 {
+            return thumbnailPaletteResult{}, fmt.Errorf("thumbnail dimensions are too large")
+        }
+        if decoded, _, decodeErr := image.Decode(bytes.NewReader(body)); decodeErr == nil {
+            accent = dominantThumbnailAccent(decoded)
+        }
     }
-    decoded, _, err := image.Decode(bytes.NewReader(body))
-    if err != nil {
-        return "", fmt.Errorf("decode thumbnail image: %w", err)
-    }
-    return dominantThumbnailAccent(decoded), nil
+    return thumbnailPaletteResult{
+        Accent: accent,
+        DataURL: "data:" + contentType + ";base64," + base64.StdEncoding.EncodeToString(body),
+    }, nil
 }
 
 func dominantThumbnailAccent(source image.Image) string {
