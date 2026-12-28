@@ -1,4 +1,4 @@
-/* Extracted from the original index.html. Rule order is preserved. */
+
 :root {
   --gold: #f7d27a;
   --gold2: #b9822d;
@@ -80,7 +80,7 @@ nav a {
   font-weight: 700;
   transition: .2s;
 }
-nav a:hover,nav a.active {
+nav a:hover, nav a.active {
   color: var(--gold);
 }
 .actions {
@@ -684,12 +684,6 @@ footer strong {
 .toast-close:hover {
   background: #ffffff28;
 }
-.toast.win-toast {
-  border-color: #ffe27c;
-  box-shadow: 0 0 0 2px #ffd65d38,0 0 30px #ffc83d55,0 12px 40px #000b;
-  color: #fff4c4;
-  font-weight: 850;
-}
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -896,7 +890,7 @@ footer strong {
     flex-shrink: 0;
   }
 }
-/* Reel-spin transition between catalog pages */
+
 .games.page-spinning {
   pointer-events: none;
 }
@@ -941,12 +935,12 @@ footer strong {
   }
 }
 @media(prefers-reduced-motion:reduce) {
-  .games.page-spinning .game,.games.page-spinning .game .game-art {
+  .games.page-spinning .game, .games.page-spinning .game .game-art {
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
   }
 }
-/* Whole-column 3D reel rotation on page changes */
+
 .games {
   transform-style: preserve-3d;
   perspective: 1500px;
@@ -1033,12 +1027,12 @@ footer strong {
   }
 }
 @media(prefers-reduced-motion:reduce) {
-  .games.page-spinning .game,.games.page-spinning .game .game-symbol {
+  .games.page-spinning .game, .games.page-spinning .game .game-symbol {
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
   }
 }
-/* Full-card slot reels: each entire game card rolls vertically */
+
 .games {
   perspective: 1400px;
   transform-style: preserve-3d;
@@ -1051,7 +1045,7 @@ footer strong {
   animation-delay: calc(var(--column-index,0)*120ms);
   backface-visibility: hidden;
 }
-.games.page-spinning .game-column:before,.games.page-spinning .game-column:after {
+.games.page-spinning .game-column:before, .games.page-spinning .game-column:after {
   content: "";
   position: absolute;
   left: 0;
@@ -1068,7 +1062,7 @@ footer strong {
   bottom: 0;
   background: linear-gradient(transparent,#0b0914);
 }
-/* Animate the complete card element — art, title, details, and play button together. */
+
 .games.page-spinning .game-column .game {
   animation: wholeCardReel .9s cubic-bezier(.2,.65,.2,1) both !important;
   animation-delay: calc(var(--column-index,0)*120ms) !important;
@@ -1130,7 +1124,7 @@ footer strong {
   }
 }
 @media(prefers-reduced-motion:reduce) {
-  .games.page-spinning .game-column,.games.page-spinning .game-column .game {
+  .games.page-spinning .game-column, .games.page-spinning .game-column .game {
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
   }
@@ -1213,7 +1207,7 @@ footer strong {
     margin-left: 7px;
   }
 }
-/* 3x3 game catalog pagination */
+
 .games {
   grid-template-columns: repeat(3,minmax(0,1fr));
 }
@@ -1260,79 +1254,11 @@ footer strong {
   min-width: 105px;
   text-align: center;
 }
-.win-message-inline {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex: 1 1 360px;
-  min-width: 240px;
-  max-width: 520px;
-  margin-left: 14px;
-  min-height: 58px;
-  padding: 10px 38px 10px 16px;
-  border: 1px solid #ffe27c;
-  border-radius: 13px;
-  background: radial-gradient(ellipse at 50% 0%,#ffe58a35,transparent 75%),linear-gradient(135deg,#34220b,#20132a 75%);
-  color: #fff4bc;
-  font-size: 13px;
-  font-weight: 950;
-  line-height: 1.35;
-  text-align: center;
-  text-shadow: 0 0 12px #ffc83d99;
-  box-shadow: 0 0 0 2px #ffd65d35,0 0 24px #ffc83d77,inset 0 0 18px #ffc83d17;
-  animation: winInlinePulse 1.7s ease-in-out infinite alternate;
-}
-.win-message-inline[hidden] {
-  display: none;
-}
-.win-message-inline button {
-  position: absolute;
-  right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 27px;
-  height: 27px;
-  border: 1px solid #fff3a755;
-  border-radius: 8px;
-  background: #ffffff12;
-  color: #fff4bc;
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}
-.win-message-inline button:hover {
-  background: #ffffff2b;
-  box-shadow: 0 0 12px #ffc83d77;
-}
-@keyframes winInlinePulse {
-  from {
-    box-shadow: 0 0 0 2px #ffd65d30,0 0 18px #ffc83d55,inset 0 0 12px #ffc83d12;
-  }
-  to {
-    box-shadow: 0 0 0 3px #ffd65d66,0 0 32px #ffc83dcc,inset 0 0 22px #ffc83d25;
-  }
-}
 @media(max-width:850px) {
-  .win-message-inline {
-    flex-basis: 280px;
-    min-width: 190px;
-    max-width: 100%;
-    margin-left: 12px;
-    font-size: 11px;
-    padding-left: 10px;
-    padding-right: 34px;
-  }
 }
 @media(max-width:700px) {
   .games {
     grid-template-columns: repeat(2,minmax(0,1fr));
-  }
-  .win-message-inline {
-    margin-left: 0;
-    flex-basis: 100%;
-    max-width: 100%;
   }
 }
 @media(max-width:390px) {
@@ -1340,7 +1266,7 @@ footer strong {
     grid-template-columns: repeat(2,minmax(0,1fr));
   }
 }
-/* Interactive 3D game cards */
+
 .games {
   perspective: 1200px;
   perspective-origin: 50% 45%;
@@ -1358,7 +1284,7 @@ footer strong {
   transform: translateZ(24px);
   text-shadow: 0 10px 18px #0009;
 }
-.game .game-badge,.game .heart {
+.game .game-badge, .game .heart {
   transform: translateZ(28px);
 }
 .game .game-info {
@@ -1388,14 +1314,14 @@ footer strong {
   transform: translateZ(1px);
 }
 @media(hover:none),(max-width:700px) {
-  .game,.game:hover {
+  .game, .game:hover {
     transform: none !important;
   }
-  .game .game-art,.game .game-symbol,.game .game-info {
+  .game .game-art, .game .game-symbol, .game .game-info {
     transform: none;
   }
 }
-/* Multi-game desktop workspace */
+
 #gameWorkspace {
   display: none;
   opacity: 1;
@@ -1626,7 +1552,7 @@ footer strong {
     flex-wrap: wrap;
   }
 }
-/* Competition statistics panel */
+
 .competition {
   margin: 30px 0 0;
   padding: clamp(18px,3vw,30px);
@@ -1752,7 +1678,7 @@ footer strong {
   grid-template-columns: minmax(0,1.25fr) minmax(240px,.75fr);
   gap: 14px;
 }
-.competition-board,.competition-activity {
+.competition-board, .competition-activity {
   border: 1px solid #ffffff12;
   border-radius: 15px;
   background: #09081170;
@@ -1909,10 +1835,10 @@ footer strong {
   .competition-metric .metric-top {
     align-items: flex-start;
   }
-  .leaderboard th,.leaderboard td {
+  .leaderboard th, .leaderboard td {
     padding: 10px 8px;
   }
-  .leaderboard th:last-child,.leaderboard td:last-child {
+  .leaderboard th:last-child, .leaderboard td:last-child {
     padding-right: 10px;
   }
   .leader-avatar {
@@ -1925,7 +1851,7 @@ footer strong {
     font-size: 10px;
   }
 }
-/* Sidebar activity tabs and transaction entries */
+
 .history-tabs {
   display: flex;
   gap: 7px;
@@ -2045,7 +1971,7 @@ footer strong {
   color: #8e879e;
   font-size: 10px;
 }
-/* Original style block: theme-system */
+
 :root {
   color-scheme: dark;
   --theme-accent: #f7d27a;
@@ -2164,14 +2090,14 @@ body[data-theme="waterfall"] {
   background: radial-gradient(ellipse at 50% -20%,#1d6d83 0,#103246 40%,#071723 100%);
   color: #effaff;
 }
-body[data-theme="light"] header,body[data-theme="neon"] header,body[data-theme="clear"] header,body[data-theme="granite"] header,body[data-theme="sunset"] header,body[data-theme="waterfall"] header {
+body[data-theme="light"] header, body[data-theme="neon"] header, body[data-theme="clear"] header, body[data-theme="granite"] header, body[data-theme="sunset"] header, body[data-theme="waterfall"] header {
   background: var(--theme-header);
   border-color: var(--theme-line);
 }
-body[data-theme="light"] .brand,body[data-theme="light"] nav a,body[data-theme="light"] .balance,body[data-theme="light"] .btn-ghost {
+body[data-theme="light"] .brand, body[data-theme="light"] nav a, body[data-theme="light"] .balance, body[data-theme="light"] .btn-ghost {
   color: var(--theme-text);
 }
-body[data-theme="light"] nav a:hover,body[data-theme="light"] nav a.active {
+body[data-theme="light"] nav a:hover, body[data-theme="light"] nav a.active {
   color: var(--theme-accent);
 }
 body[data-theme="light"] .hero {
@@ -2182,7 +2108,7 @@ body[data-theme="light"] .hero {
 body[data-theme="light"] .hero:before {
   background: radial-gradient(ellipse at 78% 45%,#c58bdc38,transparent 33%),linear-gradient(90deg,#ffffff88,transparent 80%);
 }
-body[data-theme="light"] .hero p,body[data-theme="light"] .section-head p,body[data-theme="light"] .stat small,body[data-theme="light"] .game-meta,body[data-theme="light"] .modal-copy p {
+body[data-theme="light"] .hero p, body[data-theme="light"] .section-head p, body[data-theme="light"] .stat small, body[data-theme="light"] .game-meta, body[data-theme="light"] .modal-copy p {
   color: #655d6d;
 }
 body[data-theme="light"] h1 em {
@@ -2192,16 +2118,16 @@ body[data-theme="light"] h1 em {
   color: transparent;
   text-shadow: none;
 }
-body[data-theme="light"] .stat,body[data-theme="light"] .game,body[data-theme="light"] .promo,body[data-theme="light"] .competition-panel {
+body[data-theme="light"] .stat, body[data-theme="light"] .game, body[data-theme="light"] .promo, body[data-theme="light"] .competition-panel {
   background: #fffdf8;
   border-color: #66532d20;
   color: #292330;
   box-shadow: 0 8px 24px #3c2d1b0b;
 }
-body[data-theme="light"] .game-title,body[data-theme="light"] .section-head h2,body[data-theme="light"] footer,body[data-theme="light"] .modal-copy h2 {
+body[data-theme="light"] .game-title, body[data-theme="light"] .section-head h2, body[data-theme="light"] footer, body[data-theme="light"] .modal-copy h2 {
   color: #292330;
 }
-body[data-theme="light"] .filter,body[data-theme="light"] .play,body[data-theme="light"] .btn-ghost {
+body[data-theme="light"] .filter, body[data-theme="light"] .play, body[data-theme="light"] .btn-ghost {
   background: #fff9ed;
   color: #4c4053;
   border-color: #5d4d3826;
@@ -2232,7 +2158,7 @@ body[data-theme="light"] .theme-picker-wrap select option {
   background: #fffdf8;
   color: #292330;
 }
-body[data-theme="clear"] .stat,body[data-theme="clear"] .game,body[data-theme="clear"] .promo,body[data-theme="clear"] .competition-panel {
+body[data-theme="clear"] .stat, body[data-theme="clear"] .game, body[data-theme="clear"] .promo, body[data-theme="clear"] .competition-panel {
   background: linear-gradient(135deg,#ffffff1d,#ffffff08);
   backdrop-filter: blur(18px);
   border-color: #b8fff244;
@@ -2255,11 +2181,11 @@ body[data-theme="neon"] .hero {
   border-color: #ff3df277;
   box-shadow: 0 0 36px #ff3df222,0 24px 90px #0008;
 }
-body[data-theme="neon"] .stat,body[data-theme="neon"] .game,body[data-theme="neon"] .promo,body[data-theme="neon"] .competition-panel {
+body[data-theme="neon"] .stat, body[data-theme="neon"] .game, body[data-theme="neon"] .promo, body[data-theme="neon"] .competition-panel {
   border-color: #55f7ff3d;
   box-shadow: 0 0 18px #55f7ff0b;
 }
-body[data-theme="neon"] .btn-gold,body[data-theme="neon"] .filter.active {
+body[data-theme="neon"] .btn-gold, body[data-theme="neon"] .filter.active {
   background: linear-gradient(120deg,#55f7ff,#d84bff);
   color: #10051d;
   box-shadow: 0 0 20px #55f7ff30;
@@ -2273,11 +2199,11 @@ body[data-theme="granite"] .hero {
   background: linear-gradient(110deg,#292d32,#41464d 55%,#202328);
   border-color: #d5dbe044;
 }
-body[data-theme="granite"] .stat,body[data-theme="granite"] .game,body[data-theme="granite"] .promo,body[data-theme="granite"] .competition-panel {
+body[data-theme="granite"] .stat, body[data-theme="granite"] .game, body[data-theme="granite"] .promo, body[data-theme="granite"] .competition-panel {
   background: linear-gradient(145deg,#2d3136,#202327);
   border-color: #d5dbe02b;
 }
-body[data-theme="granite"] .btn-gold,body[data-theme="granite"] .filter.active {
+body[data-theme="granite"] .btn-gold, body[data-theme="granite"] .filter.active {
   background: linear-gradient(120deg,#edf0f3,#8e99a5);
   color: #22272d;
 }
@@ -2285,10 +2211,10 @@ body[data-theme="sunset"] .hero {
   background: linear-gradient(110deg,#42192e,#733047 50%,#34203c);
   border-color: #ffb18d55;
 }
-body[data-theme="sunset"] .stat,body[data-theme="sunset"] .game,body[data-theme="sunset"] .promo,body[data-theme="sunset"] .competition-panel {
+body[data-theme="sunset"] .stat, body[data-theme="sunset"] .game, body[data-theme="sunset"] .promo, body[data-theme="sunset"] .competition-panel {
   border-color: #ffb18d30;
 }
-body[data-theme="sunset"] .btn-gold,body[data-theme="sunset"] .filter.active {
+body[data-theme="sunset"] .btn-gold, body[data-theme="sunset"] .filter.active {
   background: linear-gradient(120deg,#ffd18b,#ff7c72);
   color: #391524;
 }
@@ -2296,14 +2222,14 @@ body[data-theme="waterfall"] .hero {
   background: linear-gradient(110deg,#0e2b40,#14566a 53%,#10263b);
   border-color: #8ee8ff55;
 }
-body[data-theme="waterfall"] .stat,body[data-theme="waterfall"] .game,body[data-theme="waterfall"] .promo,body[data-theme="waterfall"] .competition-panel {
+body[data-theme="waterfall"] .stat, body[data-theme="waterfall"] .game, body[data-theme="waterfall"] .promo, body[data-theme="waterfall"] .competition-panel {
   border-color: #8ee8ff2d;
 }
-body[data-theme="waterfall"] .btn-gold,body[data-theme="waterfall"] .filter.active {
+body[data-theme="waterfall"] .btn-gold, body[data-theme="waterfall"] .filter.active {
   background: linear-gradient(120deg,#b3f3ff,#48b9d5);
   color: #062331;
 }
-body[data-theme="neon"] .theme-picker-wrap,body[data-theme="clear"] .theme-picker-wrap,body[data-theme="granite"] .theme-picker-wrap,body[data-theme="sunset"] .theme-picker-wrap,body[data-theme="waterfall"] .theme-picker-wrap {
+body[data-theme="neon"] .theme-picker-wrap, body[data-theme="clear"] .theme-picker-wrap, body[data-theme="granite"] .theme-picker-wrap, body[data-theme="sunset"] .theme-picker-wrap, body[data-theme="waterfall"] .theme-picker-wrap {
   border-color: var(--theme-line);
   background: var(--theme-panel);
 }
@@ -2321,8 +2247,8 @@ body[data-theme="neon"] .theme-picker-wrap,body[data-theme="clear"] .theme-picke
     gap: 6px;
   }
 }
-/* Original style block: theme-game-card-overrides */
-/* Carry the selected page theme all the way into each catalog card. */
+
+
 body[data-theme] .game {
   background: var(--theme-panel);
   color: var(--theme-text);
@@ -2473,74 +2399,13 @@ body[data-theme="waterfall"] .game:hover .play {
   background: linear-gradient(110deg,#b3f3ff,#48b9d5);
   color: #062331;
 }
-/* Original style block: game-color-match-rails */
+
 .game {
   position: relative;
 }
-.game .game-color-rail {
-  position: absolute;
-  z-index: 5;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 9px;
-  background: var(--marker-color);
-  box-shadow: 2px 0 10px color-mix(in srgb,var(--marker-color) 36%,transparent);
-  pointer-events: none;
-}
-.game .game-color-rail:after {
-  content: "";
-  position: absolute;
-  inset: 0 2px 0 0;
-  background: linear-gradient(90deg,#ffffff55,transparent 70%);
-  opacity: .5;
-}
-.game.color-match {
-  z-index: 6;
-  border-color: var(--marker-color) !important;
-  box-shadow: 0 0 0 3px var(--marker-color),0 0 0 7px color-mix(in srgb,var(--marker-color) 30%,transparent),0 0 32px 10px color-mix(in srgb,var(--marker-color) 75%,transparent),inset 0 0 22px color-mix(in srgb,var(--marker-color) 22%,transparent) !important;
-  animation: colorMatchBounce 1.15s ease-in-out 3;
-  filter: brightness(1.12);
-}
-.game.color-match .game-color-rail {
-  width: 12px;
-  box-shadow: 0 0 18px var(--marker-color);
-}
-@keyframes colorMatchPulse {
-  0%,100% {
-    filter: brightness(1);
-  }
-  50% {
-    filter: brightness(1.35);
-  }
-}
-.game.color-match .game-color-rail {
-  animation: colorMatchPulse .55s ease-in-out infinite;
-  box-shadow: 0 0 25px 5px var(--marker-color);
-}
-@keyframes colorMatchBounce {
-  0%,100% {
-    transform: translateY(0) scale(1);
-  }
-  22% {
-    transform: translateY(-7px) scale(1.025);
-  }
-  42% {
-    transform: translateY(0) scale(1);
-  }
-  62% {
-    transform: translateY(-3px) scale(1.01);
-  }
-  80% {
-    transform: translateY(0) scale(1);
-  }
-}
 @media(prefers-reduced-motion:reduce) {
-  .game.color-match,.game.color-match .game-color-rail {
-    animation: none;
-  }
 }
-/* Original style block: game-comparison-styles */
+
 .game-art .compare-pin {
   position: absolute;
   z-index: 4;
@@ -2672,17 +2537,17 @@ body[data-theme] .game-art .compare-pin.selected {
   border-spacing: 0;
   font-size: 12px;
 }
-.compare-table th,.compare-table td {
+.compare-table th, .compare-table td {
   padding: 12px 14px;
   text-align: left;
   vertical-align: top;
   border-bottom: 1px solid var(--theme-line,#ffffff12);
   border-right: 1px solid var(--theme-line,#ffffff12);
 }
-.compare-table tr:last-child th,.compare-table tr:last-child td {
+.compare-table tr:last-child th, .compare-table tr:last-child td {
   border-bottom: 0;
 }
-.compare-table th:last-child,.compare-table td:last-child {
+.compare-table th:last-child, .compare-table td:last-child {
   border-right: 0;
 }
 .compare-table thead th {
@@ -2863,157 +2728,23 @@ body[data-theme] .game-art .compare-pin.selected {
     justify-content: space-between;
   }
 }
-/* Original style block: separate-win-prize-styles */
-.win-message-inline {
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.win-message-inline .win-description {
-  flex: 1 1 220px;
-  min-width: 0;
-}
-.win-message-inline .win-prize {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: 0 0 auto;
-  min-width: 94px;
-  padding: 9px 13px;
-  border: 1px solid #ffe58c;
-  border-radius: 10px;
-  background: linear-gradient(145deg,#fff2a8,#e6aa36 58%,#9c5b12);
-  color: #2b1904;
-  font-size: 17px;
-  font-weight: 1000;
-  letter-spacing: .35px;
-  text-shadow: none;
-  box-shadow: inset 0 1px #fff9d6,0 0 18px #ffc83d55;
-}
-.win-message-inline .win-prize:empty {
-  display: none;
-}
-/* Keep the win-message close control square, matching the prize badge height. */
-.win-message-inline #winMessageInlineClose {
-  position: relative;
-  right: auto;
-  top: auto;
-  transform: none;
-  margin-left: 0;
-  box-sizing: border-box;
-  width: 42px;
-  min-width: 42px;
-  height: 42px;
-  flex: 0 0 42px;
-  padding: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #ffe58c;
-  border-radius: 10px;
-  background: linear-gradient(145deg,#fff2a8,#e6aa36 58%,#9c5b12);
-  color: #2b1904;
-  font-size: 25px;
-  font-weight: 900;
-  line-height: 1;
-  text-shadow: none;
-  box-shadow: inset 0 1px #fff9d6,0 0 18px #ffc83d55;
-}
-.win-message-inline #winMessageInlineClose:hover {
-  background: linear-gradient(145deg,#fff8c8,#f4bd4a 58%,#b8731c);
-  box-shadow: inset 0 1px #fff9d6,0 0 22px #ffc83daa;
-}
 @media(max-width:850px) {
-  .win-message-inline #winMessageInlineClose {
-    position: relative;
-    right: auto;
-    top: auto;
-    transform: none;
-    width: 39px;
-    min-width: 39px;
-    height: 39px;
-    flex-basis: 39px;
-  }
 }
 @media(max-width:700px) {
-  .win-message-inline .win-description {
-    flex-basis: 100%;
-  }
-  .win-message-inline .win-prize {
-    margin: 0 auto;
-  }
 }
 @media(prefers-reduced-motion:reduce) {
-  .win-message-inline {
-    animation: none;
-  }
-}
-/* Original style block: win-message-no-overlap-fix */
-/* Keep the description flexible while reserving dedicated space for prize and square close control. */
-.win-message-inline {
-  display: flex;
-  flex-wrap: nowrap;
-  gap: 10px;
-  box-sizing: border-box;
-  padding-right: 12px;
-  min-width: 0;
-}
-.win-message-inline .win-description {
-  flex: 1 1 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-.win-message-inline .win-prize {
-  position: relative;
-  z-index: 1;
-  flex: 0 0 auto;
-  white-space: nowrap;
-  margin: 0;
-}
-.win-message-inline #winMessageInlineClose {
-  position: relative;
-  z-index: 2;
-  inset: auto;
-  transform: none;
-  flex: 0 0 42px;
-  width: 42px;
-  min-width: 42px;
-  height: 42px;
-  aspect-ratio: 1/1;
-  margin: 0;
 }
 @media(max-width:850px) {
-  .win-message-inline #winMessageInlineClose {
-    flex-basis: 39px;
-    width: 39px;
-    min-width: 39px;
-    height: 39px;
-  }
 }
 @media(max-width:700px) {
-  .win-message-inline {
-    flex-wrap: wrap;
-  }
-  .win-message-inline .win-description {
-    flex: 1 0 100%;
-    text-align: center;
-  }
-  .win-message-inline .win-prize {
-    margin-left: auto;
-  }
-  .win-message-inline #winMessageInlineClose {
-    flex: 0 0 39px;
-    width: 39px;
-    min-width: 39px;
-    height: 39px;
-  }
 }
-/* Demo launch smoothly grows the floating window around its newly revealed content. */
+
 #gameWorkspace .game-modal {
   box-sizing: border-box;
   overflow: hidden;
   transition: width .42s cubic-bezier(.2,.8,.2,1),height .42s cubic-bezier(.2,.8,.2,1),box-shadow .18s;
 }
-/* Position must follow the pointer immediately; animating left/top on every pointermove makes dragging feel heavy. */
+
 #gameWorkspace .game-modal.dragging {
   transition: none !important;
   will-change: left,top;
@@ -3069,7 +2800,7 @@ body[data-theme] .game-art .compare-pin.selected {
     padding-bottom: 28px;
   }
 }
-/* Original style block: random-spin-ready-pop-styles */
+
 @keyframes spinReadyPop {
   0% {
     transform: scale(1);
@@ -3101,7 +2832,7 @@ body[data-theme] .game-art .compare-pin.selected {
     animation: none !important;
   }
 }
-/* Keep the spin control truly circular in every layout. */
+
 #randomGames.random-page-btn {
   box-sizing: border-box !important;
   width: 116px !important;
@@ -3151,8 +2882,8 @@ body[data-theme] .game-art .compare-pin.selected {
 #randomGames.random-page-btn:not(.active):hover {
   box-shadow: 0 0 0 8px #050b16e8,0 0 0 9px #24344d66,0 10px 26px #0009,inset 0 1px 1px #ffffff18 !important;
 }
-/* Original style block: touch-friendly-card-actions */
-/* Comfortable 44px touch targets with clear spacing and accessible feedback. */
+
+
 .game .game-art .heart, .game .game-art .compare-pin {
   width: 44px !important;
   height: 44px !important;
@@ -3181,11 +2912,11 @@ body[data-theme] .game-art .compare-pin.selected {
   right: 60px !important;
   font-size: 19px;
 }
-.game .game-art .heart:active,.game .game-art .compare-pin:active {
+.game .game-art .heart:active, .game .game-art .compare-pin:active {
   transform: scale(.94);
   filter: brightness(1.18);
 }
-.game .game-art .heart:focus-visible,.game .game-art .compare-pin:focus-visible {
+.game .game-art .heart:focus-visible, .game .game-art .compare-pin:focus-visible {
   outline: 3px solid var(--theme-accent,#f7d27a);
   outline-offset: 2px;
 }
@@ -3196,7 +2927,7 @@ body[data-theme] .game-art .compare-pin.selected {
   box-shadow: 0 0 0 2px color-mix(in srgb,var(--theme-accent,#f7d27a) 35%,transparent),0 0 16px color-mix(in srgb,var(--theme-accent,#f7d27a) 55%,transparent);
 }
 @media(max-width:600px) {
-  .game .game-art .heart,.game .game-art .compare-pin {
+  .game .game-art .heart, .game .game-art .compare-pin {
     width: 46px !important;
     height: 46px !important;
     min-width: 46px;
@@ -3207,8 +2938,8 @@ body[data-theme] .game-art .compare-pin.selected {
     right: 62px !important;
   }
 }
-/* Stable hover: card geometry never changes beneath the pointer. */
-.game,.game:hover {
+
+.game, .game:hover {
   transform: none !important;
   transition: border-color .18s ease,box-shadow .18s ease !important;
 }
@@ -3217,10 +2948,10 @@ body[data-theme] .game-art .compare-pin.selected {
   pointer-events: auto !important;
   cursor: pointer;
 }
-.game .game-info,.game .game-art {
+.game .game-info, .game .game-art {
   position: relative;
 }
-.game .game-art:before,.game .game-art:after {
+.game .game-art:before, .game .game-art:after {
   pointer-events: none;
 }
 .game .game .heart {
@@ -3230,7 +2961,7 @@ body[data-theme] .game-art .compare-pin.selected {
   position: relative;
   z-index: 5;
 }
-/* Consistent luxury-dark scrollbars across the page and nested scrollable panels. */
+
 :root {
   scrollbar-color: #8b7445 #0b0a12;
   scrollbar-width: thin;
@@ -3264,7 +2995,7 @@ body[data-theme] .game-art .compare-pin.selected {
   height: 0;
   display: none;
 }
-/* Sleek rounded game windows */
+
 #gameWorkspace .game-modal {
   border: 1px solid rgba(246,202,100,.42);
   border-radius: 20px;
@@ -3327,7 +3058,7 @@ body[data-theme] .game-art .compare-pin.selected {
     border-radius: 16px 16px 0 0;
   }
 }
-/* Premium, unmistakable game-window close control */
+
 #gameWorkspace .window-close {
   position: relative;
   flex: 0 0 30px;
@@ -3386,7 +3117,7 @@ body[data-theme] .game-art .compare-pin.selected {
     height: 32px;
   }
 }
-/* Alignment fix: keep the X perfectly centered in the close control */
+
 #gameWorkspace .window-bar .window-close {
   box-sizing: border-box;
   align-self: center;
@@ -3430,15 +3161,15 @@ body[data-theme] .game-art .compare-pin.selected {
 #gameWorkspace .window-bar .window-close:active {
   transform: scale(.96);
 }
-/* Position the whole close button closer to the title bar's right edge */
+
 #gameWorkspace .window-bar {
   padding-right: 6px;
 }
 #gameWorkspace .window-bar .window-close {
   margin-right: 0;
 }
-/* Modal windows remain steady while being dragged. */
-/* Embedded game launch view: keep the existing window bar and replace the preview with the JSON launch URL. */
+
+
 #gameWorkspace .game-modal.launching-game {
   display: flex;
   flex-direction: column;
@@ -3487,7 +3218,7 @@ body[data-theme] .game-art .compare-pin.selected {
   padding: 0;
   background: transparent !important;
 }
-/* Keep the preloaded game alive and loading without showing it before countdown ends. */
+
 #gameWorkspace .game-launch-frame iframe.rr-game-preload {
   position: absolute;
   inset: 0;
@@ -3514,7 +3245,7 @@ body[data-theme] .game-art .compare-pin.selected {
     resize: both;
   }
 }
-/* Fullscreen controls for each floating game modal. */
+
 #gameWorkspace .window-controls {
   display: flex;
   align-items: center;
@@ -3725,8 +3456,8 @@ body[data-theme] .game-art .compare-pin.selected {
     white-space: nowrap;
   }
 }
-/* Original style block: theme-panel-coverage */
-/* Theme coverage for competition statistics, spin-history drawer and game modals */
+
+
 body[data-theme] .competition {
   color: var(--theme-text);
   border-color: var(--theme-line);
@@ -3736,20 +3467,20 @@ body[data-theme] .competition {
 body[data-theme] .competition:before {
   background: linear-gradient(var(--theme-accent),var(--theme-accent-2),transparent);
 }
-body[data-theme] .competition-kicker,body[data-theme] .competition-kicker:before {
+body[data-theme] .competition-kicker, body[data-theme] .competition-kicker:before {
   color: var(--theme-accent);
 }
 body[data-theme] .competition-kicker:before {
   background: var(--theme-accent);
 }
-body[data-theme] .competition-head p,body[data-theme] .competition-metric .metric-top,body[data-theme] .competition-metric small,body[data-theme] .competition-subhead span,body[data-theme] .leaderboard th,body[data-theme] .competition-note,body[data-theme] .activity-copy small {
+body[data-theme] .competition-head p, body[data-theme] .competition-metric .metric-top, body[data-theme] .competition-metric small, body[data-theme] .competition-subhead span, body[data-theme] .leaderboard th, body[data-theme] .competition-note, body[data-theme] .activity-copy small {
   color: var(--theme-muted);
 }
-body[data-theme] .competition-metric,body[data-theme] .competition-board,body[data-theme] .competition-activity {
+body[data-theme] .competition-metric, body[data-theme] .competition-board, body[data-theme] .competition-activity {
   background: color-mix(in srgb,var(--theme-panel) 82%,transparent);
   border-color: var(--theme-line);
 }
-body[data-theme] .competition-metric .metric-icon,body[data-theme] .activity-icon {
+body[data-theme] .competition-metric .metric-icon, body[data-theme] .activity-icon {
   background: color-mix(in srgb,var(--theme-accent) 12%,transparent);
   border-color: var(--theme-line);
   color: var(--theme-accent);
@@ -3758,7 +3489,7 @@ body[data-theme] .leaderboard td {
   color: var(--theme-text);
   border-color: var(--theme-line);
 }
-body[data-theme] .leaderboard .rank.gold,body[data-theme] .leader-score,body[data-theme] .activity-value {
+body[data-theme] .leaderboard .rank.gold, body[data-theme] .leader-score, body[data-theme] .activity-value {
   color: var(--theme-accent) !important;
 }
 body[data-theme] .leader-avatar {
@@ -3783,13 +3514,13 @@ body[data-theme] .history-header {
   border-color: var(--theme-line);
   background: radial-gradient(ellipse at 20% 0%,color-mix(in srgb,var(--theme-accent) 14%,transparent),transparent 65%);
 }
-body[data-theme] .history-eyebrow,body[data-theme] .history-count {
+body[data-theme] .history-eyebrow, body[data-theme] .history-count {
   color: var(--theme-accent);
 }
-body[data-theme] .history-header p,body[data-theme] .history-empty,body[data-theme] .history-footer {
+body[data-theme] .history-header p, body[data-theme] .history-empty, body[data-theme] .history-footer {
   color: var(--theme-muted);
 }
-body[data-theme] .history-close,body[data-theme] .history-clear,body[data-theme] .history-footer button {
+body[data-theme] .history-close, body[data-theme] .history-clear, body[data-theme] .history-footer button {
   color: var(--theme-text);
   background: var(--theme-panel);
   border-color: var(--theme-line);
@@ -3799,7 +3530,7 @@ body[data-theme] .history-entry {
   border-color: var(--theme-line);
   color: var(--theme-text);
 }
-body[data-theme] .history-entry-top time,body[data-theme] .history-entry-bottom {
+body[data-theme] .history-entry-top time, body[data-theme] .history-entry-bottom {
   color: var(--theme-muted);
 }
 body[data-theme] .history-result span {
@@ -3822,7 +3553,7 @@ body[data-theme] #gameWorkspace .game-modal {
   background: radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--theme-accent) 12%,transparent),transparent 45%),linear-gradient(145deg,var(--theme-panel),var(--theme-page));
   box-shadow: 0 30px 100px #0008;
 }
-body[data-theme] .modal-copy h2,body[data-theme] .modal-copy .modal-kicker {
+body[data-theme] .modal-copy h2, body[data-theme] .modal-copy .modal-kicker {
   color: var(--theme-accent);
 }
 body[data-theme] .modal-copy p {
@@ -3843,206 +3574,57 @@ body[data-theme] .demo-stage {
   background: color-mix(in srgb,var(--theme-page) 78%,var(--theme-panel));
   border-color: var(--theme-line);
 }
-body[data-theme] .demo-stage h3,body[data-theme] .demo-stage strong {
+body[data-theme] .demo-stage h3, body[data-theme] .demo-stage strong {
   color: var(--theme-accent);
 }
 body[data-theme] .demo-reel {
   border-color: var(--theme-line);
 }
-body[data-theme] .modal-close,body[data-theme] .modal-fullscreen {
+body[data-theme] .modal-close, body[data-theme] .modal-fullscreen {
   color: var(--theme-text);
   background: color-mix(in srgb,var(--theme-panel) 88%,transparent);
   border-color: var(--theme-line);
 }
-body[data-theme="light"] .competition,body[data-theme="light"] .spin-history-panel,body[data-theme="light"] #gameWorkspace .game-modal {
+body[data-theme="light"] .competition, body[data-theme="light"] .spin-history-panel, body[data-theme="light"] #gameWorkspace .game-modal {
   box-shadow: 0 18px 48px #43331b14;
 }
-body[data-theme="light"] .competition-board,body[data-theme="light"] .competition-activity,body[data-theme="light"] .competition-metric,body[data-theme="light"] .history-entry {
+body[data-theme="light"] .competition-board, body[data-theme="light"] .competition-activity, body[data-theme="light"] .competition-metric, body[data-theme="light"] .history-entry {
   background: #ffffffb8;
 }
 body[data-theme="light"] .leaderboard td {
   color: #39313d;
 }
-body[data-theme="light"] .history-close,body[data-theme="light"] .history-clear,body[data-theme="light"] .history-footer button,body[data-theme="light"] .history-toggle {
+body[data-theme="light"] .history-close, body[data-theme="light"] .history-clear, body[data-theme="light"] .history-footer button, body[data-theme="light"] .history-toggle {
   color: #332b38;
 }
-body[data-theme="clear"] .competition,body[data-theme="clear"] .competition-board,body[data-theme="clear"] .competition-activity,body[data-theme="clear"] .competition-metric,body[data-theme="clear"] .spin-history-panel,body[data-theme="clear"] .history-entry,body[data-theme="clear"] #gameWorkspace .game-modal {
+body[data-theme="clear"] .competition, body[data-theme="clear"] .competition-board, body[data-theme="clear"] .competition-activity, body[data-theme="clear"] .competition-metric, body[data-theme="clear"] .spin-history-panel, body[data-theme="clear"] .history-entry, body[data-theme="clear"] #gameWorkspace .game-modal {
   backdrop-filter: blur(18px);
   background: linear-gradient(145deg,#dfffff20,#ffffff08);
   border-color: #b8fff266;
 }
-body[data-theme="neon"] .competition,body[data-theme="neon"] .spin-history-panel,body[data-theme="neon"] #gameWorkspace .game-modal {
+body[data-theme="neon"] .competition, body[data-theme="neon"] .spin-history-panel, body[data-theme="neon"] #gameWorkspace .game-modal {
   box-shadow: 0 0 28px #55f7ff12,0 22px 70px #0007;
 }
-body[data-theme="neon"] .competition,body[data-theme="neon"] .competition-board,body[data-theme="neon"] .competition-activity,body[data-theme="neon"] .competition-metric,body[data-theme="neon"] .history-entry,body[data-theme="neon"] .history-toggle,body[data-theme="neon"] #gameWorkspace .game-modal {
+body[data-theme="neon"] .competition, body[data-theme="neon"] .competition-board, body[data-theme="neon"] .competition-activity, body[data-theme="neon"] .competition-metric, body[data-theme="neon"] .history-entry, body[data-theme="neon"] .history-toggle, body[data-theme="neon"] #gameWorkspace .game-modal {
   border-color: #55f7ff35;
 }
-body[data-theme="granite"] .competition,body[data-theme="granite"] .competition-board,body[data-theme="granite"] .competition-activity,body[data-theme="granite"] .competition-metric,body[data-theme="granite"] .history-entry {
+body[data-theme="granite"] .competition, body[data-theme="granite"] .competition-board, body[data-theme="granite"] .competition-activity, body[data-theme="granite"] .competition-metric, body[data-theme="granite"] .history-entry {
   background: linear-gradient(145deg,#34383d,#24272b);
 }
-body[data-theme="sunset"] .competition,body[data-theme="sunset"] .competition-board,body[data-theme="sunset"] .competition-activity,body[data-theme="sunset"] .competition-metric,body[data-theme="sunset"] .history-entry {
+body[data-theme="sunset"] .competition, body[data-theme="sunset"] .competition-board, body[data-theme="sunset"] .competition-activity, body[data-theme="sunset"] .competition-metric, body[data-theme="sunset"] .history-entry {
   background: linear-gradient(145deg,#482137,#2c172b);
 }
-body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competition-board,body[data-theme="waterfall"] .competition-activity,body[data-theme="waterfall"] .competition-metric,body[data-theme="waterfall"] .history-entry {
+body[data-theme="waterfall"] .competition, body[data-theme="waterfall"] .competition-board, body[data-theme="waterfall"] .competition-activity, body[data-theme="waterfall"] .competition-metric, body[data-theme="waterfall"] .history-entry {
   background: linear-gradient(145deg,#164257,#0b2638);
 }
-#randomGames.win-countdown-active, #randomGames.win-countdown-active:hover, #randomGames.win-countdown-active:focus, #randomGames.win-countdown-active:active {
-  cursor: wait !important;
-  opacity: 1 !important;
-  border-color: #ffd66b !important;
-  box-shadow: 0 0 0 8px #050b16e8,0 0 0 10px #ffc45e99,0 0 34px #ffc45eaa,inset 0 0 24px #ffc45e33 !important;
-}
-#randomGames .win-countdown-number {
-  display: flex !important;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  font-size: 48px !important;
-  line-height: 1 !important;
-  font-weight: 900;
-  letter-spacing: -2px;
-  color: #ffe7a0;
-  text-shadow: 0 0 12px #ffc45e,0 0 28px #ff9f43;
-  font-variant-numeric: tabular-nums;
-}
-#randomGames.win-countdown-active:disabled {
-  pointer-events: none !important;
-}
 @media(max-width:700px) {
-  #randomGames .win-countdown-number {
-    font-size: 40px !important;
-  }
-}
-/* Original style block: line-prize-table-styles */
-.line-prizes {
-  margin: 28px 0 34px;
-  padding: 22px;
-  border: 1px solid var(--theme-line,#ffffff1b);
-  border-radius: 18px;
-  background: radial-gradient(ellipse at 95% 0%,color-mix(in srgb,var(--theme-accent,#f7d27a) 12%,transparent),transparent 45%),linear-gradient(145deg,var(--theme-panel,#191522),var(--theme-page,#100e18));
-  color: var(--theme-text,#f7f3ff);
-  box-shadow: 0 14px 40px #0002;
-}
-.line-prizes-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 18px;
-  margin-bottom: 17px;
-}
-.line-prizes-kicker {
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 1.6px;
-  text-transform: uppercase;
-  color: var(--theme-accent,#f7d27a);
-  margin-bottom: 6px;
-}
-.line-prizes-head h3 {
-  font-size: 21px;
-  margin: 0 0 6px;
-}
-.line-prizes-head p {
-  margin: 0;
-  color: var(--theme-muted,#aaa3b8);
-  font-size: 12px;
-  line-height: 1.6;
-  max-width: 700px;
-}
-.line-prizes-chip {
-  flex-shrink: 0;
-  border: 1px solid color-mix(in srgb,var(--theme-accent,#f7d27a) 35%,transparent);
-  border-radius: 999px;
-  padding: 7px 10px;
-  color: var(--theme-accent,#f7d27a);
-  font-size: 9px;
-  font-weight: 950;
-  letter-spacing: 1px;
-}
-.line-prize-grid {
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  gap: 11px;
-}
-.line-prize-card {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 14px;
-  border: 1px solid var(--theme-line,#ffffff17);
-  border-radius: 13px;
-  background: color-mix(in srgb,var(--theme-page,#100e18) 70%,transparent);
-}
-.line-prize-symbol {
-  width: 39px;
-  height: 39px;
-  flex: 0 0 39px;
-  display: grid;
-  place-items: center;
-  border-radius: 11px;
-  background: color-mix(in srgb,var(--prize-color,var(--theme-accent,#f7d27a)) 16%,transparent);
-  color: var(--prize-color,var(--theme-accent,#f7d27a));
-  font-size: 25px;
-  text-shadow: 0 0 12px var(--prize-color,var(--theme-accent,#f7d27a));
-}
-.line-prize-colors .line-prize-card {
-  border-color: color-mix(in srgb,var(--prize-color,var(--theme-line,#ffffff17)) 30%,var(--theme-line,#ffffff17));
-}
-.line-prize-card div {
-  min-width: 0;
-  flex: 1;
-}
-.line-prize-card strong {
-  display: block;
-  font-size: 12px;
-}
-.line-prize-card small {
-  display: block;
-  color: var(--theme-muted,#aaa3b8);
-  font-size: 10px;
-  line-height: 1.4;
-  margin-top: 4px;
-}
-.line-prize-card>b {
-  white-space: nowrap;
-  color: var(--theme-accent,#f7d27a);
-  font-size: 13px;
-  font-weight: 950;
-}
-.line-prizes-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--theme-line,#ffffff17);
-  font-size: 10px;
-  color: var(--theme-muted,#aaa3b8);
-}
-.line-prizes-foot strong {
-  color: var(--theme-accent,#f7d27a);
 }
 @media(max-width:850px) {
-  .line-prize-grid {
-    grid-template-columns: 1fr;
-  }
-  .line-prize-card {
-    padding: 12px;
-  }
-  .line-prizes {
-    padding: 17px;
-  }
 }
 @media(prefers-reduced-motion:reduce) {
-  .line-prizes,.line-prize-card {
-    transition: none;
-  }
 }
-/* Original style block: random-button-visible-glow-fix */
-/* Strong always-visible halo: use an inset rim and multiple outer shadows so it remains visible on dark themes. */
+
+
 #randomGames.random-page-btn:not(:disabled) {
   border: 2px solid #ffe4a0 !important;
   box-shadow: 0 0 0 3px #f7d27a33,0 0 14px 5px #f7d27a99,0 0 30px 10px #d99b365c,0 8px 22px #0009,inset 0 0 12px #ffe7a044 !important;
@@ -4062,7 +3644,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
     box-shadow: 0 0 0 4px #ffe7a044,0 0 20px 8px #ffe7a0bb,0 0 38px 13px #d99b3680,0 8px 22px #0009,inset 0 0 15px #ffe7a066;
   }
 }
-/* Run the pop and the glow together; the glow rule otherwise overrides animation shorthand. */
+
 #randomGames.random-page-btn.spin-ready-pop:not(:disabled) {
   animation: spinReadyPop 760ms cubic-bezier(.2,.85,.25,1) both, randomButtonGlow 2s ease-in-out infinite !important;
   transform-origin: center !important;
@@ -4080,7 +3662,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
     box-shadow: 0 0 0 3px #f7d27a55,0 0 18px 7px #f7d27aaa,0 0 30px 10px #d99b3666 !important;
   }
 }
-/* Theme selector: polished, compact control matching the active theme. */
+
 .theme-picker-wrap {
   position: relative;
   gap: 9px;
@@ -4169,7 +3751,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
     transition: none;
   }
 }
-/* Fully custom theme dropdown; avoids the browser's native select popup. */
+
 .theme-picker-wrap {
   position: relative;
   overflow: visible;
@@ -4322,7 +3904,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
     transition: none;
   }
 }
-/* Current-page game list in the multi-game workspace. */
+
 #gameWorkspace .workspace-sidebar {
   position: absolute;
   z-index: 998;
@@ -4441,7 +4023,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
     height: 34px;
   }
 }
-/* Pagination and Random controls inside the game workspace sidebar. */
+
 #gameWorkspace .workspace-sidebar-controls {
   display: flex !important;
   flex: 0 0 auto;
@@ -4530,7 +4112,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
     transition: none;
   }
 }
-/* JSON-configured links that open inside workspace modal windows. */
+
 #gameWorkspace .workspace-custom-links {
   display: flex;
   flex: 0 0 auto;
@@ -4592,7 +4174,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
   border: 0;
   background: transparent;
 }
-/* Homepage links use the same JSON configuration and modal-opening behavior as the workspace sidebar. */
+
 .homepage-custom-links {
   display: flex;
   align-items: center;
@@ -4672,7 +4254,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
     transition: none;
   }
 }
-/* Custom language selector styled to match the theme selector. */
+
 .language-picker-wrap {
   position: relative;
   display: inline-flex;
@@ -4841,7 +4423,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
     animation: none;
   }
 }
-/* Launched game windows remain resizable in Auto Arrange; scroll only when needed. */
+
 #gameWorkspace .game-modal.auto-arranged.launching-game {
   overflow: auto !important;
   resize: both !important;
@@ -4857,7 +4439,7 @@ body[data-theme="waterfall"] .competition,body[data-theme="waterfall"] .competit
   flex-wrap:wrap;
   align-items:center
 }
-/* Modal favorite/compare controls mirror the homepage game-card actions. */
+
 #gameWorkspace .game-modal .modal-hero {
   position: relative;
 }
@@ -4928,7 +4510,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     min-height: 46px;
   }
 }
-/* Comparison workflow feedback */
+
 .compare-action.compare-ready {
   border-color: var(--theme-accent,#f7d27a);
   background: color-mix(in srgb,var(--theme-accent,#f7d27a) 18%,var(--theme-panel,#191624));
@@ -4948,7 +4530,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 #gameWorkspace .workspace-compare-indicator[hidden] {
   display:none;
 }
-/* Delicate modal comparison feedback */
+
 .modal-window {
   position:relative
 }
@@ -5005,7 +4587,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-/* Mobile workspace: give the current-page sidebar enough room to be useful. */
+
 @media (max-width: 700px) {
   #gameWorkspace {
     overflow-y: auto;
@@ -5052,7 +4634,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-/* Mobile: keep the modal sidebar collapsed until the user asks for it. */
+
 .workspace-sidebar-toggle { display: none; }
 
 @media (max-width: 700px) {
@@ -5110,10 +4692,9 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-/* Compact mobile modal layout: preserve every control while making the window usable on short screens. */
+
 @media (max-width: 700px) {
-  #gameWorkspace .game-modal,
-  #gameWorkspace .game-modal.auto-arranged {
+  #gameWorkspace .game-modal, #gameWorkspace .game-modal.auto-arranged {
     width: calc(100vw - 16px) !important;
     min-width: 0 !important;
     height: auto !important;
@@ -5139,8 +4720,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
   }
 
   #gameWorkspace .window-controls { gap: 5px; }
-  #gameWorkspace .window-fullscreen,
-  #gameWorkspace .window-bar .window-close {
+  #gameWorkspace .window-fullscreen, #gameWorkspace .window-bar .window-close {
     width: 30px;
     min-width: 30px;
     height: 30px;
@@ -5166,8 +4746,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     gap: 6px;
   }
 
-  #gameWorkspace .game-modal .modal-game-actions .heart,
-  #gameWorkspace .game-modal .modal-game-actions .compare-pin {
+  #gameWorkspace .game-modal .modal-game-actions .heart, #gameWorkspace .game-modal .modal-game-actions .compare-pin {
     width: 38px !important;
     min-width: 38px !important;
     height: 38px !important;
@@ -5204,16 +4783,14 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     font-size: 10px;
   }
 
-  #gameWorkspace .modal-actions,
-  #gameWorkspace .integration-state-actions {
+  #gameWorkspace .modal-actions, #gameWorkspace .integration-state-actions {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
     width: 100%;
     gap: 8px;
   }
 
-  #gameWorkspace .modal-actions .btn,
-  #gameWorkspace .integration-state-actions .btn {
+  #gameWorkspace .modal-actions .btn, #gameWorkspace .integration-state-actions .btn {
     width: 100%;
     min-width: 0;
     min-height: 42px;
@@ -5221,16 +4798,14 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     font-size: 13px;
   }
 
-  #gameWorkspace .game-modal.launching-game,
-  #gameWorkspace .game-modal.auto-arranged.launching-game {
+  #gameWorkspace .game-modal.launching-game, #gameWorkspace .game-modal.auto-arranged.launching-game {
     height: min(72vh, 560px) !important;
     overflow: auto !important;
   }
 }
 
 @media (max-width: 380px) {
-  #gameWorkspace .modal-actions,
-  #gameWorkspace .integration-state-actions {
+  #gameWorkspace .modal-actions, #gameWorkspace .integration-state-actions {
     grid-template-columns: 1fr;
   }
 
@@ -5239,10 +4814,9 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-/* Compact mobile modal: hidden overflow and a side-by-side game summary. */
+
 @media (max-width: 700px) {
-  #gameWorkspace .game-modal,
-  #gameWorkspace .game-modal.auto-arranged {
+  #gameWorkspace .game-modal, #gameWorkspace .game-modal.auto-arranged {
     width: calc(100vw - 16px) !important;
     min-width: 0 !important;
     height: auto !important;
@@ -5273,15 +4847,14 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 
   #gameWorkspace .window-controls { gap: 5px; }
 
-  #gameWorkspace .window-fullscreen,
-  #gameWorkspace .window-bar .window-close {
+  #gameWorkspace .window-fullscreen, #gameWorkspace .window-bar .window-close {
     width: 30px;
     min-width: 30px;
     height: 30px;
     min-height: 30px;
   }
 
-  /* Left: thumbnail. Right: controls, details and integration buttons. */
+  
   #gameWorkspace .game-modal .modal-hero {
     float: left;
     width: 42%;
@@ -5312,8 +4885,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     gap: 6px;
   }
 
-  #gameWorkspace .game-modal .modal-game-actions .heart,
-  #gameWorkspace .game-modal .modal-game-actions .compare-pin {
+  #gameWorkspace .game-modal .modal-game-actions .heart, #gameWorkspace .game-modal .modal-game-actions .compare-pin {
     width: 38px !important;
     min-width: 38px !important;
     height: 38px !important;
@@ -5346,16 +4918,14 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     font-size: 10px;
   }
 
-  #gameWorkspace .game-modal .modal-actions,
-  #gameWorkspace .game-modal .integration-state-actions {
+  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: 100%;
     gap: 8px;
   }
 
-  #gameWorkspace .game-modal .modal-actions .btn,
-  #gameWorkspace .game-modal .integration-state-actions .btn {
+  #gameWorkspace .game-modal .modal-actions .btn, #gameWorkspace .game-modal .integration-state-actions .btn {
     width: 100%;
     min-width: 0;
     min-height: 42px;
@@ -5369,8 +4939,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     clear: both;
   }
 
-  #gameWorkspace .game-modal.launching-game,
-  #gameWorkspace .game-modal.auto-arranged.launching-game {
+  #gameWorkspace .game-modal.launching-game, #gameWorkspace .game-modal.auto-arranged.launching-game {
     height: min(72vh, 560px) !important;
     overflow: hidden !important;
   }
@@ -5398,8 +4967,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 @media (max-width: 380px) {
-  #gameWorkspace .game-modal .modal-actions,
-  #gameWorkspace .game-modal .integration-state-actions {
+  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions {
     grid-template-columns: 1fr;
   }
 
@@ -5408,7 +4976,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-/* Mobile modal: keep favourite and comparison actions fixed at the top-right. */
+
 @media (max-width: 700px) {
   #gameWorkspace .game-modal .modal-hero {
     position: relative;
@@ -5426,8 +4994,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
     margin: 0 !important;
   }
 
-  #gameWorkspace .game-modal .modal-game-actions .heart,
-  #gameWorkspace .game-modal .modal-game-actions .compare-pin {
+  #gameWorkspace .game-modal .modal-game-actions .heart, #gameWorkspace .game-modal .modal-game-actions .compare-pin {
     width: 38px !important;
     min-width: 38px !important;
     height: 38px !important;
@@ -5437,7 +5004,7 @@ body[data-theme] #gameWorkspace .game-modal .modal-game-actions .compare-pin.sel
 }
 
 
-/* Theme transparency: use translucent surfaces consistently across every theme. */
+
 body[data-theme="light"] {
   --theme-panel: #fffdf8d9;
   --theme-header: #fffdf2cc;
@@ -5462,16 +5029,15 @@ body[data-theme="sunset"] {
   --theme-hero: #592440d9;
 }
 
-/* The base/default theme receives the same translucent surface treatment. */
-body:not([data-theme]),
-body[data-theme="default"] {
+
+body:not([data-theme]), body[data-theme="default"] {
   --theme-panel: #13131ed9;
   --theme-header: #09090fcc;
   --theme-hero: #21182bd9;
 }
 
 
-/* Increase modal translucency while preserving contrast and readability. */
+
 .game-modal {
   background: radial-gradient(ellipse at 50% 0%,#47235cb3 0,#171321b8 48%,#0d0b14b3 100%);
   backdrop-filter: blur(10px) saturate(1.08);
@@ -5488,8 +5054,7 @@ body[data-theme="default"] {
   background: #120f1a8c;
 }
 
-.modal-close,
-#gameWorkspace .window-bar {
+.modal-close, #gameWorkspace .window-bar {
   background-color: #09071191;
 }
 
@@ -5500,61 +5065,53 @@ body[data-theme="default"] {
 }
 
 
-/* Real modal transparency: override opaque modal/window layers. */
-.game-modal,
-#gameWorkspace .game-modal,
-#gameWorkspace .game-modal.auto-arranged {
+
+.game-modal, #gameWorkspace .game-modal, #gameWorkspace .game-modal.auto-arranged {
   background: rgba(18, 13, 27, 0.56) !important;
   background-color: rgba(18, 13, 27, 0.56) !important;
   backdrop-filter: blur(12px) saturate(1.12) !important;
   -webkit-backdrop-filter: blur(12px) saturate(1.12) !important;
 }
 
-.game-modal .modal-hero,
-#gameWorkspace .game-modal .modal-hero {
+.game-modal .modal-hero, #gameWorkspace .game-modal .modal-hero {
   background-color: rgba(24, 15, 35, 0.42) !important;
   background-image:
     radial-gradient(circle at 50% 45%, var(--glow, rgba(246, 200, 93, 0.20)), transparent 42%),
     linear-gradient(135deg, rgba(57, 32, 75, 0.52), rgba(16, 13, 28, 0.42)) !important;
 }
 
-.game-modal .modal-copy,
-#gameWorkspace .game-modal .modal-copy {
+.game-modal .modal-copy, #gameWorkspace .game-modal .modal-copy {
   background: rgba(18, 13, 27, 0.38) !important;
 }
 
-#gameWorkspace .window-bar,
-.game-modal .window-bar {
+#gameWorkspace .window-bar, .game-modal .window-bar {
   background: rgba(9, 7, 17, 0.46) !important;
 }
 
-.game-modal .modal-details,
-.game-modal .modal-chip {
+.game-modal .modal-details, .game-modal .modal-chip {
   background-color: rgba(255, 255, 255, 0.06);
 }
 
-/* Keep the outer workspace transparent enough to show depth behind each modal. */
+
 #gameWorkspace .game-modal {
   box-shadow: 0 22px 70px rgba(0, 0, 0, 0.38);
 }
 
 
-/* Theme selector: suppress any legacy/native arrow so only the custom chevron is visible. */
+
 .theme-picker-wrap::after {
   content: none !important;
   display: none !important;
 }
 
-.theme-picker-wrap select,
-.theme-picker-wrap .theme-picker-trigger {
+.theme-picker-wrap select, .theme-picker-wrap .theme-picker-trigger {
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
   background-image: none !important;
 }
 
-.theme-picker-trigger::before,
-.theme-picker-trigger::after {
+.theme-picker-trigger::before, .theme-picker-trigger::after {
   content: none !important;
   display: none !important;
 }
@@ -5564,7 +5121,7 @@ body[data-theme="default"] {
 }
 
 
-/* Collapsible workspace modals: keep the title bar visible as the compact state. */
+
 #gameWorkspace .window-collapse {
   box-sizing: border-box;
   display: flex;
@@ -5629,15 +5186,13 @@ body[data-theme="default"] {
 }
 
 
-/* Mobile iframe touch fix: the embedded game's surface must receive touch/pointer input. */
+
 @media (max-width: 700px) {
-  #gameWorkspace .game-modal.launching-game,
-  #gameWorkspace .custom-link-modal.launching-game {
+  #gameWorkspace .game-modal.launching-game, #gameWorkspace .custom-link-modal.launching-game {
     touch-action: pan-x pan-y;
   }
 
-  #gameWorkspace .game-modal .game-launch-frame,
-  #gameWorkspace .custom-link-modal .game-launch-frame {
+  #gameWorkspace .game-modal .game-launch-frame, #gameWorkspace .custom-link-modal .game-launch-frame {
     position: relative !important;
     z-index: 2 !important;
     touch-action: auto !important;
@@ -5645,8 +5200,7 @@ body[data-theme="default"] {
     -webkit-overflow-scrolling: touch;
   }
 
-  #gameWorkspace .game-modal .game-launch-frame iframe,
-  #gameWorkspace .custom-link-modal .game-launch-frame iframe {
+  #gameWorkspace .game-modal .game-launch-frame iframe, #gameWorkspace .custom-link-modal .game-launch-frame iframe {
     position: relative !important;
     z-index: 3 !important;
     display: block !important;
@@ -5656,17 +5210,14 @@ body[data-theme="default"] {
     pointer-events: auto !important;
   }
 
-  /* Do not let modal drag/resize gestures capture touches inside the embedded game. */
-  #gameWorkspace .game-modal .game-launch-frame,
-  #gameWorkspace .game-modal .game-launch-frame *,
-  #gameWorkspace .custom-link-modal .game-launch-frame,
-  #gameWorkspace .custom-link-modal .game-launch-frame * {
+  
+  #gameWorkspace .game-modal .game-launch-frame, #gameWorkspace .game-modal .game-launch-frame *, #gameWorkspace .custom-link-modal .game-launch-frame, #gameWorkspace .custom-link-modal .game-launch-frame * {
     pointer-events: auto;
   }
 }
 
 
-/* Adaptive mobile lobby and responsive workspace modals. */
+
 
 @media (max-width: 700px) {
   html { scroll-padding-top: 72px; }
@@ -5740,7 +5291,7 @@ body[data-theme="default"] {
   .game .heart, .game .compare-pin { width: 34px; height: 34px; min-width: 34px; min-height: 34px; }
   .pagination { flex-wrap: wrap; gap: 8px; margin: 17px 0 24px; }
   .page-status { order: 5; flex-basis: 100%; text-align: center; }
-  .game-comparison, .line-prizes, .competition, .promo { margin-top: 20px; }
+  .game-comparison, .competition, .promo { margin-top: 20px; }
   .compare-head { align-items: flex-start; flex-direction: column; gap: 12px; }
   .compare-head-actions { display: flex; flex-wrap: wrap; gap: 7px; width: 100%; }
   .compare-head-actions button { min-height: 38px; }
@@ -5749,9 +5300,8 @@ body[data-theme="default"] {
   .promo > button { width: 100%; min-height: 44px; }
   footer { padding: 22px 14px calc(18px + env(safe-area-inset-bottom)); gap: 10px; flex-direction: column; }
 
-  /* The multi-window workspace becomes a full-screen, vertically scrollable mobile stack. */
-  #gameWorkspace.modal-backdrop,
-  #gameWorkspace.modal-backdrop.open {
+  
+  #gameWorkspace.modal-backdrop, #gameWorkspace.modal-backdrop.open {
     position: fixed;
     inset: 0;
     display: none;
@@ -5809,8 +5359,7 @@ body[data-theme="default"] {
   #gameWorkspace .workspace-custom-links { display: none; }
   #gameWorkspace .workspace-game-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 6px; }
   #gameWorkspace .workspace-game-item { min-height: 48px; padding: 6px; font-size: 11px; }
-  #gameWorkspace .game-modal,
-  #gameWorkspace .game-modal.auto-arranged {
+  #gameWorkspace .game-modal, #gameWorkspace .game-modal.auto-arranged {
     position: relative !important;
     inset: auto !important;
     width: 100% !important;
@@ -5843,11 +5392,9 @@ body[data-theme="default"] {
   #gameWorkspace .game-modal .modal-thumbnail { width: min(54vw, 190px) !important; height: 70px !important; }
   #gameWorkspace .game-modal .modal-copy { min-height: 0; padding: 14px; }
   #gameWorkspace .game-modal .modal-copy h2 { font-size: 21px; }
-  #gameWorkspace .game-modal .modal-actions,
-  #gameWorkspace .game-modal .integration-state-actions { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
   #gameWorkspace .game-modal .integration-state-actions .btn { min-height: 44px; }
-  #gameWorkspace .game-modal.launching-game,
-  #gameWorkspace .game-modal.auto-arranged.launching-game {
+  #gameWorkspace .game-modal.launching-game, #gameWorkspace .game-modal.auto-arranged.launching-game {
     height: min(76dvh, 760px) !important;
     min-height: 420px !important;
     display: flex;
@@ -5874,14 +5421,11 @@ body[data-theme="default"] {
   .game-art { height: 116px; }
   #gameWorkspace .workspace-toolbar { font-size: 9px; letter-spacing: .5px; }
   #gameWorkspace .game-modal .modal-copy { padding: 12px; }
-  #gameWorkspace .game-modal .modal-actions,
-  #gameWorkspace .game-modal .integration-state-actions { grid-template-columns: 1fr; }
+  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions { grid-template-columns: 1fr; }
 }
 
 
-/* Ensure mobile modal controls and launch actions remain in normal document flow.
-   The legacy compact layout floated the hero; with a full-width mobile hero this
-   pushed the modal copy (and its integration buttons) below a zero-height box. */
+
 @media (max-width: 700px) {
   #gameWorkspace .game-modal .modal-hero {
     float: none !important;
@@ -5905,8 +5449,7 @@ body[data-theme="default"] {
     overflow: visible !important;
   }
 
-  #gameWorkspace .game-modal .modal-actions,
-  #gameWorkspace .game-modal .integration-state-actions {
+  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions {
     display: grid !important;
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     width: 100% !important;
@@ -5927,15 +5470,13 @@ body[data-theme="default"] {
 }
 
 @media (max-width: 380px) {
-  #gameWorkspace .game-modal .modal-actions,
-  #gameWorkspace .game-modal .integration-state-actions {
+  #gameWorkspace .game-modal .modal-actions, #gameWorkspace .game-modal .integration-state-actions {
     grid-template-columns: 1fr !important;
   }
 }
 
 
-/* A launched game has stronger, later sizing rules than the generic collapsed
-   state. Keep the title bar dimensions authoritative after the iframe is open. */
+
 #gameWorkspace .game-modal.launching-game.modal-collapsed {
   min-height: 34px !important;
   height: 34px !important;
@@ -5960,7 +5501,7 @@ body[data-theme="default"] {
 }
 
 
-/* The lobby has no fixed top header; display the retained controls beside the game filters. */
+
 .game-menu-tools {
   display: flex;
   align-items: center;
@@ -5968,8 +5509,7 @@ body[data-theme="default"] {
   margin-left: auto;
   flex: 0 0 auto;
 }
-.game-menu-tools .language-picker-wrap,
-.game-menu-tools .theme-picker-wrap {
+.game-menu-tools .language-picker-wrap, .game-menu-tools .theme-picker-wrap {
   flex: 0 0 auto;
 }
 @media (max-width: 700px) {
@@ -5977,8 +5517,7 @@ body[data-theme="default"] {
     margin-left: 4px;
     gap: 7px;
   }
-  .game-menu-tools .language-picker-trigger,
-  .game-menu-tools .theme-picker-trigger {
+  .game-menu-tools .language-picker-trigger, .game-menu-tools .theme-picker-trigger {
     min-height: 38px;
     padding: 8px 9px;
     font-size: 11px;
@@ -5995,7 +5534,7 @@ body[data-theme="default"] {
 }
 
 
-/* Games discovered from stopped containers remain visible but are clearly marked. */
+
 .game-maintenance .game-symbol {
   filter: grayscale(1) brightness(.72) drop-shadow(0 9px 10px #0008);
 }
@@ -6008,7 +5547,7 @@ body[data-theme="default"] {
 }
 
 
-/* Compact neon paging pill */
+
  .paging-toggle.arrange-switch {
   position: relative;
   display: inline-flex;
@@ -6092,16 +5631,16 @@ body[data-theme="default"] {
 }
 
 
-/* Keep the Paging label clear of the OFF indicator */
+
 .paging-toggle:not(.is-enabled) {
   padding-left: 43px;
   padding-right: 10px;
 }
 
 
-/* Slim catalog cards: poster on the left, details and launch action on the right. */
+
 .slim-view #gameGrid {
-  /* Keep the same responsive column count as full view. */
+  
   gap: 12px;
 }
 .slim-view #gameGrid .game {
@@ -6125,8 +5664,7 @@ body[data-theme="default"] {
   border-right: 1px solid #ffffff20;
   background: radial-gradient(circle at 50% 40%,var(--glow),transparent 65%),linear-gradient(145deg,var(--c1),var(--c2));
 }
-.slim-view #gameGrid .game-art:before,
-.slim-view #gameGrid .game-art:after {
+.slim-view #gameGrid .game-art:before, .slim-view #gameGrid .game-art:after {
   display: none;
 }
 .slim-view #gameGrid .game-symbol {
@@ -6206,7 +5744,7 @@ body[data-theme="default"] {
 }
 @media(max-width:700px) {
   .slim-view #gameGrid {
-    /* Inherit the full-view responsive column count. */
+    
     gap: 9px;
   }
   .slim-view #gameGrid .game {
@@ -6228,7 +5766,7 @@ body[data-theme="default"] {
 }
 
 
-/* Slim view refinements: compact horizontal game tile matching the reference layout. */
+
 .slim-view #gameGrid .game {
   grid-template-columns: 70px minmax(0,1fr);
   min-height: 150px;
@@ -6287,8 +5825,7 @@ body[data-theme="default"] {
   font-size: 10px;
   letter-spacing: .3px;
 }
-.slim-view #gameGrid .game .game-art .heart,
-.slim-view #gameGrid .game .game-art .compare-pin {
+.slim-view #gameGrid .game .game-art .heart, .slim-view #gameGrid .game .game-art .compare-pin {
   position: absolute !important;
   right: 9px !important;
   left: auto !important;
@@ -6316,8 +5853,7 @@ body[data-theme="default"] {
   }
   .slim-view #gameGrid .game-info { padding: 8px 60px 8px 10px; }
   .slim-view #gameGrid .game-title { font-size: 14px; }
-  .slim-view #gameGrid .game .game-art .heart,
-  .slim-view #gameGrid .game .game-art .compare-pin {
+  .slim-view #gameGrid .game .game-art .heart, .slim-view #gameGrid .game .game-art .compare-pin {
     width: 38px;
     height: 38px;
     min-width: 38px;
@@ -6329,9 +5865,8 @@ body[data-theme="default"] {
 }
 
 
-/* Apply the same ON/OFF indicator styling to both toolbar switches. */
-.paging-toggle .paging-toggle-state,
-.paging-toggle .slim-view-toggle-state {
+
+.paging-toggle .paging-toggle-state, .paging-toggle .slim-view-toggle-state {
   position: absolute;
   top: 3px;
   right: 3px;
@@ -6349,15 +5884,14 @@ body[data-theme="default"] {
   text-transform: uppercase;
   transition: left .2s,right .2s,background .2s,color .2s;
 }
-.paging-toggle:not(.is-enabled) .paging-toggle-state,
-.paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+.paging-toggle:not(.is-enabled) .paging-toggle-state, .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   right: auto;
   left: 3px;
   color: #596078;
 }
 
 
-/* Slim view: short horizontal cards with artwork, details, and a dedicated play rail. */
+
 .slim-view #gameGrid .game {
   display: grid;
   grid-template-columns: minmax(92px, 31%) minmax(0,1fr) 58px;
@@ -6437,8 +5971,7 @@ body[data-theme="default"] {
   transform: rotate(180deg);
   letter-spacing: .5px;
 }
-.slim-view #gameGrid .game .game-art .heart,
-.slim-view #gameGrid .game .game-art .compare-pin {
+.slim-view #gameGrid .game .game-art .heart, .slim-view #gameGrid .game .game-art .compare-pin {
   right: 7px !important;
   width: 34px;
   height: 34px;
@@ -6469,8 +6002,7 @@ body[data-theme="default"] {
     margin: 6px 5px 6px 0;
     font-size: 8px;
   }
-  .slim-view #gameGrid .game .game-art .heart,
-  .slim-view #gameGrid .game .game-art .compare-pin {
+  .slim-view #gameGrid .game .game-art .heart, .slim-view #gameGrid .game .game-art .compare-pin {
     width: 30px;
     height: 30px;
     min-width: 30px;
@@ -6482,7 +6014,7 @@ body[data-theme="default"] {
 }
 
 
-/* Slim-view Play Demo: circular glass button with a cool blue glow. */
+
 .slim-view #gameGrid .play {
   position: relative;
   align-self: center;
@@ -6541,7 +6073,7 @@ body[data-theme="default"] {
 }
 
 
-/* Give the circular Slim View play control more breathing room from the card edge. */
+
 .slim-view #gameGrid .play {
   margin-right: 14px;
 }
@@ -6552,7 +6084,7 @@ body[data-theme="default"] {
 }
 
 
-/* Slim-view play rail: tall rounded panel with a centered arrow and blue glow. */
+
 .slim-view #gameGrid .play {
   align-self: stretch;
   justify-self: stretch;
@@ -6600,9 +6132,7 @@ body[data-theme="default"] {
 }
 
 
-/* Restore the artwork as the positioning/stacking context for the comparison pin.
-   Slim View previously made .game-art static, allowing the image/card layers to
-   overlap the pin and preventing reliable pointer interaction. */
+
 .slim-view #gameGrid .game-art {
   position: relative !important;
   isolation: isolate;
@@ -6621,7 +6151,7 @@ body[data-theme="default"] {
 }
 
 
-/* Hover feedback is deliberately distinct from the enabled (green) state. */
+
 .paging-toggle.arrange-switch:hover {
   border-color: #9b8cff;
   background: linear-gradient(110deg,#40316d,#514184);
@@ -6631,12 +6161,11 @@ body[data-theme="default"] {
 .paging-toggle.arrange-switch:hover .arrange-switch-label {
   color: #f5efff;
 }
-.paging-toggle.arrange-switch:hover .paging-toggle-state,
-.paging-toggle.arrange-switch:hover .slim-view-toggle-state {
+.paging-toggle.arrange-switch:hover .paging-toggle-state, .paging-toggle.arrange-switch:hover .slim-view-toggle-state {
   color: #6851a8;
   box-shadow: 0 1px 5px #0005,inset 0 1px 1px #fff;
 }
-/* OFF remains grey; hover only adds a subtle violet edge and glow. */
+
 .paging-toggle.arrange-switch:not(.is-enabled):hover {
   border-color: #9b8cff;
   background: linear-gradient(110deg,#4a4563,#625b7e);
@@ -6645,13 +6174,12 @@ body[data-theme="default"] {
 .paging-toggle.arrange-switch:not(.is-enabled):hover .arrange-switch-label {
   color: #fff;
 }
-.paging-toggle.arrange-switch:not(.is-enabled):hover .paging-toggle-state,
-.paging-toggle.arrange-switch:not(.is-enabled):hover .slim-view-toggle-state {
+.paging-toggle.arrange-switch:not(.is-enabled):hover .paging-toggle-state, .paging-toggle.arrange-switch:not(.is-enabled):hover .slim-view-toggle-state {
   color: #625b7e;
 }
 
 
-/* Mobile toolbar controls live inside a compact burger menu. */
+
 .mobile-tools-menu-button {
   display: none;
   flex: 0 0 42px;
@@ -6705,22 +6233,18 @@ body[data-theme="default"] {
   #filters.mobile-tools-open #mobileGameMenuTools {
     display: flex;
   }
-  #mobileGameMenuTools .paging-toggle,
-  #mobileGameMenuTools .language-picker-wrap,
-  #mobileGameMenuTools .theme-picker-wrap {
+  #mobileGameMenuTools .paging-toggle, #mobileGameMenuTools .language-picker-wrap, #mobileGameMenuTools .theme-picker-wrap {
     width: 100%;
     box-sizing: border-box;
   }
   #mobileGameMenuTools .paging-toggle {
     justify-content: flex-start;
   }
-  #mobileGameMenuTools .language-picker-trigger,
-  #mobileGameMenuTools .theme-picker-trigger {
+  #mobileGameMenuTools .language-picker-trigger, #mobileGameMenuTools .theme-picker-trigger {
     width: 100%;
     justify-content: space-between;
   }
-  #mobileGameMenuTools .language-picker-menu,
-  #mobileGameMenuTools .theme-picker-menu {
+  #mobileGameMenuTools .language-picker-menu, #mobileGameMenuTools .theme-picker-menu {
     z-index: 130;
     right: 0;
     left: auto;
@@ -6728,13 +6252,12 @@ body[data-theme="default"] {
 }
 
 
-/* Navigation filters are part of the same mobile burger panel as settings. */
+
 .mobile-menu-navigation {
   display: contents;
 }
 @media(max-width:700px) {
-  #filters > .filter,
-  #filters > .favorites-open-all {
+  #filters > .filter, #filters > .favorites-open-all {
     display: none !important;
   }
   #filters #mobileGameMenuTools {
@@ -6749,8 +6272,7 @@ body[data-theme="default"] {
     padding-bottom: 10px;
     border-bottom: 1px solid var(--theme-line,#ffffff24);
   }
-  #mobileGameMenuTools .mobile-menu-navigation .filter,
-  #mobileGameMenuTools .mobile-menu-navigation .favorites-open-all {
+  #mobileGameMenuTools .mobile-menu-navigation .filter, #mobileGameMenuTools .mobile-menu-navigation .favorites-open-all {
     display: flex;
     width: 100%;
     min-height: 42px;
@@ -6770,7 +6292,7 @@ body[data-theme="default"] {
 }
 
 
-/* Slim View play rail follows the active theme's accent palette. */
+
 .slim-view #gameGrid .play {
   border-color: color-mix(in srgb,var(--theme-accent,#55f7ff) 82%,white 18%);
   background: linear-gradient(160deg,
@@ -6801,7 +6323,7 @@ body[data-theme="default"] {
 }
 
 
-/* Card actions are a sibling of the artwork, not overlaid on the thumbnail. */
+
 .game-actions-rail {
   position: absolute;
   z-index: 22;
@@ -6811,9 +6333,7 @@ body[data-theme="default"] {
   align-items: center;
   gap: 7px;
 }
-.game-actions-rail .heart,
-.game-actions-rail .compare-pin,
-.game-actions-rail .open-game-new-window {
+.game-actions-rail .heart, .game-actions-rail .compare-pin, .game-actions-rail .open-game-new-window {
   position: static !important;
   inset: auto !important;
   display: grid;
@@ -6876,9 +6396,7 @@ body[data-theme="default"] {
   gap: 8px;
   padding: 0;
 }
-.slim-view #gameGrid .game-actions-rail .heart,
-.slim-view #gameGrid .game-actions-rail .compare-pin,
-.slim-view #gameGrid .game-actions-rail .open-game-new-window {
+.slim-view #gameGrid .game-actions-rail .heart, .slim-view #gameGrid .game-actions-rail .compare-pin, .slim-view #gameGrid .game-actions-rail .open-game-new-window {
   position: static !important;
   width: 34px;
   height: 34px;
@@ -6897,9 +6415,7 @@ body[data-theme="default"] {
   .slim-view #gameGrid .game-actions-rail {
     gap: 7px;
   }
-  .slim-view #gameGrid .game-actions-rail .heart,
-  .slim-view #gameGrid .game-actions-rail .compare-pin,
-  .slim-view #gameGrid .game-actions-rail .open-game-new-window {
+  .slim-view #gameGrid .game-actions-rail .heart, .slim-view #gameGrid .game-actions-rail .compare-pin, .slim-view #gameGrid .game-actions-rail .open-game-new-window {
     width: 30px;
     height: 30px;
     min-width: 30px;
@@ -6909,7 +6425,7 @@ body[data-theme="default"] {
 }
 
 
-/* Slim View composition: artwork | game details + action icons | themed play rail. */
+
 .slim-view #gameGrid .game {
   grid-template-columns: minmax(92px,31%) minmax(0,1fr) 58px;
   grid-template-rows: minmax(0,1fr);
@@ -6942,8 +6458,7 @@ body[data-theme="default"] {
   gap: 9px;
   padding: 0 0 9px 12px;
 }
-.slim-view #gameGrid .game-actions-rail .heart,
-.slim-view #gameGrid .game-actions-rail .compare-pin {
+.slim-view #gameGrid .game-actions-rail .heart, .slim-view #gameGrid .game-actions-rail .compare-pin {
   position: static !important;
   width: 36px;
   height: 36px;
@@ -6976,8 +6491,7 @@ body[data-theme="default"] {
     gap: 7px;
     padding: 0 0 7px 9px;
   }
-  .slim-view #gameGrid .game-actions-rail .heart,
-  .slim-view #gameGrid .game-actions-rail .compare-pin {
+  .slim-view #gameGrid .game-actions-rail .heart, .slim-view #gameGrid .game-actions-rail .compare-pin {
     width: 30px;
     height: 30px;
     min-width: 30px;
@@ -6990,8 +6504,7 @@ body[data-theme="default"] {
 }
 
 
-/* Comparison pin: prevent touch devices from retaining emulated :hover after a tap.
-   Keep the selected appearance controlled exclusively by the .selected class. */
+
 .game-actions-rail .compare-pin {
   transform: none !important;
   filter: none;
@@ -7016,7 +6529,7 @@ body[data-theme="default"] {
 }
 
 
-/* Match the comparison pin's circular button treatment to the favorite icon. */
+
 .game-actions-rail .compare-pin {
   color: #fff;
   background: #08071080;
@@ -7044,9 +6557,8 @@ body[data-theme="default"] {
 }
 
 
-/* Favorite and comparison pin share one identical visual treatment. */
-.game-actions-rail .heart,
-.game-actions-rail .compare-pin {
+
+.game-actions-rail .heart, .game-actions-rail .compare-pin {
   color: #fff;
   background: #08071080;
   border: 1px solid #ffffff30;
@@ -7058,50 +6570,41 @@ body[data-theme="default"] {
   filter: none;
   transition: background .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease;
 }
-.game-actions-rail .heart:hover,
-.game-actions-rail .compare-pin:hover {
+.game-actions-rail .heart:hover, .game-actions-rail .compare-pin:hover {
   transform: none !important;
 }
-.game-actions-rail .heart.saved,
-.game-actions-rail .compare-pin.selected {
+.game-actions-rail .heart.saved, .game-actions-rail .compare-pin.selected {
   color: #ff5d9d;
   background: #40182d;
   border-color: #ff5d9d66;
   box-shadow: 0 0 0 2px #ff5d9d44,0 0 14px #ff5d9d55;
 }
-.game-actions-rail .heart:hover:not(.saved),
-.game-actions-rail .compare-pin:hover:not(.selected) {
+.game-actions-rail .heart:hover:not(.saved), .game-actions-rail .compare-pin:hover:not(.selected) {
   color: #fff;
   background: #08071080;
   border-color: #ffffff55;
 }
 @media (hover: hover) and (pointer: fine) {
-  .game-actions-rail .heart:hover:not(.saved),
-  .game-actions-rail .compare-pin:hover:not(.selected) {
+  .game-actions-rail .heart:hover:not(.saved), .game-actions-rail .compare-pin:hover:not(.selected) {
     box-shadow: 0 0 10px #ffffff22;
   }
 }
-.game-actions-rail .heart:active,
-.game-actions-rail .compare-pin:active {
+.game-actions-rail .heart:active, .game-actions-rail .compare-pin:active {
   transform: none !important;
 }
-.game-actions-rail .heart:focus-visible,
-.game-actions-rail .compare-pin:focus-visible {
+.game-actions-rail .heart:focus-visible, .game-actions-rail .compare-pin:focus-visible {
   outline: 2px solid #ff5d9d;
   outline-offset: 3px;
 }
 
 
-/* Theme-aware shared colors for both card action buttons.
-   Keep the selectors equally specific so neither control is overridden alone. */
-body[data-theme] .game-actions-rail .heart,
-body[data-theme] .game-actions-rail .compare-pin {
+
+body[data-theme] .game-actions-rail .heart, body[data-theme] .game-actions-rail .compare-pin {
   color: var(--theme-text);
   background: color-mix(in srgb,var(--theme-page) 72%,transparent);
   border-color: var(--theme-line);
 }
-body[data-theme] .game-actions-rail .heart.saved,
-body[data-theme] .game-actions-rail .compare-pin.selected {
+body[data-theme] .game-actions-rail .heart.saved, body[data-theme] .game-actions-rail .compare-pin.selected {
   color: #ff5d9d;
   background: #40182d;
   border-color: #ff5d9d66;
@@ -7109,7 +6612,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim View play rail sits flush against the card on every edge. */
+
 .slim-view #gameGrid .game > .play {
   margin: 0 !important;
   border-radius: 0;
@@ -7118,14 +6621,13 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim View play rail sits flush against the card edges. */
+
 .slim-view #gameGrid .game > .play {
   margin: 0 !important;
 }
 
 
-/* Slim View: the Play control is nested in .game-info, so target it as a descendant.
-   Stretch it to the card's right edge without an outer gutter. */
+
 .slim-view #gameGrid .game .play {
   margin: 0 !important;
   border-radius: 0 !important;
@@ -7134,7 +6636,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Keep the flush Play rail aligned with the card's rounded outer-right corners. */
+
 .slim-view #gameGrid .game .play {
   margin: 0 !important;
   border-radius: 0 12px 12px 0 !important;
@@ -7150,7 +6652,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim View cards: reduce vertical footprint while retaining the same layout. */
+
 .slim-view #gameGrid .game {
   height: 120px;
   min-height: 120px;
@@ -7163,7 +6665,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim View: bring the description block closer to the game title. */
+
 .slim-view #gameGrid .game-meta {
   transform: translateY(-14px);
 }
@@ -7174,7 +6676,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim View: poster, vertical actions, right-aligned details, and flush Play rail. */
+
 .slim-view #gameGrid .game {
   grid-template-columns: minmax(92px,31%) 52px minmax(0,1fr) 58px !important;
   grid-template-rows: minmax(0,1fr);
@@ -7197,8 +6699,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
   gap: 10px;
   padding: 0;
 }
-.slim-view #gameGrid .game-actions-rail .heart,
-.slim-view #gameGrid .game-actions-rail .compare-pin {
+.slim-view #gameGrid .game-actions-rail .heart, .slim-view #gameGrid .game-actions-rail .compare-pin {
   width: 34px;
   height: 34px;
   min-width: 34px;
@@ -7242,8 +6743,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
   .slim-view #gameGrid .game-actions-rail {
     gap: 7px;
   }
-  .slim-view #gameGrid .game-actions-rail .heart,
-  .slim-view #gameGrid .game-actions-rail .compare-pin {
+  .slim-view #gameGrid .game-actions-rail .heart, .slim-view #gameGrid .game-actions-rail .compare-pin {
     width: 30px;
     height: 30px;
     min-width: 30px;
@@ -7258,7 +6758,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim View: poster | vertical actions | right-aligned details | full-height play rail. */
+
 .slim-view #gameGrid .game {
   grid-template-columns: minmax(92px,30%) 52px minmax(0,1fr) 58px;
   height: 104px;
@@ -7280,8 +6780,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
   gap: 8px;
   padding: 0;
 }
-.slim-view #gameGrid .game-actions-rail .heart,
-.slim-view #gameGrid .game-actions-rail .compare-pin {
+.slim-view #gameGrid .game-actions-rail .heart, .slim-view #gameGrid .game-actions-rail .compare-pin {
   width: 34px;
   height: 34px;
   min-width: 34px;
@@ -7323,8 +6822,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
   .slim-view #gameGrid .game-actions-rail {
     gap: 6px;
   }
-  .slim-view #gameGrid .game-actions-rail .heart,
-  .slim-view #gameGrid .game-actions-rail .compare-pin {
+  .slim-view #gameGrid .game-actions-rail .heart, .slim-view #gameGrid .game-actions-rail .compare-pin {
     width: 29px;
     height: 29px;
     min-width: 29px;
@@ -7342,8 +6840,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim View thumbnail: keep the artwork in a square poster column.
-   Cover the poster area so thumbnails do not letterbox or shrink inside a wide cell. */
+
 .slim-view #gameGrid .game {
   grid-template-columns: 104px 52px minmax(0,1fr) 58px !important;
 }
@@ -7374,7 +6871,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Elegant casino navigation tabs: quiet inactive labels, luminous active underline. */
+
 #filters .mobile-menu-navigation .filter {
   position: relative;
   display: inline-flex;
@@ -7446,7 +6943,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Keep navigation tabs on the left and collect all lobby controls on the right. */
+
 #filters .game-menu-tools {
   width: 100%;
   flex: 1 1 100%;
@@ -7480,7 +6977,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Navigation wrapper uses the existing mobile-menu-navigation class. */
+
 #filters .mobile-menu-navigation {
   margin-right: auto;
   flex: 0 1 auto;
@@ -7492,7 +6989,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Mobile navigation becomes a labeled trigger and a right-side slide-out drawer. */
+
 @media (max-width:700px) {
   #filters .mobile-tools-menu-button {
     order: 20;
@@ -7549,32 +7046,28 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
     padding-bottom: 12px;
     border-bottom: 1px solid var(--theme-line,#ffffff24);
   }
-  #mobileGameMenuTools .mobile-menu-navigation .filter,
-  #mobileGameMenuTools .mobile-menu-navigation .favorites-open-all {
+  #mobileGameMenuTools .mobile-menu-navigation .filter, #mobileGameMenuTools .mobile-menu-navigation .favorites-open-all {
     width: 100%;
     min-height: 44px;
     justify-content: flex-start;
     text-align: left;
     padding: 11px 14px;
   }
-  #mobileGameMenuTools .paging-toggle,
-  #mobileGameMenuTools .language-picker-wrap,
-  #mobileGameMenuTools .theme-picker-wrap {
+  #mobileGameMenuTools .paging-toggle, #mobileGameMenuTools .language-picker-wrap, #mobileGameMenuTools .theme-picker-wrap {
     width: 100%;
     box-sizing: border-box;
   }
   #mobileGameMenuTools .paging-toggle {
     justify-content: flex-start;
   }
-  #mobileGameMenuTools .language-picker-trigger,
-  #mobileGameMenuTools .theme-picker-trigger {
+  #mobileGameMenuTools .language-picker-trigger, #mobileGameMenuTools .theme-picker-trigger {
     width: 100%;
     justify-content: space-between;
   }
 }
 
 
-/* Mobile menu trigger: a slim, vertical bookshelf-style side label. */
+
 @media (max-width:700px) {
   #filters .mobile-tools-menu-button {
     position: fixed;
@@ -7625,7 +7118,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Keep the bookshelf tab high and dock it to the drawer's outer edge when open. */
+
 @media (max-width:700px) {
   #filters .mobile-tools-menu-button {
     top: 15px;
@@ -7640,7 +7133,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Mobile menu tab uses a compact icon; the selected catalog tab gets the freed header area. */
+
 .mobile-menu-button-icon {
   display: block;
   width: 18px;
@@ -7679,7 +7172,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Compact the bookshelf tab and reserve a narrow gutter so it never covers game cards. */
+
 @media (max-width:700px) {
   #filters .mobile-tools-menu-button {
     width: 25px;
@@ -7702,7 +7195,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 
 
 
-/* Keep the menu tab compact without changing the catalog grid geometry. */
+
 @media (max-width:700px) {
   #gameGrid {
     width: auto;
@@ -7745,7 +7238,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Dock the vertical menu tab to the drawer edge while it is open. */
+
 @media (max-width:700px) {
   #games > #filters.mobile-tools-open .mobile-tools-menu-button {
     position: fixed;
@@ -7769,25 +7262,23 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Align the compact side tab vertically with the catalog title. */
+
 @media (max-width:700px) {
-  #games > #filters .mobile-tools-menu-button,
-  #games > #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games > #filters .mobile-tools-menu-button, #games > #filters.mobile-tools-open .mobile-tools-menu-button {
     top: 0;
   }
 }
 
 
-/* Final override: anchor the closed tab at the very top of the catalog heading. */
+
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button,
-  #games #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games #filters .mobile-tools-menu-button, #games #filters.mobile-tools-open .mobile-tools-menu-button {
     top: 0 !important;
   }
 }
 
 
-/* Closed state: lift the tab to the title's top edge. Keep open-state docking unchanged. */
+
 @media (max-width:700px) {
   #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button {
     top: 0 !important;
@@ -7798,19 +7289,17 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Keep the vertical tab aligned with the catalog title in both drawer states. */
+
 @media (max-width:700px) {
-  #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button,
-  #games #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button, #games #filters.mobile-tools-open .mobile-tools-menu-button {
     top: 0 !important;
   }
 }
 
 
-/* Seamless bookshelf-tab / drawer join: one shared border and surface. */
+
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button,
-  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     border: 1px solid var(--theme-line,#ffffff35);
     border-right: 0;
     border-radius: 10px 0 0 10px;
@@ -7839,7 +7328,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Double the width of the attached vertical menu tab. */
+
 @media (max-width:700px) {
   #games #filters .mobile-tools-menu-button {
     width: 50px;
@@ -7849,10 +7338,9 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Apply the doubled tab width consistently in both drawer states. */
+
 @media (max-width:700px) {
-  #games > #filters:not(.mobile-tools-open) .mobile-tools-menu-button,
-  #games > #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games > #filters:not(.mobile-tools-open) .mobile-tools-menu-button, #games > #filters.mobile-tools-open .mobile-tools-menu-button {
     width: 50px !important;
     min-width: 50px !important;
     flex-basis: 50px !important;
@@ -7860,10 +7348,9 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Remove the tab's top edge so it joins the screen edge cleanly. */
+
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button,
-  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     border-top: 0 !important;
     border-top-left-radius: 0 !important;
     border-top-right-radius: 0 !important;
@@ -7871,21 +7358,20 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Remove the shared seam line where the tab meets the drawer. */
+
 @media (max-width:700px) {
   #games #filters #mobileGameMenuTools {
     border-left: 0 !important;
     box-shadow: -18px 0 48px #0009 !important;
   }
-  #games #filters .mobile-tools-menu-button,
-  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     border-right: 0 !important;
     box-shadow: -10px 0 28px #0005 !important;
   }
 }
 
 
-/* Start the drawer navigation below the attached 50px menu tab. */
+
 @media (max-width:700px) {
   #games #filters #mobileGameMenuTools .mobile-menu-navigation {
     margin-top: 34px;
@@ -7893,10 +7379,9 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Detached menu control: fixed at the top-right, independent of drawer motion. */
+
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button,
-  #games #filters.mobile-tools-open .mobile-tools-menu-button {
+  #games #filters .mobile-tools-menu-button, #games #filters.mobile-tools-open .mobile-tools-menu-button {
     position: fixed !important;
     top: 0 !important;
     right: 0 !important;
@@ -7916,10 +7401,9 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Keep the complete site header pinned above the content on mobile. */
+
 @media (max-width:700px) {
-  body > header,
-  header {
+  body > header, header {
     position: sticky;
     top: 0;
     z-index: 1000;
@@ -7932,7 +7416,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Pin the selected catalog tab name to the viewport like the menu button. */
+
 @media (max-width:700px) {
   #games > .selected-game-tab-title {
     position: fixed !important;
@@ -7958,7 +7442,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Let the fixed catalog title bar span the full viewport beneath the menu button. */
+
 @media (max-width:700px) {
   #games > .selected-game-tab-title {
     right: 0 !important;
@@ -7967,17 +7451,16 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Restore rounded corners on every edge of the detached mobile menu button. */
+
 @media (max-width:700px) {
-  #games #filters .mobile-tools-menu-button,
-  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     border-radius: 12px !important;
     overflow: hidden;
   }
 }
 
 
-/* Vertically center the fixed mobile catalog title text in its bar. */
+
 @media (max-width:700px) {
   #games > .selected-game-tab-title {
     align-items: center !important;
@@ -7989,7 +7472,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 
 
 
-/* Compact search launcher; active state matches the supplied rounded search-bar reference. */
+
 #filters .catalog-search-wrap {
   display: flex;
   align-items: center;
@@ -8076,7 +7559,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Inactive search launcher: circular grey bezel and larger white icon disc. */
+
 #filters .catalog-search-wrap:not(.search-active) {
   width: 56px;
   min-width: 56px;
@@ -8124,7 +7607,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Normalize the idle search bezel and white disc to the toolbar switch indicator scale. */
+
 #filters .catalog-search-wrap:not(.search-active) {
   width: 52px;
   min-width: 52px;
@@ -8146,7 +7629,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Final size match: search bezel is scaled to the OFF indicator disc (34x32px). */
+
 #filters .catalog-search-wrap:not(.search-active) {
   width: 42px !important;
   min-width: 42px !important;
@@ -8168,7 +7651,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Keep the toolbar switch slots reserved so search expands from its original left edge. */
+
 #filters .game-menu-controls.search-active .paging-toggle {
   display: inline-flex !important;
   visibility: hidden !important;
@@ -8181,7 +7664,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Anchor expanded search to the original left edge of its toolbar slot. */
+
 #filters .game-menu-controls {
   position: relative;
 }
@@ -8204,14 +7687,14 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Reserve the search button's original in-flow width while its expanded field overlays it. */
+
 #filters .game-menu-controls.search-active {
   padding-left: 42px !important;
   box-sizing: content-box !important;
 }
 
 
-/* Final search expansion: keep the launcher in its original flex slot and extend only its visual field to the right. */
+
 #filters .game-menu-controls.search-active {
   padding-left: 0 !important;
   box-sizing: border-box !important;
@@ -8302,7 +7785,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Animate the search pill itself from the circular launcher to its expanded width. */
+
 #filters .catalog-search-wrap::before {
   content: "";
   position: absolute;
@@ -8346,7 +7829,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Higher-specificity override for the expanded search pill (its base rule is scoped to game-menu-controls). */
+
 #filters .game-menu-controls.search-active .catalog-search-wrap::before {
   border-color: #00e6a0 !important;
   background: linear-gradient(110deg,#00bd82,#00e5a0) !important;
@@ -8354,7 +7837,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Match search text to the dark label color used by enabled paging toggles. */
+
 #filters .game-menu-controls.search-active .catalog-search-wrap .catalog-search-input {
   color: #071d55 !important;
 }
@@ -8364,7 +7847,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Smooth ON/OFF movement and colour changes for both toolbar switches. */
+
 #filters .paging-toggle.arrange-switch {
   transition:
     background-color .24s ease,
@@ -8375,8 +7858,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 #filters .paging-toggle .arrange-switch-label {
   transition: color .24s ease;
 }
-#filters .paging-toggle .paging-toggle-state,
-#filters .paging-toggle .slim-view-toggle-state {
+#filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   left: 3px;
   right: auto;
   transform: translateX(100px);
@@ -8386,23 +7868,19 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
     color .24s ease,
     box-shadow .24s ease;
 }
-#filters .paging-toggle:not(.is-enabled) .paging-toggle-state,
-#filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+#filters .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   left: 3px;
   right: auto;
   transform: translateX(0);
 }
 @media (prefers-reduced-motion: reduce) {
-  #filters .paging-toggle.arrange-switch,
-  #filters .paging-toggle .arrange-switch-label,
-  #filters .paging-toggle .paging-toggle-state,
-  #filters .paging-toggle .slim-view-toggle-state {
+  #filters .paging-toggle.arrange-switch, #filters .paging-toggle .arrange-switch-label, #filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
     transition-duration: .01ms !important;
   }
 }
 
 
-/* Keep the search field visible while its closing fade finishes. */
+
 #filters .catalog-search-wrap .catalog-search-input {
   transition: opacity .16s ease, visibility 0s linear .28s !important;
 }
@@ -8411,7 +7889,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slower, clearly visible search collapse and toolbar-control return. */
+
 #filters .catalog-search-wrap::before {
   transition:
     width .68s cubic-bezier(.4,0,.2,1),
@@ -8442,7 +7920,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Mobile toolbar: keep the search field expanded and both view toggles available. */
+
 @media (max-width:700px) {
   #filters .catalog-search-wrap.search-active {
     width: 42px !important;
@@ -8462,7 +7940,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Mobile sidebar: make the expanded search pill match the toggle rows exactly. */
+
 @media (max-width:700px) {
   #filters #mobileGameMenuTools .catalog-search-wrap.search-active {
     position: relative !important;
@@ -8502,7 +7980,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Mobile sidebar final alignment: all controls share one row geometry. */
+
 @media (max-width:700px) {
   #filters #mobileGameMenuTools .catalog-search-wrap {
     position: relative !important;
@@ -8544,8 +8022,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
     background: linear-gradient(145deg,#fff,#e9e9ef) !important;
     color: #596078 !important;
   }
-  #filters #mobileGameMenuTools .catalog-search-input,
-  #filters #mobileGameMenuTools .catalog-search-input[hidden] {
+  #filters #mobileGameMenuTools .catalog-search-input, #filters #mobileGameMenuTools .catalog-search-input[hidden] {
     position: absolute !important;
     z-index: 2 !important;
     display: block !important;
@@ -8571,8 +8048,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
     padding: 0 42px 0 43px !important;
     overflow: hidden !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state,
-  #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
     position: absolute !important;
     top: 2px !important;
     left: auto !important;
@@ -8586,8 +8062,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
     justify-content: center !important;
     border-radius: 50% !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state,
-  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
     left: 2px !important;
     right: auto !important;
     transform: none !important;
@@ -8595,25 +8070,21 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Anchor both toggle indicators to the same edge instead of using a fixed translate.
-   This keeps ON/OFF positions symmetrical even when the controls have different widths. */
-#filters .paging-toggle .paging-toggle-state,
-#filters .paging-toggle .slim-view-toggle-state {
+
+#filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   left: auto !important;
   right: 3px !important;
   transform: none !important;
 }
-#filters .paging-toggle:not(.is-enabled) .paging-toggle-state,
-#filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+#filters .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   left: 3px !important;
   right: auto !important;
   transform: none !important;
 }
 
 
-/* Restore the sliding indicator animation with width-independent endpoints. */
-#filters .paging-toggle .paging-toggle-state,
-#filters .paging-toggle .slim-view-toggle-state {
+
+#filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   left: 3px !important;
   right: auto !important;
   transform: none !important;
@@ -8623,23 +8094,20 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
     color .24s ease,
     box-shadow .24s ease !important;
 }
-#filters .paging-toggle.is-enabled .paging-toggle-state,
-#filters .paging-toggle.is-enabled .slim-view-toggle-state {
+#filters .paging-toggle.is-enabled .paging-toggle-state, #filters .paging-toggle.is-enabled .slim-view-toggle-state {
   left: calc(100% - 37px) !important;
 }
-#filters .paging-toggle:not(.is-enabled) .paging-toggle-state,
-#filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+#filters .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   left: 3px !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  #filters .paging-toggle .paging-toggle-state,
-  #filters .paging-toggle .slim-view-toggle-state {
+  #filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
     transition-duration: .01ms !important;
   }
 }
 
 
-/* Slim View: turn the existing Play action into a transparent thumbnail overlay. */
+
 .slim-view #gameGrid .game {
   position: relative !important;
 }
@@ -8684,8 +8152,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
   backdrop-filter: blur(3px);
   transition: background .2s ease, transform .2s ease, opacity .2s ease;
 }
-.slim-view #gameGrid .game-info .play:hover::before,
-.slim-view #gameGrid .game-info .play:focus-visible::before {
+.slim-view #gameGrid .game-info .play:hover::before, .slim-view #gameGrid .game-info .play:focus-visible::before {
   background: #080b12d9;
   transform: scale(1.08);
 }
@@ -8695,7 +8162,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim view: replace the text launch action with a translucent play overlay on the artwork. */
+
 .slim-view #gameGrid .game {
   position: relative;
 }
@@ -8734,8 +8201,7 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
   border-bottom: 9px solid transparent;
   border-left: 13px solid #fff;
 }
-.slim-view #gameGrid .game:hover .game-info .play,
-.slim-view #gameGrid .game-info .play:focus-visible {
+.slim-view #gameGrid .game:hover .game-info .play, .slim-view #gameGrid .game-info .play:focus-visible {
   opacity: 1;
   background: #10101899 !important;
   transform: translate(-50%, -50%) scale(1.08) !important;
@@ -8751,12 +8217,12 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
 }
 
 
-/* Slim view uses the thumbnail itself as the launch surface; hide the old button. */
+
 .slim-view #gameGrid .game-info .play {
   display: none !important;
 }
 
-/* Slim View: align game title and description to the left. */
+
 .slim-view #gameGrid .game-title {
   text-align: left !important;
   justify-self: stretch !important;
@@ -8769,30 +8235,24 @@ body[data-theme] .game-actions-rail .compare-pin.selected {
   text-align: left !important;
 }
 
-/* Catalog page layout: four columns on desktop, responsive two-column mobile. */
+
 @media (min-width: 701px) {
   #gameGrid.games {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
   }
 }
 
-/* Random results use a compact grid sized to the number of returned games. */
+
 #gameGrid.games.random-result-grid {
   grid-template-columns: repeat(var(--random-grid-columns, 4), minmax(0, 1fr)) !important;
 }
 
-/* Prevent theme backgrounds from tiling as the page grows or scrolls. */
+
 html, body {
   min-height: 100%;
 }
 
-body,
-body[data-theme="light"],
-body[data-theme="neon"],
-body[data-theme="clear"],
-body[data-theme="granite"],
-body[data-theme="sunset"],
-body[data-theme="waterfall"] {
+body, body[data-theme="light"], body[data-theme="neon"], body[data-theme="clear"], body[data-theme="granite"], body[data-theme="sunset"], body[data-theme="waterfall"] {
   min-height: 100vh;
   background-repeat: no-repeat !important;
   background-position: center top !important;
@@ -8800,7 +8260,7 @@ body[data-theme="waterfall"] {
   background-attachment: fixed !important;
 }
 
-/* Keep the floating game-window chrome and controls; strip only the modal's inner game details. */
+
 #gameWorkspace .game-modal.launching-game > :not(.window-bar):not(.game-launch-frame):not(.game-modal-tabs):not(.game-modal-content) {
   display: none !important;
 }
@@ -8828,7 +8288,7 @@ body[data-theme="waterfall"] {
   overflow: hidden;
 }
 
-/* Show each selected game's artwork in the comparison table header. */
+
 .compare-game-thumbnail {
   display: block;
   width: 58px;
@@ -8844,7 +8304,7 @@ body[data-theme="waterfall"] {
 }
 
 
-/* Slim view: compact the actual card box, overriding earlier legacy dimensions. */
+
 body.slim-view #gameGrid.games .game {
   box-sizing: border-box !important;
   height: 78px !important;
@@ -8868,7 +8328,7 @@ body.slim-view #gameGrid.games .game .game-info {
 }
 
 
-/* Compact result counts on the All / New / Favorites tabs. */
+
 #filters .mobile-menu-navigation .filter {
   display: inline-flex;
   align-items: center;
@@ -8897,7 +8357,7 @@ body.slim-view #gameGrid.games .game .game-info {
 }
 
 
-/* Favorites tab: compact expand action beside its count badge. */
+
 #filters .mobile-menu-navigation .favorites-expand {
   display: inline-flex;
   align-items: center;
@@ -8926,8 +8386,7 @@ body.slim-view #gameGrid.games .game .game-info {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#filters .mobile-menu-navigation .favorites-expand:hover,
-#filters .mobile-menu-navigation .favorites-expand:focus-visible {
+#filters .mobile-menu-navigation .favorites-expand:hover, #filters .mobile-menu-navigation .favorites-expand:focus-visible {
   opacity: 1;
   background: #00e5a022;
   outline: 2px solid #00e5a055;
@@ -8935,7 +8394,7 @@ body.slim-view #gameGrid.games .game .game-info {
 }
 
 
-/* Compact provider configuration metrics shown on each game card. */
+
 .game-config-meta {
   display: flex;
   flex-wrap: wrap;
@@ -8975,14 +8434,13 @@ body[data-theme="light"] .game-config-meta b {
 }
 
 
-/* In Slim View, keep RTP on its own line below the game description. */
+
 .slim-view #gameGrid .game-config-meta > span:first-child {
   flex: 0 0 100%;
 }
 
 
-/* Slim View uses display:contents for .game-info, so position metrics as
-   their own card-grid item beneath the description rather than inline. */
+
 body.slim-view #gameGrid.games .game-config-meta {
   grid-column: 3 !important;
   grid-row: 1 !important;
@@ -9002,7 +8460,7 @@ body.slim-view #gameGrid.games .game-config-meta > span:first-child {
 }
 
 
-/* Slim View: bring RTP closer to the title/description stack and improve legibility. */
+
 body.slim-view #gameGrid.games .game-config-meta {
   align-self: center !important;
   margin: 15px 10px 0 12px !important;
@@ -9015,15 +8473,14 @@ body.slim-view #gameGrid.games .game-config-meta b {
 }
 
 
-/* Final Slim View RTP alignment: match the title's left inset and sit slightly lower. */
+
 body.slim-view #gameGrid.games .game-config-meta {
   margin: 0 10px 0 6px !important;
   transform: translateY(3px);
 }
 
 
-/* Slim View card details: keep title, description and RTP in one vertical stack.
-   Use a real grid container instead of display:contents so these lines cannot overlap. */
+
 body.slim-view #gameGrid.games .game-info {
   display: grid !important;
   grid-column: 3 !important;
@@ -9039,9 +8496,7 @@ body.slim-view #gameGrid.games .game-info {
   padding: 6px 10px 6px 12px !important;
   overflow: hidden !important;
 }
-body.slim-view #gameGrid.games .game-info > .game-title,
-body.slim-view #gameGrid.games .game-info > .game-meta,
-body.slim-view #gameGrid.games .game-info > .game-config-meta {
+body.slim-view #gameGrid.games .game-info > .game-title, body.slim-view #gameGrid.games .game-info > .game-meta, body.slim-view #gameGrid.games .game-info > .game-config-meta {
   grid-column: 1 !important;
   grid-row: auto !important;
   align-self: auto !important;
@@ -9087,7 +8542,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta b {
 
 
 
-/* Mobile header tab title: consistent label and count badge presentation. */
+
 @media (max-width:700px) {
   #games > .selected-game-tab-title {
     gap: 9px;
@@ -9118,7 +8573,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta b {
   }
 }
 
-/* Stack catalog tabs vertically in the mobile menu: one full-width tab per row. */
+
 @media (max-width:700px) {
   #games #filters #mobileGameMenuTools .mobile-menu-navigation {
     display: flex !important;
@@ -9126,8 +8581,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta b {
     align-items: stretch !important;
     width: 100% !important;
   }
-  #games #filters #mobileGameMenuTools .mobile-menu-navigation > .filter,
-  #games #filters #mobileGameMenuTools .mobile-menu-navigation > .favorites-open-all {
+  #games #filters #mobileGameMenuTools .mobile-menu-navigation > .filter, #games #filters #mobileGameMenuTools .mobile-menu-navigation > .favorites-open-all {
     display: flex !important;
     width: 100% !important;
     max-width: none !important;
@@ -9136,21 +8590,18 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta b {
   }
 }
 
-/* Mobile lobby: display one game card per row in every grid mode. */
+
 @media (max-width:700px) {
-  #gameGrid.games,
-  #gameGrid.games.random-result-grid {
+  #gameGrid.games, #gameGrid.games.random-result-grid {
     grid-template-columns: minmax(0, 1fr) !important;
   }
-  #gameGrid.games > .game,
-  #gameGrid.games > .game-column,
-  #gameGrid.games .game-column {
+  #gameGrid.games > .game, #gameGrid.games > .game-column, #gameGrid.games .game-column {
     width: 100% !important;
     min-width: 0 !important;
   }
 }
 
-/* Make RTP easy to scan in every theme and in both card layouts. */
+
 #gameGrid .game-config-meta .rtp-metric {
   display: inline-flex;
   align-items: baseline;
@@ -9197,7 +8648,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   text-shadow: none;
 }
 
-/* Icon-only names for Pagination and Slim View toolbar switches. */
+
 #filters .paging-toggle .arrange-switch-label {
   display: inline-flex !important;
   align-items: center;
@@ -9234,9 +8685,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
 }
 
 
-/* Icon-only on/off state indicators for the catalog switches. */
-#filters .paging-toggle .paging-toggle-state,
-#filters .paging-toggle .slim-view-toggle-state {
+
+#filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -9254,14 +8704,12 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-#filters .paging-toggle.is-enabled .state-icon-on,
-#filters .paging-toggle:not(.is-enabled) .state-icon-off {
+#filters .paging-toggle.is-enabled .state-icon-on, #filters .paging-toggle:not(.is-enabled) .state-icon-off {
   display: block;
 }
 
-/* Use clear check/minus icons for the enabled and disabled switch states. */
-.paging-toggle .paging-toggle-state,
-.paging-toggle .slim-view-toggle-state {
+
+.paging-toggle .paging-toggle-state, .paging-toggle .slim-view-toggle-state {
   width: 34px;
   height: 32px;
   font-size: 0;
@@ -9277,13 +8725,11 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.paging-toggle.is-enabled .state-icon-on,
-.paging-toggle:not(.is-enabled) .state-icon-off {
+.paging-toggle.is-enabled .state-icon-on, .paging-toggle:not(.is-enabled) .state-icon-off {
   display: block;
 }
 
-/* Final toolbar switch layout: center both icons and keep the state badge
-   anchored symmetrically at the end opposite the main control icon. */
+
 #filters .paging-toggle.arrange-switch {
   position: relative !important;
   display: inline-flex !important;
@@ -9310,8 +8756,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   height: 22px !important;
   margin: 0 !important;
 }
-#filters .paging-toggle .paging-toggle-state,
-#filters .paging-toggle .slim-view-toggle-state {
+#filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   position: absolute !important;
   top: 50% !important;
   right: 3px !important;
@@ -9329,8 +8774,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   border-radius: 50% !important;
   line-height: 1 !important;
 }
-#filters .paging-toggle:not(.is-enabled) .paging-toggle-state,
-#filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+#filters .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   right: auto !important;
   left: 3px !important;
 }
@@ -9341,8 +8785,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   flex: 0 0 18px !important;
   margin: 0 !important;
 }
-#filters .paging-toggle.is-enabled .state-icon-on,
-#filters .paging-toggle:not(.is-enabled) .state-icon-off {
+#filters .paging-toggle.is-enabled .state-icon-on, #filters .paging-toggle:not(.is-enabled) .state-icon-off {
   display: block !important;
 }
 @media (max-width: 700px) {
@@ -9350,22 +8793,19 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
     padding-right: 44px !important;
     padding-left: 13px !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state,
-  #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
     top: 50% !important;
     right: 3px !important;
     left: auto !important;
     transform: translateY(-50%) !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state,
-  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
     right: auto !important;
     left: 3px !important;
   }
 }
 
-/* Definitive switch layout: keep both glyphs in normal flex flow.
-   This replaces the legacy absolute-positioned state badge rules. */
+
 #filters .paging-toggle.arrange-switch {
   display: inline-flex !important;
   align-items: center !important;
@@ -9399,8 +8839,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   margin: 0 !important;
   transform: none !important;
 }
-#filters .paging-toggle .paging-toggle-state,
-#filters .paging-toggle .slim-view-toggle-state {
+#filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   position: static !important;
   display: inline-flex !important;
   align-items: center !important;
@@ -9425,8 +8864,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   padding: 0 !important;
   transform: none !important;
 }
-#filters .paging-toggle.is-enabled .state-icon-on,
-#filters .paging-toggle:not(.is-enabled) .state-icon-off {
+#filters .paging-toggle.is-enabled .state-icon-on, #filters .paging-toggle:not(.is-enabled) .state-icon-off {
   display: block !important;
 }
 @media (max-width: 700px) {
@@ -9444,8 +8882,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
     height: 100% !important;
     padding: 0 !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state,
-  #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
     position: static !important;
     top: auto !important;
     right: auto !important;
@@ -9455,8 +8892,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Clean switch layout: the circular state badge slides between the two ends.
-   The main symbol moves to the opposite side so the two never overlap. */
+
 #filters .paging-toggle.arrange-switch {
   position: relative !important;
   display: inline-flex !important;
@@ -9494,8 +8930,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   margin: 0 !important;
   transform: none !important;
 }
-#filters .paging-toggle .paging-toggle-state,
-#filters .paging-toggle .slim-view-toggle-state {
+#filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   position: absolute !important;
   top: 3px !important;
   left: auto !important;
@@ -9519,8 +8954,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   font-size: 0 !important;
   line-height: 0 !important;
 }
-#filters .paging-toggle:not(.is-enabled) .paging-toggle-state,
-#filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+#filters .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   left: 3px !important;
   right: auto !important;
 }
@@ -9537,8 +8971,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
 }
-#filters .paging-toggle.is-enabled .state-icon-on,
-#filters .paging-toggle:not(.is-enabled) .state-icon-off {
+#filters .paging-toggle.is-enabled .state-icon-on, #filters .paging-toggle:not(.is-enabled) .state-icon-off {
   display: block !important;
 }
 @media (max-width: 700px) {
@@ -9548,7 +8981,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Enlarge only the check/minus glyph inside the circular switch badge. */
+
 #filters .paging-toggle .state-icon {
   width: 25px !important;
   height: 25px !important;
@@ -9556,9 +8989,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   stroke-width: 2.2 !important;
 }
 
-/* Center and size the state glyph itself; the badge supplies the outer circle. */
-#filters .paging-toggle .paging-toggle-state,
-#filters .paging-toggle .slim-view-toggle-state {
+
+#filters .paging-toggle .paging-toggle-state, #filters .paging-toggle .slim-view-toggle-state {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -9579,31 +9011,27 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   stroke-linecap: round !important;
   stroke-linejoin: round !important;
 }
-#filters .paging-toggle.is-enabled .state-icon-on,
-#filters .paging-toggle:not(.is-enabled) .state-icon-off {
+#filters .paging-toggle.is-enabled .state-icon-on, #filters .paging-toggle:not(.is-enabled) .state-icon-off {
   display: block !important;
 }
 
-/* Give the ON badge a little more right-side clearance inside the narrow pill. */
-#filters .paging-toggle.is-enabled .paging-toggle-state,
-#filters .paging-toggle.is-enabled .slim-view-toggle-state {
+
+#filters .paging-toggle.is-enabled .paging-toggle-state, #filters .paging-toggle.is-enabled .slim-view-toggle-state {
   right: 6px !important;
   left: auto !important;
 }
 
-/* Final state endpoints: preserve the working OFF position; inset only ON. */
-#filters .paging-toggle:not(.is-enabled) .paging-toggle-state,
-#filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+
+#filters .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   left: 3px !important;
   right: auto !important;
 }
-#filters .paging-toggle.is-enabled .paging-toggle-state,
-#filters .paging-toggle.is-enabled .slim-view-toggle-state {
+#filters .paging-toggle.is-enabled .paging-toggle-state, #filters .paging-toggle.is-enabled .slim-view-toggle-state {
   left: auto !important;
   right: 9px !important;
 }
 
-/* Fine-tune the two end positions and reserve non-overlapping space for each icon. */
+
 #filters .paging-toggle.is-enabled .arrange-switch-label {
   padding-left: 9px !important;
   padding-right: 40px !important;
@@ -9612,37 +9040,31 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   padding-left: 40px !important;
   padding-right: 9px !important;
 }
-#filters .paging-toggle.is-enabled .paging-toggle-state,
-#filters .paging-toggle.is-enabled .slim-view-toggle-state {
+#filters .paging-toggle.is-enabled .paging-toggle-state, #filters .paging-toggle.is-enabled .slim-view-toggle-state {
   right: 2px !important;
   left: auto !important;
 }
-#filters .paging-toggle:not(.is-enabled) .paging-toggle-state,
-#filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+#filters .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
   left: 2px !important;
   right: auto !important;
 }
 
-/* Keep language and theme selectors above the expanded search pill. */
-#filters .game-menu-controls #languagePickerWrap,
-#filters .game-menu-controls #themePickerWrap {
+
+#filters .game-menu-controls #languagePickerWrap, #filters .game-menu-controls #themePickerWrap {
   position: relative !important;
   z-index: 8 !important;
   isolation: isolate;
 }
-#filters .game-menu-controls #languagePickerTrigger,
-#filters .game-menu-controls #themePickerTrigger {
+#filters .game-menu-controls #languagePickerTrigger, #filters .game-menu-controls #themePickerTrigger {
   position: relative !important;
   z-index: 9 !important;
 }
-#filters .game-menu-controls #languagePickerMenu,
-#filters .game-menu-controls #themePickerMenu {
+#filters .game-menu-controls #languagePickerMenu, #filters .game-menu-controls #themePickerMenu {
   position: absolute !important;
   z-index: 20 !important;
 }
 
-/* Expanded search should span the search launcher plus the two toggle slots only.
-   Keep the language and theme selectors outside its painted background. */
+
 @media (min-width: 701px) {
   #filters .game-menu-controls.search-active .catalog-search-wrap::before {
     width: 200px !important;
@@ -9654,7 +9076,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Mobile menu toggles use the same compact width and geometry as desktop. */
+
 @media (max-width: 700px) {
   #filters #mobileGameMenuTools .paging-toggle.arrange-switch {
     width: 70px !important;
@@ -9679,25 +9101,22 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .arrange-switch-label {
     padding: 0 9px 0 40px !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state,
-  #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle .slim-view-toggle-state {
     top: 3px !important;
     width: 32px !important;
     height: 32px !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle.is-enabled .paging-toggle-state,
-  #filters #mobileGameMenuTools .paging-toggle.is-enabled .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle.is-enabled .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle.is-enabled .slim-view-toggle-state {
     left: auto !important;
     right: 2px !important;
   }
-  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state,
-  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
+  #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .paging-toggle-state, #filters #mobileGameMenuTools .paging-toggle:not(.is-enabled) .slim-view-toggle-state {
     left: 2px !important;
     right: auto !important;
   }
 }
 
-/* Mobile drawer: compact horizontal switch pills, not circular icon buttons. */
+
 @media (max-width: 700px) {
   #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch {
     display: inline-flex !important;
@@ -9736,8 +9155,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
     height: 22px !important;
     flex: 0 0 22px !important;
   }
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch .paging-toggle-state,
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch .slim-view-toggle-state {
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch .paging-toggle-state, #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch .slim-view-toggle-state {
     position: absolute !important;
     top: 3px !important;
     width: 32px !important;
@@ -9749,19 +9167,17 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
     justify-content: center !important;
     transform: none !important;
   }
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch.is-enabled .paging-toggle-state,
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch.is-enabled .slim-view-toggle-state {
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch.is-enabled .paging-toggle-state, #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch.is-enabled .slim-view-toggle-state {
     left: auto !important;
     right: 2px !important;
   }
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch:not(.is-enabled) .paging-toggle-state,
-  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch:not(.is-enabled) .slim-view-toggle-state {
+  #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch:not(.is-enabled) .paging-toggle-state, #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch:not(.is-enabled) .slim-view-toggle-state {
     left: 2px !important;
     right: auto !important;
   }
 }
 
-/* Mobile drawer: both switches span the same full width as the search field. */
+
 @media (max-width: 700px) {
   #games #filters #mobileGameMenuTools button.paging-toggle.arrange-switch {
     display: inline-flex !important;
@@ -9777,9 +9193,8 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Unified glowing outline for both custom dropdowns, desktop and mobile. */
-.language-picker-wrap,
-.theme-picker-wrap {
+
+.language-picker-wrap, .theme-picker-wrap {
   border: 1px solid color-mix(in srgb, var(--theme-accent) 58%, var(--theme-line)) !important;
   box-shadow:
     inset 0 1px 0 #ffffff12,
@@ -9787,18 +9202,14 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
     0 0 0 1px color-mix(in srgb, var(--theme-accent) 10%, transparent) !important;
   transition: border-color 160ms ease, box-shadow 160ms ease, background 160ms ease !important;
 }
-.language-picker-wrap:hover,
-.theme-picker-wrap:hover,
-.language-picker-wrap.is-open,
-.theme-picker-wrap.is-open {
+.language-picker-wrap:hover, .theme-picker-wrap:hover, .language-picker-wrap.is-open, .theme-picker-wrap.is-open {
   border-color: color-mix(in srgb, var(--theme-accent) 82%, #ffffff) !important;
   box-shadow:
     inset 0 1px 0 #ffffff18,
     0 0 10px color-mix(in srgb, var(--theme-accent) 28%, transparent),
     0 0 0 1px color-mix(in srgb, var(--theme-accent) 18%, transparent) !important;
 }
-.language-picker-wrap:focus-within,
-.theme-picker-wrap:focus-within {
+.language-picker-wrap:focus-within, .theme-picker-wrap:focus-within {
   border-color: var(--theme-accent) !important;
   box-shadow:
     inset 0 1px 0 #ffffff18,
@@ -9806,8 +9217,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
     0 0 0 2px color-mix(in srgb, var(--theme-accent) 20%, transparent) !important;
 }
 @media (max-width: 700px) {
-  #mobileGameMenuTools .language-picker-wrap,
-  #mobileGameMenuTools .theme-picker-wrap {
+  #mobileGameMenuTools .language-picker-wrap, #mobileGameMenuTools .theme-picker-wrap {
     border: 1px solid color-mix(in srgb, var(--theme-accent) 58%, var(--theme-line)) !important;
     box-shadow:
       inset 0 1px 0 #ffffff12,
@@ -9816,116 +9226,41 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Open dropdowns must stack above neighboring controls, including each other. */
-#filters .game-menu-controls .language-picker-wrap.is-open,
-#filters .game-menu-controls .theme-picker-wrap.is-open,
-#mobileGameMenuTools .language-picker-wrap.is-open,
-#mobileGameMenuTools .theme-picker-wrap.is-open {
+
+#filters .game-menu-controls .language-picker-wrap.is-open, #filters .game-menu-controls .theme-picker-wrap.is-open, #mobileGameMenuTools .language-picker-wrap.is-open, #mobileGameMenuTools .theme-picker-wrap.is-open {
   position: relative !important;
   z-index: 1400 !important;
 }
-#filters .game-menu-controls .language-picker-menu,
-#filters .game-menu-controls .theme-picker-menu,
-#mobileGameMenuTools .language-picker-menu,
-#mobileGameMenuTools .theme-picker-menu {
+#filters .game-menu-controls .language-picker-menu, #filters .game-menu-controls .theme-picker-menu, #mobileGameMenuTools .language-picker-menu, #mobileGameMenuTools .theme-picker-menu {
   z-index: 1401 !important;
 }
 
-/* Mobile dropdown stacking: elevate the entire open selector above its sibling row. */
+
 @media (max-width: 700px) {
   #filters #mobileGameMenuTools {
     position: absolute !important;
     isolation: isolate !important;
   }
-  #filters #mobileGameMenuTools .language-picker-wrap,
-  #filters #mobileGameMenuTools .theme-picker-wrap {
+  #filters #mobileGameMenuTools .language-picker-wrap, #filters #mobileGameMenuTools .theme-picker-wrap {
     position: relative !important;
     z-index: 1 !important;
     overflow: visible !important;
   }
-  #filters #mobileGameMenuTools .language-picker-wrap.is-open,
-  #filters #mobileGameMenuTools .theme-picker-wrap.is-open {
+  #filters #mobileGameMenuTools .language-picker-wrap.is-open, #filters #mobileGameMenuTools .theme-picker-wrap.is-open {
     z-index: 10000 !important;
   }
-  #filters #mobileGameMenuTools .language-picker-menu,
-  #filters #mobileGameMenuTools .theme-picker-menu {
+  #filters #mobileGameMenuTools .language-picker-menu, #filters #mobileGameMenuTools .theme-picker-menu {
     position: absolute !important;
     z-index: 10001 !important;
     isolation: isolate !important;
   }
 }
-
-/* Compact win banner: show only the prize and close control. */
-.win-message-inline {
-  display: inline-flex !important;
-  flex: 0 0 auto !important;
-  width: fit-content !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  min-height: 0 !important;
-  gap: 8px !important;
-  flex-wrap: nowrap !important;
-  align-items: center !important;
-  justify-content: center !important;
-  margin-left: 10px !important;
-  padding: 6px 8px !important;
-}
-.win-message-inline .win-description {
-  display: none !important;
-}
-.win-message-inline .win-prize {
-  margin: 0 !important;
-}
-.win-message-inline #winMessageInlineClose {
-  flex: 0 0 39px !important;
-  width: 39px !important;
-  min-width: 39px !important;
-  height: 39px !important;
-}
 @media (max-width: 700px) {
-  .win-message-inline {
-    margin-left: 0 !important;
-  }
-}
-
-/* Preserve the hidden state: the compact display rule must never reveal an inactive win banner. */
-.win-message-inline[hidden] {
-  display: none !important;
-}
-
-/* Match the win banner's glow to the winning marker color from win_types.json. */
-.win-message-inline {
-  border-color: color-mix(in srgb, var(--win-glow-color, #ffc45e) 88%, #ffffff) !important;
-  background:
-    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--win-glow-color, #ffc45e) 24%, transparent), transparent 76%),
-    linear-gradient(135deg, color-mix(in srgb, var(--win-glow-color, #ffc45e) 13%, #20132a), #20132a 75%) !important;
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--win-glow-color, #ffc45e) 30%, transparent),
-    0 0 24px color-mix(in srgb, var(--win-glow-color, #ffc45e) 58%, transparent),
-    inset 0 0 18px color-mix(in srgb, var(--win-glow-color, #ffc45e) 14%, transparent) !important;
-  animation: winInlineColorPulse 1.7s ease-in-out infinite alternate !important;
-}
-@keyframes winInlineColorPulse {
-  from {
-    box-shadow:
-      0 0 0 2px color-mix(in srgb, var(--win-glow-color, #ffc45e) 26%, transparent),
-      0 0 18px color-mix(in srgb, var(--win-glow-color, #ffc45e) 44%, transparent),
-      inset 0 0 12px color-mix(in srgb, var(--win-glow-color, #ffc45e) 10%, transparent);
-  }
-  to {
-    box-shadow:
-      0 0 0 3px color-mix(in srgb, var(--win-glow-color, #ffc45e) 52%, transparent),
-      0 0 32px color-mix(in srgb, var(--win-glow-color, #ffc45e) 78%, transparent),
-      inset 0 0 22px color-mix(in srgb, var(--win-glow-color, #ffc45e) 20%, transparent);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .win-message-inline {
-    animation: none !important;
-  }
 }
 
-/* Icon-only catalog tabs: All games, New games, and Favourites. */
+
 #filters .mobile-menu-navigation > .filter {
   display: inline-flex !important;
   align-items: center !important;
@@ -9971,7 +9306,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Give each icon-only catalog tab its own subtle surface and clear separation. */
+
 @media (min-width: 701px) {
   #filters .mobile-menu-navigation {
     display: inline-flex !important;
@@ -10020,7 +9355,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Match the fixed mobile selected-tab title to the individual catalog tab controls. */
+
 @media (max-width: 700px) {
   #games > .selected-game-tab-title {
     left: 12px !important;
@@ -10046,7 +9381,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Mobile selected-tab header displays the active tab's icon, not its text label. */
+
 @media (max-width: 700px) {
   #games > .selected-game-tab-title .selected-game-tab-icon {
     display: block !important;
@@ -10061,35 +9396,21 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Burger/menu trigger: remove every border and border-like outline in all states. */
-#filters .mobile-tools-menu-button,
-#filters .mobile-tools-menu-button:hover,
-#filters .mobile-tools-menu-button:focus,
-#filters .mobile-tools-menu-button:focus-visible,
-#filters .mobile-tools-menu-button:active,
-#filters .mobile-tools-menu-button[aria-expanded="true"],
-#games #filters .mobile-tools-menu-button,
-#games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+
+#filters .mobile-tools-menu-button, #filters .mobile-tools-menu-button:hover, #filters .mobile-tools-menu-button:focus, #filters .mobile-tools-menu-button:focus-visible, #filters .mobile-tools-menu-button:active, #filters .mobile-tools-menu-button[aria-expanded="true"], #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
 }
 
-/* Burger menu trigger: show only the three-bar icon, with no button surface. */
-#filters .mobile-tools-menu-button,
-#filters .mobile-tools-menu-button:hover,
-#filters .mobile-tools-menu-button:focus,
-#filters .mobile-tools-menu-button:focus-visible,
-#filters .mobile-tools-menu-button:active,
-#filters .mobile-tools-menu-button[aria-expanded="true"],
-#games #filters .mobile-tools-menu-button,
-#games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+
+#filters .mobile-tools-menu-button, #filters .mobile-tools-menu-button:hover, #filters .mobile-tools-menu-button:focus, #filters .mobile-tools-menu-button:focus-visible, #filters .mobile-tools-menu-button:active, #filters .mobile-tools-menu-button[aria-expanded="true"], #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
   background: transparent !important;
   background-color: transparent !important;
   box-shadow: none !important;
 }
 
-/* Mobile Slim View: give each compact card a little more vertical height. */
+
 @media (max-width: 700px) {
   body.slim-view #gameGrid.games .game {
     height: 70px !important;
@@ -10098,7 +9419,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
   }
 }
 
-/* Mobile selected-tab title: keep the icon and count, remove the surrounding surface. */
+
 @media (max-width: 700px) {
   #games > .selected-game-tab-title {
     border: 0 !important;
@@ -10112,8 +9433,7 @@ body[data-theme="light"] #gameGrid .game-config-meta .rtp-value {
 }
 
 
-/* Slim cards: artwork | favorite/compare controls | full-width game details.
-   The removed Play button must not leave an empty action column on the right. */
+
 body.slim-view #gameGrid.games .game {
   grid-template-columns: minmax(92px, 31%) 52px minmax(0, 1fr) !important;
 }
@@ -10132,8 +9452,7 @@ body.slim-view #gameGrid.games .game-actions-rail {
   gap: 7px !important;
   padding: 0 !important;
 }
-body.slim-view #gameGrid.games .game-actions-rail .heart,
-body.slim-view #gameGrid.games .game-actions-rail .compare-pin {
+body.slim-view #gameGrid.games .game-actions-rail .heart, body.slim-view #gameGrid.games .game-actions-rail .compare-pin {
   width: 30px !important;
   height: 30px !important;
   min-width: 30px !important;
@@ -10141,8 +9460,7 @@ body.slim-view #gameGrid.games .game-actions-rail .compare-pin {
   font-size: 15px !important;
 }
 
-/* Keep the new-window action out of the stacked favorite/compare rail.
-   Pin it to the card's bottom-right corner so it remains visible on short cards. */
+
 body.slim-view #gameGrid.games .game {
   position: relative !important;
 }
@@ -10159,14 +9477,12 @@ body.slim-view #gameGrid.games .game-actions-rail .open-game-new-window {
   font-size: 14px !important;
 }
 
-/* At the narrow breakpoint cards are only 70px tall, so compact all three
-   vertically stacked actions to keep every control fully inside the card. */
+
 @media (max-width: 700px) {
   body.slim-view #gameGrid.games .game-actions-rail {
     gap: 1px !important;
   }
-  body.slim-view #gameGrid.games .game-actions-rail .heart,
-  body.slim-view #gameGrid.games .game-actions-rail .compare-pin {
+  body.slim-view #gameGrid.games .game-actions-rail .heart, body.slim-view #gameGrid.games .game-actions-rail .compare-pin {
     width: 22px !important;
     height: 22px !important;
     min-width: 22px !important;
@@ -10193,9 +9509,7 @@ body.slim-view #gameGrid.games .game-info {
   padding: 6px 10px 6px 8px !important;
   overflow: hidden !important;
 }
-body.slim-view #gameGrid.games .game-info > .game-title,
-body.slim-view #gameGrid.games .game-info > .game-meta,
-body.slim-view #gameGrid.games .game-info > .game-config-meta {
+body.slim-view #gameGrid.games .game-info > .game-title, body.slim-view #gameGrid.games .game-info > .game-meta, body.slim-view #gameGrid.games .game-info > .game-config-meta {
   grid-column: 1 !important;
   width: auto !important;
   min-width: 0 !important;
@@ -10217,7 +9531,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   }
 }
 
-/* Per-game modal views: Demo plus the optional container-label destinations. */
+
 #gameWorkspace .game-modal-tabs {
   display: flex;
   flex: 0 0 auto;
@@ -10276,7 +9590,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   #gameWorkspace .game-modal-tab { padding: 8px 10px; font-size: 11px; }
 }
 
-/* Keep the modal tab strip and content visible in the launched-game layout. */
+
 #gameWorkspace .game-modal.launching-game > .game-modal-tabs {
   display: flex !important;
   flex: 0 0 auto !important;
@@ -10304,12 +9618,11 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 #gameWorkspace .game-modal.launching-game .game-modal-content > .game-modal-panel[hidden] {
   display: none !important;
 }
-#gameWorkspace .game-modal.launching-game.modal-collapsed > .game-modal-tabs,
-#gameWorkspace .game-modal.launching-game.modal-collapsed > .game-modal-content {
+#gameWorkspace .game-modal.launching-game.modal-collapsed > .game-modal-tabs, #gameWorkspace .game-modal.launching-game.modal-collapsed > .game-modal-content {
   display: none !important;
 }
 
-/* Game view tabs sit inline in the modal title bar. */
+
 #gameWorkspace .game-modal.launching-game > .window-bar {
   display: flex !important;
   align-items: center !important;
@@ -10356,7 +9669,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   #gameWorkspace .game-modal.launching-game .game-modal-tab { padding: 0 8px; font-size: 10px; }
 }
 
-/* Refine titlebar tabs: remove the top accent and separate each tab clearly. */
+
 #gameWorkspace .game-modal.launching-game .game-modal-tab {
   position: relative;
   border: 0 !important;
@@ -10381,7 +9694,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   #gameWorkspace .game-modal.launching-game .game-modal-tab { padding: 0 10px !important; }
 }
 
-/* Small per-tab action opens that view in its own workspace window. */
+
 #gameWorkspace .game-modal.launching-game .game-modal-tab-item {
   display: inline-flex;
   flex: 0 0 auto;
@@ -10419,8 +9732,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   cursor: pointer;
   transition: color .15s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
 }
-#gameWorkspace .game-modal.launching-game .game-modal-tab-open:hover,
-#gameWorkspace .game-modal.launching-game .game-modal-tab-open:focus-visible {
+#gameWorkspace .game-modal.launching-game .game-modal-tab-open:hover, #gameWorkspace .game-modal.launching-game .game-modal-tab-open:focus-visible {
   color: var(--accent, #ffc45e);
   background: rgba(255,196,94,.10);
   border-color: rgba(255,196,94,.35);
@@ -10433,7 +9745,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-/* Per-tab reload action in game modal titlebars. */
+
 #gameWorkspace .game-modal.launching-game .game-modal-tab-reload {
   display: inline-flex;
   align-items: center;
@@ -10454,8 +9766,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   cursor: pointer;
   transition: color .15s ease, background .15s ease, border-color .15s ease, opacity .15s ease;
 }
-#gameWorkspace .game-modal.launching-game .game-modal-tab-reload:hover,
-#gameWorkspace .game-modal.launching-game .game-modal-tab-reload:focus-visible {
+#gameWorkspace .game-modal.launching-game .game-modal-tab-reload:hover, #gameWorkspace .game-modal.launching-game .game-modal-tab-reload:focus-visible {
   color: var(--accent, #ffc45e);
   background: rgba(255,196,94,.10);
   border-color: rgba(255,196,94,.35);
@@ -10472,7 +9783,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-/* Mobile catalog drawer: mirror the existing right-side drawer to the left. */
+
 @media (max-width: 700px) {
   #games #filters #mobileGameMenuTools {
     left: 0 !important;
@@ -10485,8 +9796,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
   #games #filters.mobile-tools-open #mobileGameMenuTools {
     transform: translateX(0) !important;
   }
-  #games #filters .mobile-tools-menu-button,
-  #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button {
+  #games #filters .mobile-tools-menu-button, #games #filters:not(.mobile-tools-open) .mobile-tools-menu-button {
     left: 0 !important;
     right: auto !important;
     border-left: 0 !important;
@@ -10509,14 +9819,9 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-/* Mobile menu trigger stays viewport-fixed above the left drawer, without a frame. */
+
 @media (max-width: 700px) {
-  #games #filters .mobile-tools-menu-button,
-  #games #filters .mobile-tools-menu-button:hover,
-  #games #filters .mobile-tools-menu-button:focus,
-  #games #filters .mobile-tools-menu-button:focus-visible,
-  #games #filters .mobile-tools-menu-button:active,
-  #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters .mobile-tools-menu-button, #games #filters .mobile-tools-menu-button:hover, #games #filters .mobile-tools-menu-button:focus, #games #filters .mobile-tools-menu-button:focus-visible, #games #filters .mobile-tools-menu-button:active, #games #filters .mobile-tools-menu-button[aria-expanded="true"] {
     position: fixed !important;
     z-index: 1105 !important;
     top: 0 !important;
@@ -10529,25 +9834,15 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
     background: transparent !important;
     transition: left .26s ease, color .18s ease !important;
   }
-  #games #filters.mobile-tools-open .mobile-tools-menu-button,
-  #games #filters.mobile-tools-open .mobile-tools-menu-button:hover,
-  #games #filters.mobile-tools-open .mobile-tools-menu-button:focus,
-  #games #filters.mobile-tools-open .mobile-tools-menu-button:focus-visible,
-  #games #filters.mobile-tools-open .mobile-tools-menu-button:active,
-  #games #filters.mobile-tools-open .mobile-tools-menu-button[aria-expanded="true"] {
+  #games #filters.mobile-tools-open .mobile-tools-menu-button, #games #filters.mobile-tools-open .mobile-tools-menu-button:hover, #games #filters.mobile-tools-open .mobile-tools-menu-button:focus, #games #filters.mobile-tools-open .mobile-tools-menu-button:focus-visible, #games #filters.mobile-tools-open .mobile-tools-menu-button:active, #games #filters.mobile-tools-open .mobile-tools-menu-button[aria-expanded="true"] {
     left: min(320px,86vw) !important;
   }
 }
 
 
-/* Final mobile burger reset: no visible button frame or pseudo-element decoration. */
+
 @media (max-width: 700px) {
-  #games #filters button#mobileToolsMenuButton,
-  #games #filters button#mobileToolsMenuButton:hover,
-  #games #filters button#mobileToolsMenuButton:focus,
-  #games #filters button#mobileToolsMenuButton:focus-visible,
-  #games #filters button#mobileToolsMenuButton:active,
-  #games #filters button#mobileToolsMenuButton[aria-expanded] {
+  #games #filters button#mobileToolsMenuButton, #games #filters button#mobileToolsMenuButton:hover, #games #filters button#mobileToolsMenuButton:focus, #games #filters button#mobileToolsMenuButton:focus-visible, #games #filters button#mobileToolsMenuButton:active, #games #filters button#mobileToolsMenuButton[aria-expanded] {
     position: fixed !important;
     z-index: 12000 !important;
     top: 0 !important;
@@ -10562,8 +9857,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
     -webkit-appearance: none !important;
     appearance: none !important;
   }
-  #games #filters button#mobileToolsMenuButton::before,
-  #games #filters button#mobileToolsMenuButton::after {
+  #games #filters button#mobileToolsMenuButton::before, #games #filters button#mobileToolsMenuButton::after {
     content: none !important;
     display: none !important;
     border: 0 !important;
@@ -10575,10 +9869,9 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-/* Keep the mobile burger anchored to the viewport's left edge in both drawer states. */
+
 @media (max-width: 700px) {
-  #games #filters button#mobileToolsMenuButton,
-  #games #filters.mobile-tools-open button#mobileToolsMenuButton {
+  #games #filters button#mobileToolsMenuButton, #games #filters.mobile-tools-open button#mobileToolsMenuButton {
     position: fixed !important;
     top: 0 !important;
     left: 0 !important;
@@ -10589,7 +9882,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-/* Empty slots at the end of the catalog keep the final grid row visually complete. */
+
 #gameGrid .coming-soon-card {
   display: grid !important;
   place-items: center !important;
@@ -10628,7 +9921,7 @@ body.slim-view #gameGrid.games .game-info > .game-config-meta {
 }
 
 
-/* Empty slots at the end of an incomplete catalog row. */
+
 #gameGrid .coming-soon-card {
   position: relative;
   display: grid !important;
@@ -10680,7 +9973,7 @@ body.slim-view #gameGrid .coming-soon-card {
 }
 
 
-/* Coming Soon cards use the same visual structure and theme treatment as game cards. */
+
 #gameGrid .coming-soon-card {
   display: flex !important;
   flex-direction: column;
@@ -10694,9 +9987,6 @@ body.slim-view #gameGrid .coming-soon-card {
   background: var(--theme-panel,#14131e) !important;
   box-shadow: 0 8px 24px #0002;
   opacity: .78;
-}
-#gameGrid .coming-soon-card .game-color-rail {
-  opacity: .7;
 }
 #gameGrid .coming-soon-card .coming-soon-art {
   display: grid;
@@ -10773,7 +10063,7 @@ body.slim-view #gameGrid .coming-soon-card .coming-soon-info {
 }
 
 
-/* Correct Coming Soon geometry: mirror the normal game card's stacked layout. */
+
 #gameGrid.games .game.coming-soon-card {
   display: block !important;
   position: relative !important;
@@ -10878,7 +10168,7 @@ body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-info {
 }
 
 
-/* Fill the complete game-details area so Coming Soon cards have no empty footer strip. */
+
 #gameGrid.games .game.coming-soon-card > .coming-soon-info {
   box-sizing: border-box !important;
   min-height: 97px !important;
@@ -10898,7 +10188,7 @@ body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-info {
 }
 
 
-/* Slim Coming Soon cards mirror the real three-column card: art, action rail, info. */
+
 body.slim-view #gameGrid.games .game.coming-soon-card {
   display: grid !important;
   grid-template-columns: minmax(92px,31%) 52px minmax(0,1fr) !important;
