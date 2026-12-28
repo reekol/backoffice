@@ -1,6 +1,7 @@
 package gamecatalog
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/json"
 	"fmt"
@@ -162,13 +163,13 @@ func FrontendGame(r *web.Request) *web.Response {
 	return frontendError(http.StatusNotFound, "game not found")
 }
 
-func fetchGameLaunchURL(r *web.Request, endpoint string) (string, error) {
+func fetchGameLaunchURL(ctx context.Context, endpoint string) (string, error) {
 	endpointURL, err := url.Parse(strings.TrimSpace(endpoint))
 	if err != nil || (endpointURL.Scheme != "http" && endpointURL.Scheme != "https") || endpointURL.Host == "" || endpointURL.User != nil {
 		return "", fmt.Errorf("invalid game demo endpoint")
 	}
 
-	request, err := http.NewRequestWithContext(r, http.MethodGet, endpointURL.String(), nil)
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, endpointURL.String(), nil)
 	if err != nil {
 		return "", fmt.Errorf("create game demo request: %w", err)
 	}
