@@ -197,18 +197,90 @@
         let enabled = false;
         try { enabled = localStorage.getItem(key) === "true"; } catch (_) {}
 
-        const wrapper = document.createElement("label");
+        if (!document.getElementById("admin-live-update-switch-style")) {
+            const style = document.createElement("style");
+            style.id = "admin-live-update-switch-style";
+            style.textContent = `
+                .admin-live-update-switch {
+                    position: fixed;
+                    right: 24px;
+                    bottom: 24px;
+                    z-index: 10000;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 10px;
+                    padding: 10px 13px;
+                    border: 1px solid var(--color-line, #343a46);
+                    border-radius: 999px;
+                    background: var(--color-surface, #171b24);
+                    color: var(--color-ink, #e5e7eb);
+                    box-shadow: 0 5px 18px #00000030;
+                    font: 500 13px/1 system-ui, sans-serif;
+                    cursor: pointer;
+                    transition: border-color .18s ease, box-shadow .18s ease;
+                }
+                .admin-live-update-switch:hover {
+                    border-color: var(--color-accent, #7185ff);
+                    box-shadow: 0 6px 22px #00000040;
+                }
+                .admin-live-update-switch:focus-visible {
+                    outline: 2px solid var(--color-accent, #7185ff);
+                    outline-offset: 3px;
+                }
+                .admin-live-update-track {
+                    position: relative;
+                    width: 34px;
+                    height: 20px;
+                    flex: 0 0 34px;
+                    border-radius: 999px;
+                    background: var(--color-line-strong, #596170);
+                    transition: background .18s ease;
+                }
+                .admin-live-update-thumb {
+                    position: absolute;
+                    top: 3px;
+                    left: 3px;
+                    width: 14px;
+                    height: 14px;
+                    border-radius: 50%;
+                    background: white;
+                    box-shadow: 0 1px 3px #00000040;
+                    transition: transform .18s ease;
+                }
+                .admin-live-update-switch[aria-checked="true"] .admin-live-update-track {
+                    background: var(--color-accent, #6478f5);
+                }
+                .admin-live-update-switch[aria-checked="true"] .admin-live-update-thumb {
+                    transform: translateX(14px);
+                }
+                @media (prefers-reduced-motion: reduce) {
+                    .admin-live-update-switch, .admin-live-update-track, .admin-live-update-thumb {
+                        transition: none;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+
+        const wrapper = document.createElement("button");
+        wrapper.type = "button";
+        wrapper.className = "admin-live-update-switch";
         wrapper.dataset.resource = resource;
-        wrapper.style.cssText = "position:fixed;top:76px;right:24px;z-index:10000;display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--color-line, #d1d5db);border-radius:8px;background:var(--color-surface, #fff);color:var(--color-ink, #111827);font:500 13px/1.2 system-ui,sans-serif;box-shadow:0 2px 8px #00000012;cursor:pointer;";
-        const checkbox = document.createElement("input");
-        checkbox.type = "checkbox";
-        checkbox.checked = enabled;
-        checkbox.style.cssText = "accent-color:var(--color-accent, #2563eb);";
+        wrapper.setAttribute("role", "switch");
+        wrapper.setAttribute("aria-label", "Live updates");
+        wrapper.setAttribute("aria-checked", String(enabled));
+        const track = document.createElement("span");
+        track.className = "admin-live-update-track";
+        track.setAttribute("aria-hidden", "true");
+        const thumb = document.createElement("span");
+        thumb.className = "admin-live-update-thumb";
+        track.appendChild(thumb);
         const label = document.createElement("span");
-        label.textContent = "Live update";
-        wrapper.append(checkbox, label);
-        checkbox.addEventListener("change", () => {
-            enabled = checkbox.checked;
+        label.textContent = "Live updates";
+        wrapper.append(track, label);
+        wrapper.addEventListener("click", () => {
+            enabled = !enabled;
+            wrapper.setAttribute("aria-checked", String(enabled));
             try { localStorage.setItem(key, String(enabled)); } catch (_) {}
             if (enabled) startLiveUpdates(resource);
             else stopLiveUpdates();
