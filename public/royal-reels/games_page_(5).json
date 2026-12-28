@@ -1,0 +1,195 @@
+[
+  {
+    "name": "RunawayBride",
+    "stars": "★★★★☆",
+    "tags": [
+      "new"
+    ],
+    "descr": "Ways to win · Ocean",
+    "badge": "NEW",
+    "symbol": "🐬",
+    "colors": {
+      "--c1": "#155879",
+      "--c2": "#0b1528",
+      "--glow": "#57c9ff66"
+    },
+    "markerColorName": "Amber",
+    "markerColor": "#ffc45e",
+    "id": "STq6Yp2I",
+    "launch_url": "/g:STq6Yp2I",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/RunawayBride/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "RussianRoulette",
+    "stars": "★★★★☆",
+    "tags": [
+      "new"
+    ],
+    "descr": "Ways to win · Ocean",
+    "badge": "NEW",
+    "symbol": "🐬",
+    "colors": {
+      "--c1": "#155879",
+      "--c2": "#0b1528",
+      "--glow": "#57c9ff66"
+    },
+    "markerColorName": "Amber",
+    "markerColor": "#ffc45e",
+    "id": "XB0i7aJr",
+    "launch_url": "/g:XB0i7aJr",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/RussianRoulette/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "Samurai",
+    "stars": "★★★★★",
+    "tags": [
+      "new",
+      "popular"
+    ],
+    "descr": "20 paylines · Ocean",
+    "badge": "NEW",
+    "symbol": "🌊",
+    "colors": {
+      "--c1": "#16495a",
+      "--c2": "#10152c",
+      "--glow": "#5df3e555"
+    },
+    "markerColorName": "Sapphire",
+    "markerColor": "#35b7ff",
+    "id": "TUcaPOYQ",
+    "launch_url": "/g:TUcaPOYQ",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/Samurai/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "SpaceAdventure",
+    "stars": "★★★★★",
+    "tags": [
+      "new",
+      "popular"
+    ],
+    "descr": "20 paylines · Ocean",
+    "badge": "NEW",
+    "symbol": "🌊",
+    "colors": {
+      "--c1": "#16495a",
+      "--c2": "#10152c",
+      "--glow": "#5df3e555"
+    },
+    "markerColorName": "Sapphire",
+    "markerColor": "#35b7ff",
+    "id": "FlHxdCpJ",
+    "launch_url": "/g:FlHxdCpJ",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/SpaceAdventure/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "SpaceEntropy",
+    "stars": "★★★★★",
+    "tags": [
+      "new"
+    ],
+    "descr": "Bonus rounds · Cosmic",
+    "badge": "NEW",
+    "symbol": "🎡",
+    "colors": {
+      "--c1": "#49316e",
+      "--c2": "#15102a",
+      "--glow": "#f28dff66"
+    },
+    "markerColorName": "Emerald",
+    "markerColor": "#42d99a",
+    "id": "TdFNOwAN",
+    "launch_url": "/g:TdFNOwAN",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/SpaceEntropy/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "SpaceMan",
+    "stars": "★★★★★",
+    "tags": [
+      "new"
+    ],
+    "descr": "Bonus rounds · Cosmic",
+    "badge": "NEW",
+    "symbol": "🎡",
+    "colors": {
+      "--c1": "#49316e",
+      "--c2": "#15102a",
+      "--glow": "#f28dff66"
+    },
+    "markerColorName": "Emerald",
+    "markerColor": "#42d99a",
+    "id": "uesoHfhL",
+    "launch_url": "/g:uesoHfhL",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/SpaceMan/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "StarwayToHeaven",
+    "stars": "★★★★★",
+    "tags": [
+      "popular",
+      "jackpot"
+    ],
+    "descr": "5 reels · Fantasy",
+    "badge": "HOT",
+    "symbol": "🐉",
+    "colors": {
+      "--c1": "#4d1c5e",
+      "--c2": "#130d29",
+      "--glow": "#f8a52e66"
+    },
+    "markerColorName": "Sapphire",
+    "markerColor": "#35b7ff",
+    "id": "UcAq9eli",
+    "launch_url": "/g:UcAq9eli",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/StarwayToHeaven/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "StormForge",
+    "stars": "★★★★★",
+    "tags": [
+      "popular",
+      "jackpot"
+    ],
+    "descr": "5 reels · Fantasy",
+    "badge": "HOT",
+    "symbol": "🐉",
+    "colors": {
+      "--c1": "#4d1c5e",
+      "--c2": "#130d29",
+      "--glow": "#f8a52e66"
+    },
+    "markerColorName": "Sapphire",
+    "markerColor": "#35b7ff",
+    "id": "DN4rFCg1",
+    "launch_url": "/g:DN4rFCg1",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/StormForge/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "SummerVibes",
+    "stars": "★★★★★",
+    "tags": [
+      "popular"
+    ],
+    "descr": "20 paylines · Ocean",
+    "badge": "",
+    "symbol": "🧜",
+    "colors": {
+      "--c1": "#164e65",
+      "--c2": "#10182b",
+      "--glow": "#5be5e366"
+    },
+    "markerColorName": "Sapphire",
+    "markerColor": "#35b7ff",
+    "id": "WHXVq1IF",
+    "launch_url": "/g:WHXVq1IF",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/SummerVibes/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  }
+]
