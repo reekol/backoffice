@@ -38,6 +38,7 @@ type item struct {
 	ReelsCount        int     `json:"reels_count"`
 	Mode              string  `json:"mode"`
 	RTP               float64 `json:"rtp"`
+	Running           bool    `json:"running"`
 }
 
 type frontendItem struct {
@@ -93,7 +94,7 @@ func gameCatalogLaunchURL(publicID string) string {
 
 // indexItems is the shared data source for both catalog response formats.
 func indexItems(r *web.Request) ([]item, error) {
-	games, err := model.Query[models.GameCatalog]().WhereEq("running", true).Get(r)
+	games, err := model.Query[models.GameCatalog]().Get(r)
 	if err != nil {
 		return nil, err
 	}
@@ -114,6 +115,7 @@ func indexItems(r *web.Request) ([]item, error) {
 			ReelsCount:        game.ReelsCount,
 			Mode:              game.Mode,
 			RTP:               game.RTP,
+			Running:           game.Running,
 		})
 	}
 
@@ -131,7 +133,13 @@ func Index(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	return web.JSON(games)
+	running := make([]item, 0, len(games))
+	for _, game := range games {
+		if game.Running {
+			running = append(running, game)
+		}
+	}
+	return web.JSON(running)
 }
 
 // FrontendGame renders the public game launch page.
@@ -152,6 +160,9 @@ func FrontendGame(r *web.Request) *web.Response {
 	for _, game := range games {
 		if game.PublicID != publicID {
 			continue
+		}
+		if !game.Running {
+			return frontendError(http.StatusNotFound, "game not found")
 		}
 		launchURL, err := fetchGameLaunchURL(r, game.IntegURLDemo)
 		if err != nil {
@@ -272,7 +283,7 @@ func IndexFrontend(r *web.Request) *web.Response {
 		games = append(games, frontendItem{
 			Name:                 record.Name,
 			Stars:                "★★★★★",
-			Tags:                 []string{"popular"},
+			Tags:                 frontendGameTags(record.Running),
 			Description:          record.Description,
 			Badge:                "",
 			Symbol:               "🎰",
@@ -280,7 +291,7 @@ func IndexFrontend(r *web.Request) *web.Response {
 			MarkerColorName:      "Amber",
 			MarkerColor:          "#ffc45e",
 			ID:                   record.PublicID,
-			LaunchURL:            gameCatalogLaunchURL(record.PublicID),
+			LaunchURL:            frontendGameLaunchURL(record.PublicID, record.Running),
 			ThumbnailURL:         record.Icon,
 			CatalogHref:          record.Href,
 			ConfigurationURL:     "",
@@ -338,6 +349,20 @@ func IndexFrontend(r *web.Request) *web.Response {
 		PageSize:   pageSize,
 		TotalPages: totalPages,
 	})
+}
+
+func frontendGameTags(running bool) []string {
+	if !running {
+		return []string{"maintenance"}
+	}
+	return []string{"popular"}
+}
+
+func frontendGameLaunchURL(publicID string, running bool) string {
+	if !running {
+		return ""
+	}
+	return gameCatalogLaunchURL(publicID)
 }
 
 func copyFrontendColors() map[string]string {
