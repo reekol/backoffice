@@ -117,7 +117,7 @@
             filter: catalogServerFilter,
             favorite_names: JSON.stringify([...favoriteGames])
         });
-        const response = await fetch('/casino-api/catalog?' + params.toString(), {
+        const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
             cache: 'no-store',
             credentials: 'same-origin'
         });
@@ -536,7 +536,7 @@
                     filter: 'all',
                     favorite_names: JSON.stringify([...favoriteGames])
                 });
-                const response = await fetch('/casino-api/catalog?' + params.toString(), {
+                const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
                     cache: 'no-store',
                     credentials: 'same-origin'
                 });
@@ -916,7 +916,7 @@
                 filter,
                 favorite_names: favoriteNames
             });
-            const response = await fetch('/casino-api/catalog?' + params.toString(), {
+            const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
                 cache: 'no-store',
                 credentials: 'same-origin'
             });
@@ -958,7 +958,7 @@
                                 filter: 'favorites',
                                 favorite_names: JSON.stringify([...favoriteGames])
                             });
-                            const response = await fetch('/casino-api/catalog?' + params.toString(), {
+                            const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
                                 cache: 'no-store',
                                 credentials: 'same-origin'
                             });
@@ -1100,7 +1100,7 @@
                 favorite_names: JSON.stringify([...favoriteGames]),
                 shuffle: '1'
             });
-            const response = await fetch('/casino-api/catalog?' + params.toString(), {
+            const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
                 cache: 'no-store',
                 credentials: 'same-origin'
             });
