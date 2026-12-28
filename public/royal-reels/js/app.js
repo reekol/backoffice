@@ -49,7 +49,7 @@
             document.getElementById('filters')?.classList.remove('mobile-tools-open');
         }
     });
-    // Load game JSON pages on demand; each page contains up to nine games.
+    // Load catalog pages on demand from the live casino catalog API.
     let gameData = [], winTypes;
     let catalogServerTotalPages = 1;
     let catalogServerTotal = 0;
@@ -1059,9 +1059,7 @@
     let randomMode = false;
     let randomCardIds = [];
     async function resolveRandomLayout(layout) {
-        // The selected random_*.json file is the complete source for this random layout.
-        // Do not load catalog pages here: Random must fetch only its selected layout JSON.
-        // The random files intentionally contain complete game objects and their winning arrangement.
+        // Random game selections are supplied by the live casino catalog API.
         return layout;
     }
     async function showRandomGames() {
