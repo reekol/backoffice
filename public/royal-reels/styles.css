@@ -10382,3 +10382,45 @@ body.slim-view #gameGrid.games .game.coming-soon-card .game-meta {
       color-mix(in srgb, var(--theme-panel, #171321) 70%, var(--thumbnail-accent) 30%),
       color-mix(in srgb, var(--theme-page, #100d18) 88%, var(--thumbnail-accent) 12%)) !important;
 }
+
+/* Coming Soon outer card surfaces use the exact background treatment of regular
+   game cards for the currently selected theme. */
+body[data-theme] #gameGrid.games .game.coming-soon-card {
+  background: var(--theme-panel) !important;
+  border-color: var(--theme-line) !important;
+}
+body[data-theme="dark"] #gameGrid.games .game.coming-soon-card {
+  background: linear-gradient(155deg,#191725,#111019) !important;
+  border-color: #ffffff13 !important;
+}
+body[data-theme="light"] #gameGrid.games .game.coming-soon-card {
+  background: linear-gradient(155deg,#fffefa,#f2ede4) !important;
+  border-color: #8d754b30 !important;
+  box-shadow: 0 8px 24px #3c2d1b0b !important;
+}
+body[data-theme="neon"] #gameGrid.games .game.coming-soon-card {
+  background: linear-gradient(150deg,#1b1030,#0d0a1a) !important;
+  border-color: #55f7ff35 !important;
+  box-shadow: 0 8px 26px #0006,0 0 16px #55f7ff08 !important;
+}
+body[data-theme="clear"] #gameGrid.games .game.coming-soon-card {
+  background: linear-gradient(145deg,#ffffff20,#d9ffff09) !important;
+  border-color: #b8fff244 !important;
+  box-shadow: inset 0 1px 0 #ffffff18,0 12px 28px #00161b35 !important;
+  backdrop-filter: blur(18px);
+}
+body[data-theme="granite"] #gameGrid.games .game.coming-soon-card {
+  background: linear-gradient(145deg,#30353b,#202328) !important;
+  border-color: #d5dbe02b !important;
+  box-shadow: 0 10px 26px #0004,inset 0 1px 0 #ffffff08 !important;
+}
+body[data-theme="sunset"] #gameGrid.games .game.coming-soon-card {
+  background: linear-gradient(150deg,#3a1d32,#241323) !important;
+  border-color: #ffb18d30 !important;
+  box-shadow: 0 10px 26px #13061055 !important;
+}
+body[data-theme="waterfall"] #gameGrid.games .game.coming-soon-card {
+  background: linear-gradient(150deg,#12384a,#0b2232) !important;
+  border-color: #8ee8ff2d !important;
+  box-shadow: 0 10px 26px #00121e66 !important;
+}
