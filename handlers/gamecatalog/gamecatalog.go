@@ -27,7 +27,7 @@ type item struct {
 	RTP         float64 `json:"rtp"`
 }
 
-// Index returns the currently running games discovered from Docker labels.
+// Index returns the currently running games from the GameCatalog model.
 func Index(r *web.Request) *web.Response {
 	games, err := model.Query[models.GameCatalog]().WhereEq("running", true).Get(r)
 	if err != nil {
