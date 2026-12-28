@@ -146,7 +146,7 @@
     let liveUpdateReloadTimer = null;
 
     function currentResource() {
-        const match = window.location.pathname.match(/\\/admin\\/r\\/([^/]+)/);
+        const match = window.location.pathname.match(/\/admin\/r\/([^/]+)/);
         const resource = match ? decodeURIComponent(match[1]) : "";
         return liveUpdateResources.has(resource) ? resource : null;
     }
@@ -171,10 +171,10 @@
             if (!change || change.resource !== resource) return;
             if (liveUpdateReloadTimer) clearTimeout(liveUpdateReloadTimer);
             liveUpdateReloadTimer = setTimeout(() => {
-                const path = window.location.pathname.replace(/\\/$/, "");
+                const path = window.location.pathname.replace(/\/$/, "");
                 const resourcePath = "/admin/r/" + resource;
                 const isResourceView = path === resourcePath || path.startsWith(resourcePath + "/");
-                const isForm = /\\/(create|edit)(\\/|$)/.test(path);
+                const isForm = /\/(create|edit)(\/|$)/.test(path);
                 if (isResourceView && !isForm) window.location.reload();
             }, 1000);
         });
