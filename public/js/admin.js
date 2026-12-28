@@ -1,9 +1,13 @@
 // Custom fields for the Tungsten admin panel.
 (() => {
-    // Keep the login form clean; the brand mark and name are not needed there.
-    const loginBrandStyle = document.createElement("style");
-    loginBrandStyle.textContent = "main:has(#login-email) > div > div:first-child { display: none !important; }";
-    document.head.appendChild(loginBrandStyle);
+    // Load admin custom styles from a same-origin stylesheet (CSP blocks inline styles).
+    if (!document.querySelector('link[data-admin-custom-styles]')) {
+        const stylesheet = document.createElement("link");
+        stylesheet.rel = "stylesheet";
+        stylesheet.href = "/css/admin.css";
+        stylesheet.dataset.adminCustomStyles = "true";
+        document.head.appendChild(stylesheet);
+    }
 
     const { h, register } = window.Admin;
 
@@ -202,73 +206,6 @@
         const key = "admin.live-updates." + resource;
         let enabled = false;
         try { enabled = localStorage.getItem(key) === "true"; } catch (_) {}
-
-        if (!document.getElementById("admin-live-update-switch-style")) {
-            const style = document.createElement("style");
-            style.id = "admin-live-update-switch-style";
-            style.textContent = `
-                .admin-live-update-switch {
-                    position: fixed;
-                    left: 266px;
-                    bottom: 18px;
-                    z-index: 10000 !important;
-                    display: inline-flex !important;
-                    visibility: visible !important;
-                    opacity: 1 !important;
-                    align-items: center;
-                    gap: 10px;
-                    padding: 10px 13px;
-                    border: 1px solid var(--color-line, #343a46);
-                    border-radius: 999px;
-                    background: var(--color-surface, #171b24);
-                    color: var(--color-ink, #e5e7eb);
-                    box-shadow: 0 5px 18px #00000030;
-                    font: 500 13px/1 system-ui, sans-serif;
-                    cursor: pointer;
-                    transition: border-color .18s ease, box-shadow .18s ease;
-                }
-                .admin-live-update-switch:hover {
-                    border-color: var(--color-accent, #7185ff);
-                    box-shadow: 0 6px 22px #00000040;
-                }
-                .admin-live-update-switch:focus-visible {
-                    outline: 2px solid var(--color-accent, #7185ff);
-                    outline-offset: 3px;
-                }
-                .admin-live-update-track {
-                    position: relative;
-                    width: 34px;
-                    height: 20px;
-                    flex: 0 0 34px;
-                    border-radius: 999px;
-                    background: var(--color-line-strong, #596170);
-                    transition: background .18s ease;
-                }
-                .admin-live-update-thumb {
-                    position: absolute;
-                    top: 3px;
-                    left: 3px;
-                    width: 14px;
-                    height: 14px;
-                    border-radius: 50%;
-                    background: white;
-                    box-shadow: 0 1px 3px #00000040;
-                    transition: transform .18s ease;
-                }
-                .admin-live-update-switch[aria-checked="true"] .admin-live-update-track {
-                    background: var(--color-accent, #6478f5);
-                }
-                .admin-live-update-switch[aria-checked="true"] .admin-live-update-thumb {
-                    transform: translateX(14px);
-                }
-                @media (prefers-reduced-motion: reduce) {
-                    .admin-live-update-switch, .admin-live-update-track, .admin-live-update-thumb {
-                        transition: none;
-                    }
-                }
-            `;
-            document.head.appendChild(style);
-        }
 
         const wrapper = document.createElement("button");
         wrapper.type = "button";
