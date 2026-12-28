@@ -33,9 +33,9 @@ type game struct {
 	ConfigurationUIURL   string            `json:"configuration_ui_url"`
 	BroadcastReceiverURL string            `json:"broadcast_receiver_url"`
 	DefaultThumbnailURL  string            `json:"default_thumbnail_url"`
-	RTP                  string            `json:"rtp"`
-	ConfigHeight         string            `json:"config_height"`
-	ConfigNumberOfReels  string            `json:"config_number_of_reels"`
+	RTP                  string            `json:"rtp,omitempty"`
+	ConfigHeight         string            `json:"config_height,omitempty"`
+	ConfigNumberOfReels  string            `json:"config_number_of_reels,omitempty"`
 }
 
 type pageResult struct {
@@ -124,8 +124,8 @@ func Index(r *web.Request) *web.Response {
 			BroadcastReceiverURL: record.BroadcastReceiver,
 			DefaultThumbnailURL:  "/thumbnails/default.svg",
 			RTP:                  rtp,
-			ConfigHeight:         strconv.Itoa(record.Height),
-			ConfigNumberOfReels:  strconv.Itoa(record.ReelsCount),
+			ConfigHeight:         positiveString(record.Height),
+			ConfigNumberOfReels:  positiveString(record.ReelsCount),
 		})
 	}
 
@@ -205,6 +205,13 @@ func gameCatalogPublicID(value *string) string {
 		return ""
 	}
 	return *value
+}
+
+func positiveString(value int) string {
+	if value < 1 {
+		return ""
+	}
+	return strconv.Itoa(value)
 }
 
 func positiveInt(raw string, fallback int) int {
