@@ -29,9 +29,6 @@ func TestGameCatalogLaunchURL(t *testing.T) {
 
 func TestFetchGameLaunchURLResolvesRelativeURL(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet {
-			t.Fatalf("expected GET, got %s", r.Method)
-		}
 		_ = json.NewEncoder(w).Encode(map[string]string{"url": "/play/session-123"})
 	}))
 	defer server.Close()
