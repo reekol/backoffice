@@ -73,6 +73,20 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             toast('Favorites could not be saved in this browser');
         }
     }
+    // Assign each game a deterministic pseudo-random marker color from win_types.json.
+    // Hashing the stable catalog ID keeps the assignment unchanged across reloads and paging.
+    function assignGameMarkerColor(game) {
+        if (!winTypes || !Array.isArray(winTypes.colorPrizes) || !winTypes.colorPrizes.length)
+            return game;
+        const key = String(game.id || game.name || '');
+        let hash = 2166136261;
+        for (let i = 0; i < key.length; i++) {
+            hash ^= key.charCodeAt(i);
+            hash = Math.imul(hash, 16777619);
+        }
+        const prize = winTypes.colorPrizes[(hash >>> 0) % winTypes.colorPrizes.length];
+        return { ...game, markerColorName: prize.name, markerColor: prize.color };
+    }
     const CATALOG_PAGE_SIZE = 16;
     const CATALOG_UNPAGED_SIZE = 500;
     async function loadGamePage(index, pageSize = CATALOG_PAGE_SIZE, requestGuard = null) {
@@ -102,7 +116,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             return null;
         catalogServerTotalPages = result.total_pages;
         catalogServerTotal = result.total;
-        return result.games.map(game => ({
+        return result.games.map(game => assignGameMarkerColor({
             ...game,
             launch_url: game.launch_url,
             thumbnail_url: game.thumbnail_url,
@@ -121,7 +135,8 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             throw new Error('win_types.json has an invalid structure');
         if (!winTypes.colorPrizes.length || !winTypes.lineTypes.length)
             throw new Error('win_types.json must define at least one color prize and line type');
-        gameData = firstPage;
+        // The first page may finish before win_types.json; assign colors now that both are loaded.
+        gameData = firstPage.map(assignGameMarkerColor);
         const seenNames = new Set();
         for (const [index, game] of gameData.entries()) {
             if (!game || typeof game.name !== 'string' || !game.name.trim() || !Array.isArray(game.tags) || !game.colors || typeof game.colors !== 'object')
