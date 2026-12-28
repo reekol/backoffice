@@ -1,7 +1,6 @@
 package listeners
 
 import (
-	"github.com/tungstengo/tungsten/admin"
 	laravel "go.laravel.com"
 )
 
