@@ -56,9 +56,6 @@ func (GameCatalogs) Detail() []column.Column {
 }
 
 func (GameCatalogs) Can(r *web.Request, op admin.Op, _ *models.GameCatalog) error {
-	if op != admin.OpView && op != admin.OpList && op != admin.OpExport {
-		return auth.Allow(false)
-	}
 	user := models.CurrentUser(r)
 	if user == nil {
 		return auth.Allow(false)
