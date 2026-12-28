@@ -44,7 +44,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         }
     });
     // Load catalog pages on demand from the live casino catalog API.
-    let gameData = [], winTypes;
+    let gameData = [];
     let catalogServerTotalPages = 1;
     let catalogServerTotal = 0;
     let catalogServerQuery = "";
@@ -72,20 +72,6 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             console.warn('Unable to save favorite games:', error);
             toast('Favorites could not be saved in this browser');
         }
-    }
-    // Assign each game a deterministic pseudo-random marker color from win_types.json.
-    // Hashing the stable catalog ID keeps the assignment unchanged across reloads and paging.
-    function assignGameMarkerColor(game) {
-        if (!winTypes || !Array.isArray(winTypes.colorPrizes) || !winTypes.colorPrizes.length)
-            return game;
-        const key = String(game.id || game.name || '');
-        let hash = 2166136261;
-        for (let i = 0; i < key.length; i++) {
-            hash ^= key.charCodeAt(i);
-            hash = Math.imul(hash, 16777619);
-        }
-        const prize = winTypes.colorPrizes[(hash >>> 0) % winTypes.colorPrizes.length];
-        return { ...game, markerColorName: prize.name, markerColor: prize.color };
     }
     const CATALOG_PAGE_SIZE = 16;
     const CATALOG_UNPAGED_SIZE = 500;
@@ -116,7 +102,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             return null;
         catalogServerTotalPages = result.total_pages;
         catalogServerTotal = result.total;
-        return result.games.map(game => assignGameMarkerColor({
+        return result.games.map(game => ({
             ...game,
             launch_url: game.launch_url,
             thumbnail_url: game.thumbnail_url,
@@ -127,19 +113,11 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         }));
     }
     try {
-        const [firstPage, winResponse] = await Promise.all([loadGamePage(0), fetch('/win_types.json', { cache: 'no-store' })]);
-        if (!winResponse.ok)
-            throw new Error(`win_types.json request failed (${winResponse.status})`);
-        winTypes = await winResponse.json();
-        if (!winTypes || !Array.isArray(winTypes.lineTypes) || !Array.isArray(winTypes.colorPrizes) || !winTypes.rules)
-            throw new Error('win_types.json has an invalid structure');
-        if (!winTypes.colorPrizes.length || !winTypes.lineTypes.length)
-            throw new Error('win_types.json must define at least one color prize and line type');
-        // The first page may finish before win_types.json; assign colors now that both are loaded.
-        gameData = firstPage.map(assignGameMarkerColor);
+        const firstPage = await loadGamePage(0);
+        gameData = firstPage;
         const seenNames = new Set();
         for (const [index, game] of gameData.entries()) {
-            if (!game || typeof game.name !== 'string' || !game.name.trim() || !Array.isArray(game.tags) || !game.colors || typeof game.colors !== 'object')
+            if (!game || typeof game.name !== 'string' || !game.name.trim() || !Array.isArray(game.tags))
                 throw new Error(`Invalid game entry at index ${index}`);
             if (seenNames.has(game.name))
                 throw new Error(`Duplicate game name: ${game.name}`);
@@ -152,19 +130,13 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         return;
     }
     const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-    const linePrizeGrid = document.getElementById('linePrizeGrid');
-    linePrizeGrid.innerHTML = winTypes.colorPrizes.map(item => `<article class="line-prize-card"><span class="line-prize-symbol" style="--prize-color:${escapeHtml(item.color)}" aria-hidden="true">${escapeHtml(item.symbol || '●')}</span><div><strong>${escapeHtml(item.name)}</strong><small>${escapeHtml(item.description || `Three matching ${item.name} markers`)}</small></div><b>GC ${Number(item.prize).toLocaleString()}</b></article>`).join('');
-    const maxColorPrize = winTypes.colorPrizes.reduce((max, item) => Math.max(max, Number(item.prize) || 0), 0);
-    document.getElementById('maxColorPrize').textContent = `Maximum color prize: GC ${maxColorPrize.toLocaleString()}`;
-    const colorPrizeByName = new Map(winTypes.colorPrizes.map(item => [String(item.name).toLowerCase(), Number(item.prize) || 0]));
-    const lineTypeById = new Map(winTypes.lineTypes.map(item => [item.id, item]));
     function formatRTP(value) {
         const raw = String(value ?? '').trim();
         const numeric = Number.parseFloat(raw.replace(/%$/, '').trim());
         if (!Number.isFinite(numeric)) return raw;
         return (Math.floor(numeric * 100) / 100).toFixed(2);
     }
-    function gameCardHTML(g) { const maintenance = g.tags.some(tag => String(tag).toLowerCase() === "maintenance"); return `<article class="game${maintenance ? " game-maintenance" : ""}" data-game-id="${escapeHtml(g.id || '')}" data-launch-url="${escapeHtml(g.launch_url || '')}" data-integration-url="${escapeHtml(g.catalog_href || '')}" data-configuration-url="${escapeHtml(g.configuration_ui_url || '')}" data-broadcast-receiver-url="${escapeHtml(g.broadcast_receiver_url || '')}" data-game-name="${escapeHtml(g.name)}" data-tags="${g.tags.map(escapeHtml).join(' ')}" data-marker-color="${escapeHtml(g.markerColor)}" data-marker-name="${escapeHtml(g.markerColorName)}" style="--marker-color:${escapeHtml(g.markerColor)};${Object.entries(g.colors).map(([k, v]) => `${k}:${escapeHtml(v)}`).join(';')}"><span class="game-color-rail" aria-hidden="true" title="${escapeHtml(g.markerColorName)}"></span><div class="game-art">${maintenance ? '<span class="game-badge game-maintenance-badge">Maintenance</span>' : (g.badge ? `<span class="game-badge">${escapeHtml(g.badge)}</span>` : '')}<img class="game-symbol" src="${escapeHtml(maintenance ? (g.default_thumbnail_url || '/thumbnails/default.svg') : (g.thumbnail_url || g.default_thumbnail_url || '/thumbnails/default.svg'))}" alt="${escapeHtml(g.name)} ${escapeHtml('game thumbnail')}" loading="lazy" onerror="this.onerror=null;this.src='/thumbnails/default.svg'"></div><div class="game-actions-rail"><button class="heart" type="button" aria-label="${escapeHtml('Add to favorites')}" aria-pressed="false">♡</button><button class="compare-pin" type="button" aria-label="Add to comparison" title="${escapeHtml('Add to comparison')}" aria-pressed="false">📌</button><button class="open-game-new-window" type="button" aria-label="Open game in a new window" title="Open game in a new window" ${g.launch_url ? "" : "disabled"}>↗</button></div><div class="game-info"><div class="game-title">${escapeHtml(g.name)}</div><div class="game-meta"><span>${escapeHtml(g.descr)}</span></div>${(g.rtp || g.mac_round_multiplier || (g.config_number_of_reels && g.config_height)) ? `<div class="game-config-meta">${g.rtp ? `<span class="rtp-metric"><b>RTP</b> <strong class="rtp-value">${escapeHtml(formatRTP(g.rtp))}</strong></span>` : ""}${g.config_number_of_reels && g.config_height ? `<span class="grid-size-metric">${escapeHtml(g.config_number_of_reels)} × ${escapeHtml(g.config_height)}</span>` : ""}${g.mac_round_multiplier ? `<span><b>Max round</b> ${escapeHtml(g.mac_round_multiplier)}${/[×x]$/i.test(String(g.mac_round_multiplier)) ? "" : "×"}</span>` : ""}</div>` : ""}</div></article>`; }
+    function gameCardHTML(g) { const maintenance = g.tags.some(tag => String(tag).toLowerCase() === "maintenance"); return `<article class="game${maintenance ? " game-maintenance" : ""}" data-game-id="${escapeHtml(g.id || '')}" data-launch-url="${escapeHtml(g.launch_url || '')}" data-integration-url="${escapeHtml(g.catalog_href || '')}" data-configuration-url="${escapeHtml(g.configuration_ui_url || '')}" data-broadcast-receiver-url="${escapeHtml(g.broadcast_receiver_url || '')}" data-game-name="${escapeHtml(g.name)}" data-tags="${g.tags.map(escapeHtml).join(' ')}"><div class="game-art">${maintenance ? '<span class="game-badge game-maintenance-badge">Maintenance</span>' : (g.badge ? `<span class="game-badge">${escapeHtml(g.badge)}</span>` : '')}<img class="game-symbol" src="${escapeHtml(maintenance ? (g.default_thumbnail_url || '/thumbnails/default.svg') : (g.thumbnail_url || g.default_thumbnail_url || '/thumbnails/default.svg'))}" alt="${escapeHtml(g.name)} ${escapeHtml('game thumbnail')}" loading="lazy" onerror="this.onerror=null;this.src='/thumbnails/default.svg'"></div><div class="game-actions-rail"><button class="heart" type="button" aria-label="${escapeHtml('Add to favorites')}" aria-pressed="false">♡</button><button class="compare-pin" type="button" aria-label="Add to comparison" title="${escapeHtml('Add to comparison')}" aria-pressed="false">📌</button><button class="open-game-new-window" type="button" aria-label="Open game in a new window" title="Open game in a new window" ${g.launch_url ? "" : "disabled"}>↗</button></div><div class="game-info"><div class="game-title">${escapeHtml(g.name)}</div><div class="game-meta"><span>${escapeHtml(g.descr)}</span></div>${(g.rtp || g.mac_round_multiplier || (g.config_number_of_reels && g.config_height)) ? `<div class="game-config-meta">${g.rtp ? `<span class="rtp-metric"><b>RTP</b> <strong class="rtp-value">${escapeHtml(formatRTP(g.rtp))}</strong></span>` : ""}${g.config_number_of_reels && g.config_height ? `<span class="grid-size-metric">${escapeHtml(g.config_number_of_reels)} × ${escapeHtml(g.config_height)}</span>` : ""}${g.mac_round_multiplier ? `<span><b>Max round</b> ${escapeHtml(g.mac_round_multiplier)}${/[×x]$/i.test(String(g.mac_round_multiplier)) ? "" : "×"}</span>` : ""}</div>` : ""}</div></article>`; }
     gameData.forEach((game, index) => { game.__pageIndex = 0; game.__pageOrder = index; });
     gameGrid.innerHTML = gameData.map(gameCardHTML).join('');
     [...gameGrid.querySelectorAll('.game')].forEach(card => { card.dataset.catalogLoaded = 'true'; card.dataset.pageIndex = '0'; card.dataset.pageOrder = String(gameData.findIndex(game => game.id === card.dataset.gameId)); });
@@ -204,8 +176,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
                     const placeholder = document.createElement('article');
                     placeholder.className = 'game coming-soon-card';
                     placeholder.setAttribute('aria-label', 'Coming soon');
-                    placeholder.style.setProperty('--marker-color', 'var(--theme-accent,#00e5a0)');
-                    placeholder.innerHTML = '<span class="game-color-rail" aria-hidden="true"></span><div class="game-art coming-soon-art"><span class="coming-soon-mark" aria-hidden="true">✦</span></div><div class="game-actions-rail coming-soon-actions" aria-hidden="true"><button class="heart" type="button" disabled>♡</button><button class="compare-pin" type="button" disabled>📌</button></div><div class="game-info coming-soon-info"><div class="game-title">Coming Soon</div><div class="game-meta"><span>New game in development</span></div></div>';
+                    placeholder.innerHTML = '<div class="game-art coming-soon-art"><span class="coming-soon-mark" aria-hidden="true">✦</span></div><div class="game-actions-rail coming-soon-actions" aria-hidden="true"><button class="heart" type="button" disabled>♡</button><button class="compare-pin" type="button" disabled>📌</button></div><div class="game-info coming-soon-info"><div class="game-title">Coming Soon</div><div class="game-meta"><span>New game in development</span></div></div>';
                     gameGrid.appendChild(placeholder);
                 }
             }
@@ -234,183 +205,14 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
     );
     queueComingSoonSync();
     const toastEl = document.getElementById('toast'), toastMessage = document.getElementById('toastMessage');
-    let toastTimer = null, winToastActive = false;
-    const winMessageInline = document.getElementById('winMessageInline'), winMessageInlineText = document.getElementById('winMessageInlineText'), winMessageInlinePrize = document.getElementById('winMessageInlinePrize');
-    function hideWinToast() {
-        if (!winToastActive)
-            return;
-        winToastActive = false;
-        clearTimeout(toastTimer);
-        toastTimer = null;
-        winMessageInline.hidden = true;
-        winMessageInlinePrize.textContent = '';
-    }
-    document.getElementById('winMessageInlineClose').addEventListener('click', hideWinToast);
-    document.getElementById('toastClose').addEventListener('click', () => { clearTimeout(toastTimer); toastTimer = null; toastEl.classList.remove('win-toast', 'show'); });
+    let toastTimer = null;
+    document.getElementById('toastClose').addEventListener('click', () => { clearTimeout(toastTimer); toastTimer = null; toastEl.classList.remove('show'); });
     function toast(message) {
-        if (winToastActive)
-            return;
         toastMessage.textContent = message;
-        toastEl.classList.remove('win-toast');
         toastEl.classList.add('show');
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2600);
     }
-    function showWinToast(message, prize, color) { clearTimeout(toastTimer); toastTimer = null; winToastActive = true; winMessageInlineText.textContent = message; winMessageInlinePrize.textContent = `GC ${prize}`; winMessageInline.style.setProperty('--win-glow-color', color || '#ffc45e'); winMessageInline.hidden = false; }
-    // A detected win temporarily locks the Random/Spin button and displays a visible 3-2-1 countdown.
-    const randomSpinButton = document.getElementById('randomGames');
-    // Keep the prize table in normal document flow. Toggling its hidden state
-    // from an observer of the bottom-of-page Spin button changes scroll height
-    // and can cause scroll anchoring / intersection feedback at the page end.
-    const randomSpinButtonMarkup = randomSpinButton.innerHTML;
-    let winCooldownInterval = null, winCooldownTimeout = null;
-    function startWinCooldown() {
-        if (winCooldownInterval || randomSpinButton.disabled)
-            return;
-        let remaining = 3;
-        randomSpinButton.disabled = true;
-        randomSpinButton.classList.add('win-countdown-active');
-        randomSpinButton.setAttribute('aria-label', 'Spin available in 3 seconds');
-        randomSpinButton.title = 'Spin available in 3 seconds';
-        randomSpinButton.innerHTML = '<span class="win-countdown-number" aria-live="assertive">3</span>';
-        winCooldownInterval = setInterval(() => {
-            remaining--;
-            if (remaining > 0) {
-                const number = randomSpinButton.querySelector('.win-countdown-number');
-                if (number)
-                    number.textContent = String(remaining);
-                randomSpinButton.setAttribute('aria-label', `Spin available in ${remaining} seconds`);
-                randomSpinButton.title = `Spin available in ${remaining} seconds`;
-            }
-            else {
-                clearInterval(winCooldownInterval);
-                winCooldownInterval = null;
-                randomSpinButton.disabled = false;
-                randomSpinButton.classList.remove('win-countdown-active');
-                randomSpinButton.innerHTML = randomSpinButtonMarkup;
-                randomSpinButton.setAttribute('aria-label', 'Spin for sixteen random games');
-                randomSpinButton.title = 'Spin for nine random games';
-                // Restart the pop animation after restoring the button markup.
-                randomSpinButton.classList.remove('spin-ready-pop');
-                void randomSpinButton.offsetWidth;
-                randomSpinButton.classList.add('spin-ready-pop');
-                randomSpinButton.addEventListener('animationend', function onSpinPopEnd(event) {
-                    if (event.animationName === 'spinReadyPop') {
-                        randomSpinButton.classList.remove('spin-ready-pop');
-                        randomSpinButton.removeEventListener('animationend', onSpinPopEnd);
-                    }
-                });
-            }
-        }, 1000);
-    }
-    let colorMatchTimer = null, lastColorMatchSignature = '';
-    function scheduleColorMatchCheck() {
-        clearTimeout(colorMatchTimer);
-        colorMatchTimer = setTimeout(() => {
-            if (gameGrid.classList.contains('page-spinning')) {
-                scheduleColorMatchCheck();
-                return;
-            }
-            // Winning presentation is exclusive to the Random selection, never numbered pages or filtered lists.
-            if (!randomMode) {
-                gameGrid.querySelectorAll('.game.color-match').forEach(card => card.classList.remove('color-match'));
-                lastColorMatchSignature = '';
-                hideWinToast();
-                return;
-            }
-            const visible = [...gameGrid.querySelectorAll('.game')].filter(card => card.style.display !== 'none' && card.getClientRects().length);
-            gameGrid.querySelectorAll('.game.color-match').forEach(card => card.classList.remove('color-match'));
-            if (!visible.length) {
-                lastColorMatchSignature = '';
-                return;
-            }
-            // Build geometric rows and columns from the cards' rendered positions.
-            const rows = [], columns = [];
-            visible.forEach(card => {
-                const rect = card.getBoundingClientRect();
-                let row = rows.find(item => Math.abs(item.pos - rect.top) <= Math.max(8, rect.height * .08));
-                if (!row) {
-                    row = { pos: rect.top, cards: [] };
-                    rows.push(row);
-                }
-                row.cards.push(card);
-                let col = columns.find(item => Math.abs(item.pos - rect.left) <= Math.max(8, rect.width * .08));
-                if (!col) {
-                    col = { pos: rect.left, cards: [] };
-                    columns.push(col);
-                }
-                col.cards.push(card);
-            });
-            rows.sort((a, b) => a.pos - b.pos);
-            columns.sort((a, b) => a.pos - b.pos);
-            rows.forEach(row => row.cards.sort((a, b) => a.getBoundingClientRect().left - b.getBoundingClientRect().left));
-            columns.forEach(col => col.cards.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top));
-            const sameColor = run => run.length === 3 && run.every(Boolean) && run.every(card => card.dataset.markerColor && card.dataset.markerColor === run[0].dataset.markerColor);
-            let match = null, lineType = '', prize = 0;
-            // Line type precedence and match length are configured in win_types.json.
-            const matchLength = Math.max(2, Number(winTypes.rules.matchLength) || 3);
-            for (const rule of [...winTypes.lineTypes].sort((a, b) => (Number(a.priority) || 999) - (Number(b.priority) || 999))) {
-                if (rule.id === 'diagonal' && rows.length === 3 && columns.length === 3 && matchLength === 3) {
-                    const matrix = rows.map(row => columns.map(col => row.cards.find(card => Math.abs(card.getBoundingClientRect().left - col.pos) <= Math.max(8, card.getBoundingClientRect().width * .08)) || null));
-                    const diagonals = [[matrix[0][0], matrix[1][1], matrix[2][2]], [matrix[0][2], matrix[1][1], matrix[2][0]]];
-                    const found = diagonals.find(sameColor);
-                    if (found) {
-                        match = found;
-                        lineType = rule.id;
-                        break;
-                    }
-                }
-                else if (rule.id === 'vertical') {
-                    for (const col of columns) {
-                        for (let i = 0; i <= col.cards.length - matchLength; i++) {
-                            const run = col.cards.slice(i, i + matchLength);
-                            if (run.length === 3 && sameColor(run)) {
-                                match = run;
-                                lineType = rule.id;
-                                break;
-                            }
-                        }
-                        if (match)
-                            break;
-                    }
-                    if (match)
-                        break;
-                }
-                else if (rule.id === 'horizontal') {
-                    for (const row of rows) {
-                        for (let i = 0; i <= row.cards.length - matchLength; i++) {
-                            const run = row.cards.slice(i, i + matchLength);
-                            if (run.length === 3 && sameColor(run)) {
-                                match = run;
-                                lineType = rule.id;
-                                break;
-                            }
-                        }
-                        if (match)
-                            break;
-                    }
-                    if (match)
-                        break;
-                }
-            }
-            if (!match) {
-                lastColorMatchSignature = '';
-                return;
-            }
-            const prizeEntry = winTypes.colorPrizes.find(item => String(item.name).toLowerCase() === String(match[0].dataset.markerName || '').toLowerCase());
-            prize = prizeEntry ? Number(prizeEntry.prize) || 0 : (winTypes.rules.defaultPrize || 0);
-            const signature = lineType + ':' + match.map(card => card.dataset.markerColor + ':' + card.querySelector('.game-title').textContent).join('|');
-            match.forEach(card => card.classList.add('color-match'));
-            if (signature !== lastColorMatchSignature) {
-                const colorName = match[0].dataset.markerName || 'matching';
-                const lineLabel = (lineTypeById.get(lineType)?.label) || lineType.charAt(0).toUpperCase() + lineType.slice(1);
-                showWinToast(`Congratulations! ${lineLabel} line of three ${colorName} markers!`, prize, prizeEntry?.color || match[0].dataset.markerColor || '#ffc45e');
-                startWinCooldown();
-                lastColorMatchSignature = signature;
-            }
-        }, gameGrid.classList.contains('page-spinning') ? 1100 : 180);
-    }
-    window.addEventListener('resize', scheduleColorMatchCheck);
     let activeFilter = 'all';
     let cards = [...document.querySelectorAll('#gameGrid .game:not(.coming-soon-card)')];
     async function ensureGamePageLoaded(pageNumber, requestGuard = null, pageSize = CATALOG_PAGE_SIZE) {
@@ -559,7 +361,6 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             }],
             ['Features', g => g.tags.map(tag => `<span class="compare-tag">${escapeHtml(tag)}</span>`).join('') || '—'],
             ['Badge', g => g.badge ? `<span class="compare-tag">${escapeHtml(g.badge)}</span>` : '—'],
-            ['Color rail', g => `<span class="compare-color"><span class="compare-color-dot" style="background:${escapeHtml(g.markerColor)};color:${escapeHtml(g.markerColor)}"></span>${escapeHtml(g.markerColorName)}</span>`],
             ['Action', g => { const card = cards.find(item => item.dataset.gameName === g.name); const saved = !!card?.querySelector('.heart')?.classList.contains('saved'); return `<div class="compare-actions"><button class="compare-open-game" type="button" data-open-compare="${escapeHtml(g.name)}" aria-label="Open ${escapeHtml(g.name)}">▶ Open game</button><button class="compare-favorite${saved ? ' saved' : ''}" type="button" data-favorite-compare="${escapeHtml(g.name)}" aria-label="${saved ? 'Remove' : 'Add'} ${escapeHtml(g.name)} ${saved ? 'from' : 'to'} favorites" aria-pressed="${saved}" title="${saved ? 'Remove from' : 'Add to'} favorites">${saved ? '♥' : '♡'}</button></div>`; }]
         ];
         compareTable.innerHTML = head + '<tbody>' + rows.map(([label, value]) => `<tr><th scope="row">${label}</th>${selected.map(g => `<td>${value(g)}</td>`).join('')}</tr>`).join('') + '</tbody>';
@@ -678,10 +479,6 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             pagingToggle.title = `Paging ${pagingEnabled ? 'on' : 'off'}`;
         }
 
-        // The Color Line Prize List belongs to the paginated catalog layout.
-        // Hide it whenever all games are shown without pagination.
-        const linePrizes = document.getElementById('linePrizes');
-        if (linePrizes) linePrizes.style.display = pagingEnabled ? '' : 'none';
     }
     let pagingChangeInProgress = false;
     async function setPagingEnabled(enabled) {
@@ -985,8 +782,6 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             toast('Unable to load that game page');
             return;
         }
-        hideWinToast();
-        lastColorMatchSignature = ''; // A new page must be allowed to announce the same matching trio again.
         randomMode = false;
         const grid = document.getElementById('gameGrid');
         if (pageSpinTimer) {
@@ -1031,7 +826,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             // Restore canonical card order after the reel animation so pages remain deterministic.
             restoreGameGridOrder();
             pageSpinTimer = null;
-            scheduleColorMatchCheck();
+
         }, 980);
     }
     let randomMode = false;
@@ -1069,9 +864,6 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             toast('Unable to shuffle games in this category');
             return;
         }
-
-        hideWinToast();
-        lastColorMatchSignature = '';
         // Random now shuffles the currently selected server-side category; it
         // does not switch the user back to All Games.
         const grid = document.getElementById('gameGrid');
@@ -1134,7 +926,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
             restoreGameGridOrder();
             document.getElementById('randomGames').classList.remove('active');
             pageSpinTimer = null;
-            scheduleColorMatchCheck();
+
         }, 980);
     }
     function updateWorkspaceSidebarToggle() {
@@ -1444,7 +1236,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         document.getElementById('prevPage').disabled = randomMode || currentPage <= 1 || filtered.length === 0;
         document.getElementById('nextPage').disabled = randomMode || currentPage >= totalPages || filtered.length === 0;
         document.getElementById('pagination').style.display = pagingEnabled && (totalPages > 1 || filtered.length > 0) ? 'flex' : 'none';
-        scheduleColorMatchCheck();
+
     }
     document.getElementById('prevPage').addEventListener('click', () => {
         if (currentPage > 1) {
@@ -1471,8 +1263,6 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
     function applyFilter(filter) {
         if (!supportedCatalogFilters.has(filter))
             return;
-        hideWinToast();
-        lastColorMatchSignature = '';
         activeFilter = filter;
         catalogServerFilter = filter;
         currentPage = 1;

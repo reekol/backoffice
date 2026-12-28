@@ -48,9 +48,6 @@ type frontendItem struct {
 	Description          string            `json:"descr"`
 	Badge                string            `json:"badge"`
 	Symbol               string            `json:"symbol"`
-	Colors               map[string]string `json:"colors"`
-	MarkerColorName      string            `json:"markerColorName"`
-	MarkerColor          string            `json:"markerColor"`
 	ID                   string            `json:"id"`
 	LaunchURL            string            `json:"launch_url"`
 	ThumbnailURL         string            `json:"thumbnail_url"`
@@ -70,12 +67,6 @@ type frontendPage struct {
 	Page       int            `json:"page"`
 	PageSize   int            `json:"page_size"`
 	TotalPages int            `json:"total_pages"`
-}
-
-var frontendColors = map[string]string{
-	"--c1":   "#315b2a",
-	"--c2":   "#111d17",
-	"--glow": "#a6e56b66",
 }
 
 func gameCatalogPublicID(value *string) string {
@@ -287,9 +278,6 @@ func IndexFrontend(r *web.Request) *web.Response {
 			Description:          record.Description,
 			Badge:                "",
 			Symbol:               "🎰",
-			Colors:               copyFrontendColors(),
-			MarkerColorName:      "Amber",
-			MarkerColor:          "#ffc45e",
 			ID:                   record.PublicID,
 			LaunchURL:            frontendGameLaunchURL(record.PublicID, record.Running),
 			ThumbnailURL:         record.Icon,
@@ -363,14 +351,6 @@ func frontendGameLaunchURL(publicID string, running bool) string {
 		return ""
 	}
 	return gameCatalogLaunchURL(publicID)
-}
-
-func copyFrontendColors() map[string]string {
-	colors := make(map[string]string, len(frontendColors))
-	for key, value := range frontendColors {
-		colors[key] = value
-	}
-	return colors
 }
 
 func shuffleFrontendGames(games []frontendItem) error {
