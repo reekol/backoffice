@@ -11,6 +11,7 @@ import (
 	"net/url"
 	"os"
 	"regexp"
+	"strconv"
 	"strings"
 	"time"
 
@@ -172,6 +173,117 @@ func reconcileGameCatalog(ctx context.Context, client *http.Client, baseURL stri
 	return nil
 }
 
+type gameConfigurationMetadata struct {
+	Height     int
+	ReelsCount int
+	Mode       string
+	RTP        float64
+}
+
+func fetchGameConfigurationMetadata(ctx context.Context, configurationURL string) (gameConfigurationMetadata, error) {
+	var metadata gameConfigurationMetadata
+	configurationURL = strings.TrimSpace(configurationURL)
+	if configurationURL == "" {
+		return metadata, fmt.Errorf("configuration URL is empty")
+	}
+
+	parsed, err := url.Parse(configurationURL)
+	if err != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" || parsed.User != nil {
+		return metadata, fmt.Errorf("configuration must be an absolute HTTP(S) URL")
+	}
+
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
+	if err != nil {
+		return metadata, err
+	}
+	client := &http.Client{Timeout: 8 * time.Second}
+	response, err := client.Do(request)
+	if err != nil {
+		return metadata, fmt.Errorf("fetch configuration: %w", err)
+	}
+	defer response.Body.Close()
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		return metadata, fmt.Errorf("configuration URL returned HTTP %d", response.StatusCode)
+	}
+
+	var payload any
+	if err := json.NewDecoder(io.LimitReader(response.Body, 2<<20)).Decode(&payload); err != nil {
+		return metadata, fmt.Errorf("decode configuration JSON: %w", err)
+	}
+
+	metadata.Height = jsonInt(findConfigurationValue(payload, "Height"))
+	metadata.Mode = jsonString(findConfigurationValue(payload, "Mode"))
+	metadata.RTP = jsonFloat(findConfigurationValue(payload, "RTP"))
+
+	reels := findConfigurationValue(payload, "Reels")
+	switch value := reels.(type) {
+	case []any:
+		metadata.ReelsCount = len(value)
+	case string:
+		if count, err := strconv.Atoi(strings.TrimSpace(value)); err == nil {
+			metadata.ReelsCount = count
+		}
+	case float64:
+		metadata.ReelsCount = int(value)
+	}
+	return metadata, nil
+}
+
+func findConfigurationValue(value any, key string) any {
+	switch current := value.(type) {
+	case map[string]any:
+		for name, child := range current {
+			if strings.EqualFold(name, key) {
+				return child
+			}
+		}
+		for _, child := range current {
+			if found := findConfigurationValue(child, key); found != nil {
+				return found
+			}
+		}
+	case []any:
+		for _, child := range current {
+			if found := findConfigurationValue(child, key); found != nil {
+				return found
+			}
+		}
+	}
+	return nil
+}
+
+func jsonInt(value any) int {
+	switch current := value.(type) {
+	case float64:
+		return int(current)
+	case string:
+		n, _ := strconv.Atoi(strings.TrimSpace(current))
+		return n
+	}
+	return 0
+}
+
+func jsonFloat(value any) float64 {
+	switch current := value.(type) {
+	case float64:
+		return current
+	case string:
+		n, _ := strconv.ParseFloat(strings.TrimSpace(current), 64)
+		return n
+	}
+	return 0
+}
+
+func jsonString(value any) string {
+	if current, ok := value.(string); ok {
+		return current
+	}
+	if value == nil {
+		return ""
+	}
+	return fmt.Sprint(value)
+}
+
 func syncGameCatalogRecords(ctx context.Context, discovered map[string]discoveredGameCatalog) error {
 	existing, err := model.Query[models.GameCatalog]().Get(ctx)
 	if err != nil {
@@ -197,6 +309,14 @@ func syncGameCatalogRecords(ctx context.Context, discovered map[string]discovere
 		record.Href = source.Labels[gameCatalogLabelPrefix+"href"]
 		record.IntegURLDemo = source.Labels[gameCatalogLabelPrefix+"integUrlDemo"]
 		record.Configuration = source.Labels[gameCatalogLabelPrefix+"configuration"]
+		if metadata, err := fetchGameConfigurationMetadata(ctx, record.Configuration); err != nil {
+			log.Printf("Game Catalog %s configuration metadata unavailable: %v", name, err)
+		} else {
+			record.Height = metadata.Height
+			record.ReelsCount = metadata.ReelsCount
+			record.Mode = metadata.Mode
+			record.RTP = metadata.RTP
+		}
 		record.ConfigurationUI = source.Labels[gameCatalogLabelPrefix+"configurationUi"]
 		record.BroadcastReceiver = source.Labels[gameCatalogLabelPrefix+"broadcastReceiver"]
 		record.State = source.State
