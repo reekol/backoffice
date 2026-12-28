@@ -190,6 +190,18 @@
         });
     }
 
+    function placeLiveUpdateControl() {
+        if (!liveUpdateControl) return;
+        const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
+        const columnsButton = [...document.querySelectorAll("button")].find((button) => button.textContent.trim().startsWith("Columns"));
+        const anchor = exportGroup || columnsButton?.parentElement;
+        const toolbar = anchor?.parentElement;
+        if (!toolbar) return;
+        if (liveUpdateControl.parentElement !== toolbar || liveUpdateControl.previousElementSibling !== anchor) {
+            anchor.insertAdjacentElement("afterend", liveUpdateControl);
+        }
+    }
+
     function syncLiveUpdateControl() {
         const resource = currentResource();
         if (!resource) {
@@ -198,7 +210,10 @@
             liveUpdateControl = null;
             return;
         }
-        if (liveUpdateControl && liveUpdateControl.dataset.resource === resource) return;
+        if (liveUpdateControl && liveUpdateControl.dataset.resource === resource) {
+            placeLiveUpdateControl();
+            return;
+        }
 
         stopLiveUpdates();
         if (liveUpdateControl) liveUpdateControl.remove();
@@ -230,8 +245,8 @@
             if (enabled) startLiveUpdates(resource);
             else stopLiveUpdates();
         });
-        document.body.appendChild(wrapper);
         liveUpdateControl = wrapper;
+        placeLiveUpdateControl();
         if (enabled) startLiveUpdates(resource);
     }
 
