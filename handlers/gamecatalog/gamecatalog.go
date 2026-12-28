@@ -128,6 +128,26 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(games)
 }
 
+// FrontendGame resolves a public game ID to its currently running catalog record.
+func FrontendGame(r *web.Request) *web.Response {
+	publicID := strings.TrimSpace(r.PathValue("id"))
+	if publicID == "" {
+		return frontendError(http.StatusNotFound, "game not found")
+	}
+
+	games, err := indexItems(r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	for _, game := range games {
+		if game.PublicID == publicID {
+			return web.JSON(game)
+		}
+	}
+
+	return frontendError(http.StatusNotFound, "game not found")
+}
+
 // IndexFrontend adapts Index's GameCatalog data to the legacy casino frontend format.
 func IndexFrontend(r *web.Request) *web.Response {
 	query := strings.TrimSpace(r.URL.Query().Get("q"))
