@@ -1,6 +1,5 @@
 // Extracted from the original index.html; behavior preserved.
 
-const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
 
 (async () => {
     function updateSelectedGameTabTitle() {
@@ -1020,7 +1019,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
                 }
                 let parsedUrl;
                 try {
-                    parsedUrl = new URL(link.url, CASINO_ORIGIN + '/');
+                    parsedUrl = new URL(link.url, document.baseURI);
                 } catch {
                     console.warn(`Skipping invalid custom modal URL at index ${index}`);
                     continue;
@@ -1095,7 +1094,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         }
         win.innerHTML = `<div class="window-bar"><span>♛ ROYAL REELS <span class="window-count">· ${escapeHtml(link.name)}</span></span><div class="window-controls"><button class="window-reload" type="button" aria-label="Reload ${escapeHtml(link.name)}" title="Reload ${escapeHtml(link.name)}">↻</button><button class="window-fullscreen" type="button" aria-label="Enter fullscreen" title="Enter fullscreen">⛶</button><button class="window-collapse" type="button" aria-label="Collapse window" title="Collapse window" aria-expanded="true">−</button><button class="window-close" type="button" aria-label="Close window" title="Close window">×</button></div></div><div class="game-launch-frame" aria-label="${escapeHtml(link.name)}"></div>`;
         const frame = document.createElement('iframe');
-        const frameUrl = new URL(link.url, CASINO_ORIGIN + '/');
+        const frameUrl = new URL(link.url);
         configureGameFrame(frame, link.name);
         // Escape pressed while a same-origin custom page has focus must close
         // its parent workspace window (iframe keyboard events do not bubble up).
@@ -1509,6 +1508,17 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
                 toast('This game has no demo launch URL.');
                 return;
             }
+            let countdownURL;
+            try {
+                countdownURL = new URL(launchUrl, document.baseURI);
+            } catch {
+                toast('This game has an invalid demo launch URL.');
+                return;
+            }
+            if (!['http:', 'https:'].includes(countdownURL.protocol)) {
+                toast('This game has an unsupported demo launch URL.');
+                return;
+            }
             const countdownFrame = document.createElement('iframe');
             configureGameFrame(countdownFrame, `${title} demo launch countdown`);
 
@@ -1524,9 +1534,9 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
                 gameFrame.classList.remove('rr-game-preload'); gameFrame.title = `${title} demo game`;
             };
             const onLaunchMessage = event => {
-                if (event.origin !== CASINO_ORIGIN || event.source !== countdownFrame.contentWindow || !event.data) return;
+                if (event.origin !== countdownURL.origin || event.source !== countdownFrame.contentWindow || !event.data) return;
                 if (event.data.type === 'rr-game-preload' && typeof event.data.target === 'string') {
-                    let target; try { target = new URL(event.data.target, CASINO_ORIGIN + '/'); } catch { return; }
+                    let target; try { target = new URL(event.data.target, countdownURL); } catch { return; }
                     if (!['http:', 'https:'].includes(target.protocol) || gameFrame) return;
                     gameFrame = document.createElement('iframe');
                     configureGameFrame(gameFrame, `${title} demo game (preloading)`);
@@ -1536,7 +1546,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
                 } else if (event.data.type === 'rr-countdown-complete') { countdownFinished = true; swapToGame(); }
             };
             window.addEventListener('message', onLaunchMessage);
-            countdownFrame.src = launchUrl;
+            countdownFrame.src = countdownURL.href;
             frameHost.replaceChildren(countdownFrame); fitLaunchFrames();
             win.classList.add('launching-game'); win.classList.remove('demo-expanded', 'demo-compact');
             if (autoArrangeEnabled) requestAnimationFrame(autoArrangeWindows);

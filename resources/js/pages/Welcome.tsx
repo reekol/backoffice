@@ -36,7 +36,6 @@ export default function Welcome() {
                     document.body.dataset.theme = theme;
                     document.documentElement.style.colorScheme = theme === 'light' ? 'light' : 'dark';
                 } catch { document.body.dataset.theme = 'neon'; }
-                await loadScript(`${ASSET_ROOT}/js/i18n.js`);
                 await loadScript(`${ASSET_ROOT}/js/app.js`);
                 await loadScript(`${ASSET_ROOT}/js/theme-controller.js`);
             } catch (error) {
