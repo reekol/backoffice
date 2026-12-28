@@ -630,7 +630,7 @@ const CASINO_ORIGIN = 'https://casino.dev.seqr.link';
         randomMode = false;
         lastRenderedPage = null;
         const requestId = ++catalogRequestSequence;
-        void ensureGamePageLoaded(1, requestId).then(() => {
+        void ensureGamePageLoaded(1, requestId, pagingEnabled ? CATALOG_PAGE_SIZE : CATALOG_UNPAGED_SIZE).then(() => {
             if (requestId !== catalogRequestSequence) return;
             currentPage = 1;
             renderPagination();
