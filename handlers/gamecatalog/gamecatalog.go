@@ -10,15 +10,17 @@ import (
 )
 
 // item is the public representation of a discovered game.
-// Internal container identifiers, raw Docker labels, and configuration URLs
-// are intentionally kept out of the frontend response.
+// Internal container identifiers, raw Docker labels, and the private configuration
+// fetch URL are intentionally kept out of the frontend response.
 type item struct {
 	Name        string  `json:"name"`
 	Group       string  `json:"group"`
 	Description string  `json:"description"`
 	Icon        string  `json:"icon"`
 	Href        string  `json:"href"`
-	IntegURLDemo string `json:"integ_url_demo"`
+	IntegURLDemo       string  `json:"integ_url_demo"`
+	ConfigurationUI   string  `json:"configuration_ui_url"`
+	BroadcastReceiver string  `json:"broadcast_receiver_url"`
 	Height      int     `json:"height"`
 	ReelsCount  int     `json:"reels_count"`
 	Mode        string  `json:"mode"`
