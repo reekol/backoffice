@@ -13,6 +13,7 @@ import (
 // Internal container identifiers, raw Docker labels, and the private configuration
 // fetch URL are intentionally kept out of the frontend response.
 type item struct {
+	PublicID string `json:"public_id"`
 	Name        string  `json:"name"`
 	Group       string  `json:"group"`
 	Description string  `json:"description"`
@@ -37,6 +38,7 @@ func Index(r *web.Request) *web.Response {
 	data := make([]item, 0, len(games))
 	for _, game := range games {
 		data = append(data, item{
+			PublicID: game.PublicID,
 			Name: game.Name,
 			Group: game.Group,
 			Description: game.Description,
