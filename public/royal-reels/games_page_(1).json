@@ -1,0 +1,191 @@
+[
+  {
+    "name": "18Plus",
+    "stars": "★★★★★",
+    "tags": [
+      "popular"
+    ],
+    "descr": "5 reels · Fantasy",
+    "badge": "",
+    "symbol": "🍎",
+    "colors": {
+      "--c1": "#315b2a",
+      "--c2": "#111d17",
+      "--glow": "#a6e56b66"
+    },
+    "markerColorName": "Amber",
+    "markerColor": "#ffc45e",
+    "id": "0mbzjjQI",
+    "launch_url": "/g:0mbzjjQI",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/18Plus/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "AlaskaTrails",
+    "stars": "★★★★★",
+    "tags": [
+      "popular"
+    ],
+    "descr": "5 reels · Fantasy",
+    "badge": "",
+    "symbol": "🍎",
+    "colors": {
+      "--c1": "#315b2a",
+      "--c2": "#111d17",
+      "--glow": "#a6e56b66"
+    },
+    "markerColorName": "Amber",
+    "markerColor": "#ffc45e",
+    "id": "f3bPAkzu",
+    "launch_url": "/g:f3bPAkzu",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/AlaskaTrails/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "AnimeCrazy",
+    "stars": "★★★★☆",
+    "tags": [
+      "popular"
+    ],
+    "descr": "Sweet wins · Candy",
+    "badge": "",
+    "symbol": "🍭",
+    "colors": {
+      "--c1": "#6e2863",
+      "--c2": "#251033",
+      "--glow": "#ff75cf66"
+    },
+    "markerColorName": "Amber",
+    "markerColor": "#ffc45e",
+    "id": "2cqNuBMV",
+    "launch_url": "/g:2cqNuBMV",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/AnimeCrazy/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "AnubisCurse",
+    "stars": "★★★★☆",
+    "tags": [
+      "popular"
+    ],
+    "descr": "Sweet wins · Candy",
+    "badge": "",
+    "symbol": "🍭",
+    "colors": {
+      "--c1": "#6e2863",
+      "--c2": "#251033",
+      "--glow": "#ff75cf66"
+    },
+    "markerColorName": "Amber",
+    "markerColor": "#ffc45e",
+    "id": "1ST4y4rj",
+    "launch_url": "/g:1ST4y4rj",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/AnubisCurse/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "BloodMoon",
+    "stars": "★★★★★",
+    "tags": [
+      "new"
+    ],
+    "descr": "20 paylines · Ice",
+    "badge": "NEW",
+    "symbol": "❄️",
+    "colors": {
+      "--c1": "#1d5368",
+      "--c2": "#10172b",
+      "--glow": "#6ee8ff66"
+    },
+    "markerColorName": "Turquoise",
+    "markerColor": "#42e5d0",
+    "id": "4pbzW3vt",
+    "launch_url": "/g:4pbzW3vt",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/BloodMoon/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "BulgarianLion",
+    "stars": "★★★★★",
+    "tags": [
+      "new"
+    ],
+    "descr": "20 paylines · Ice",
+    "badge": "NEW",
+    "symbol": "❄️",
+    "colors": {
+      "--c1": "#1d5368",
+      "--c2": "#10172b",
+      "--glow": "#6ee8ff66"
+    },
+    "markerColorName": "Turquoise",
+    "markerColor": "#42e5d0",
+    "id": "LvsN4Jkg",
+    "launch_url": "/g:LvsN4Jkg",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/BulgarianLion/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "BusinessDeals",
+    "stars": "★★★★☆",
+    "tags": [
+      "new"
+    ],
+    "descr": "Bonus rounds · Gothic",
+    "badge": "NEW",
+    "symbol": "🧛",
+    "colors": {
+      "--c1": "#50214f",
+      "--c2": "#160d22",
+      "--glow": "#df78ff66"
+    },
+    "markerColorName": "Sapphire",
+    "markerColor": "#35b7ff",
+    "id": "5j6lPPBN",
+    "launch_url": "/g:5j6lPPBN",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/BusinessDeals/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "CatsKingdom",
+    "stars": "★★★★☆",
+    "tags": [
+      "new"
+    ],
+    "descr": "Bonus rounds · Gothic",
+    "badge": "NEW",
+    "symbol": "🧛",
+    "colors": {
+      "--c1": "#50214f",
+      "--c2": "#160d22",
+      "--glow": "#df78ff66"
+    },
+    "markerColorName": "Sapphire",
+    "markerColor": "#35b7ff",
+    "id": "15CegWiL",
+    "launch_url": "/g:15CegWiL",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/CatsKingdom/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  },
+  {
+    "name": "ChristmasWorkshop",
+    "stars": "★★★★★",
+    "tags": [
+      "new"
+    ],
+    "descr": "Zoopolis",
+    "badge": "NEW",
+    "symbol": "🌙",
+    "colors": {
+      "--c1": "#1f2d62",
+      "--c2": "#100f25",
+      "--glow": "#7a8bff66"
+    },
+    "markerColorName": "Ruby",
+    "markerColor": "#ff5277",
+    "id": "6FPzJcGk",
+    "launch_url": "/g:6FPzJcGk",
+    "thumbnail_url": "https://games.dev.seqr.link/fe/ChristmasWorkshop/ui/build/assets/thumbnail.avif",
+    "default_thumbnail_url": "/thumbnails/default.svg"
+  }
+]
