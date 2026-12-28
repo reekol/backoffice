@@ -3,12 +3,17 @@ package gamecatalog
 import (
 	"crypto/rand"
 	"encoding/json"
+	"fmt"
+	"io"
 	"math/big"
 	"net/http"
+	"net/url"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 
+	"go.laravel.com/inertia"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
@@ -128,7 +133,7 @@ func Index(r *web.Request) *web.Response {
 	return web.JSON(games)
 }
 
-// FrontendGame resolves a public game ID to its currently running catalog record.
+// FrontendGame resolves a public game ID and loads its integration launch URL.
 func FrontendGame(r *web.Request) *web.Response {
 	const publicGamePrefix = "/g:"
 	if !strings.HasPrefix(r.URL.Path, publicGamePrefix) {
@@ -144,12 +149,66 @@ func FrontendGame(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 	for _, game := range games {
-		if game.PublicID == publicID {
-			return web.JSON(game)
+		if game.PublicID != publicID {
+			continue
 		}
+		launchURL, err := fetchGameLaunchURL(r, game.IntegURLDemo)
+		if err != nil {
+			return frontendError(http.StatusBadGateway, "unable to launch game")
+		}
+		return inertia.Render("Game/Launch", inertia.Props{"url": launchURL})
 	}
 
 	return frontendError(http.StatusNotFound, "game not found")
+}
+
+func fetchGameLaunchURL(r *web.Request, endpoint string) (string, error) {
+	endpointURL, err := url.Parse(strings.TrimSpace(endpoint))
+	if err != nil || (endpointURL.Scheme != "http" && endpointURL.Scheme != "https") || endpointURL.Host == "" || endpointURL.User != nil {
+		return "", fmt.Errorf("invalid game demo endpoint")
+	}
+
+	request, err := http.NewRequestWithContext(r, http.MethodGet, endpointURL.String(), nil)
+	if err != nil {
+		return "", fmt.Errorf("create game demo request: %w", err)
+	}
+
+	client := &http.Client{Timeout: 15 * time.Second}
+	response, err := client.Do(request)
+	if err != nil {
+		return "", fmt.Errorf("request game demo endpoint: %w", err)
+	}
+	defer response.Body.Close()
+
+	if response.StatusCode < http.StatusOK || response.StatusCode >= http.StatusMultipleChoices {
+		return "", fmt.Errorf("game demo endpoint returned status %d", response.StatusCode)
+	}
+
+	body, err := io.ReadAll(io.LimitReader(response.Body, 1<<20+1))
+	if err != nil {
+		return "", fmt.Errorf("read game demo response: %w", err)
+	}
+	if len(body) > 1<<20 {
+		return "", fmt.Errorf("game demo response is too large")
+	}
+
+	var result struct {
+		URL string `json:"url"`
+	}
+	if err := json.Unmarshal(body, &result); err != nil {
+		return "", fmt.Errorf("decode game demo response: %w", err)
+	}
+
+	launchURL, err := url.Parse(strings.TrimSpace(result.URL))
+	if err != nil || launchURL == nil {
+		return "", fmt.Errorf("invalid game launch URL")
+	}
+	launchURL = endpointURL.ResolveReference(launchURL)
+	if (launchURL.Scheme != "http" && launchURL.Scheme != "https") || launchURL.Host == "" || launchURL.User != nil {
+		return "", fmt.Errorf("invalid game launch URL")
+	}
+
+	return launchURL.String(), nil
 }
 
 // IndexFrontend adapts Index's GameCatalog data to the legacy casino frontend format.
