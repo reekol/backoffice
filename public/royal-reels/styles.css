@@ -10424,3 +10424,106 @@ body[data-theme="waterfall"] #gameGrid.games .game.coming-soon-card {
   border-color: #8ee8ff2d !important;
   box-shadow: 0 10px 26px #00121e66 !important;
 }
+
+/* The visible regions inside Coming Soon cards must also use the active theme.
+   The art and details panels cover the outer card background, so styling only
+   the card element itself is not sufficient. */
+body[data-theme] #gameGrid.games .game.coming-soon-card > .coming-soon-art {
+  background:
+    radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--theme-accent) 18%,transparent),transparent 68%),
+    linear-gradient(145deg,color-mix(in srgb,var(--theme-panel) 78%,var(--theme-accent) 22%),var(--theme-panel)) !important;
+  border-color: var(--theme-line) !important;
+}
+body[data-theme] #gameGrid.games .game.coming-soon-card > .coming-soon-art::after {
+  background: linear-gradient(180deg,transparent 58%,color-mix(in srgb,var(--theme-page) 68%,transparent)) !important;
+}
+body[data-theme] #gameGrid.games .game.coming-soon-card > .coming-soon-info {
+  background: var(--theme-panel) !important;
+  color: var(--theme-text) !important;
+}
+body[data-theme] #gameGrid.games .game.coming-soon-card > .coming-soon-actions {
+  background: color-mix(in srgb,var(--theme-panel) 78%,var(--theme-accent) 22%) !important;
+  border-color: var(--theme-line) !important;
+}
+body[data-theme] #gameGrid.games .game.coming-soon-card .coming-soon-mark {
+  background: color-mix(in srgb,var(--theme-panel) 76%,var(--theme-accent) 24%) !important;
+  border-color: color-mix(in srgb,var(--theme-line) 55%,var(--theme-accent) 45%) !important;
+  color: var(--theme-accent) !important;
+}
+body[data-theme] #gameGrid.games .game.coming-soon-card .game-title {
+  color: var(--theme-text) !important;
+}
+body[data-theme] #gameGrid.games .game.coming-soon-card .game-meta {
+  color: var(--theme-muted) !important;
+}
+
+/* Apply theme surfaces to every catalog card, not only Coming Soon placeholders.
+   The art, details, and slim action regions are separate painted surfaces, so
+   theme the complete card composition as well as its outer shell. */
+body[data-theme] #gameGrid.games .game {
+  background: var(--theme-panel) !important;
+  border-color: var(--theme-line) !important;
+  color: var(--theme-text) !important;
+}
+body[data-theme="dark"] #gameGrid.games .game {
+  background: linear-gradient(155deg,#191725,#111019) !important;
+  border-color: #ffffff13 !important;
+}
+body[data-theme="light"] #gameGrid.games .game {
+  background: linear-gradient(155deg,#fffefa,#f2ede4) !important;
+  border-color: #8d754b30 !important;
+  box-shadow: 0 8px 24px #3c2d1b0b !important;
+}
+body[data-theme="neon"] #gameGrid.games .game {
+  background: linear-gradient(150deg,#1b1030,#0d0a1a) !important;
+  border-color: #55f7ff35 !important;
+  box-shadow: 0 8px 26px #0006,0 0 16px #55f7ff08 !important;
+}
+body[data-theme="clear"] #gameGrid.games .game {
+  background: linear-gradient(145deg,#ffffff20,#d9ffff09) !important;
+  border-color: #b8fff244 !important;
+  box-shadow: inset 0 1px 0 #ffffff18,0 12px 28px #00161b35 !important;
+  backdrop-filter: blur(18px);
+}
+body[data-theme="granite"] #gameGrid.games .game {
+  background: linear-gradient(145deg,#30353b,#202328) !important;
+  border-color: #d5dbe02b !important;
+  box-shadow: 0 10px 26px #0004,inset 0 1px 0 #ffffff08 !important;
+}
+body[data-theme="sunset"] #gameGrid.games .game {
+  background: linear-gradient(150deg,#3a1d32,#241323) !important;
+  border-color: #ffb18d30 !important;
+  box-shadow: 0 10px 26px #13061055 !important;
+}
+body[data-theme="waterfall"] #gameGrid.games .game {
+  background: linear-gradient(150deg,#12384a,#0b2232) !important;
+  border-color: #8ee8ff2d !important;
+  box-shadow: 0 10px 26px #00121e66 !important;
+}
+
+/* Theme the visible art backdrop behind each game's thumbnail. */
+body[data-theme] #gameGrid.games .game > .game-art {
+  background:
+    radial-gradient(ellipse at 50% 35%,color-mix(in srgb,var(--theme-accent) 22%,transparent),transparent 68%),
+    linear-gradient(145deg,color-mix(in srgb,var(--theme-panel) 72%,var(--theme-accent) 28%),color-mix(in srgb,var(--theme-page) 84%,var(--theme-accent) 16%)) !important;
+  border-color: var(--theme-line) !important;
+}
+body[data-theme] #gameGrid.games .game > .game-art::after {
+  background: linear-gradient(180deg,transparent 58%,color-mix(in srgb,var(--theme-page) 72%,transparent)) !important;
+}
+
+/* Keep the information and slim action areas on the same theme surface. */
+body[data-theme] #gameGrid.games .game > .game-info {
+  background: color-mix(in srgb,var(--theme-panel) 92%,var(--theme-page) 8%) !important;
+  color: var(--theme-text) !important;
+}
+body[data-theme] #gameGrid.games .game > .game-actions-rail {
+  background: color-mix(in srgb,var(--theme-panel) 78%,var(--theme-accent) 22%) !important;
+  border-color: var(--theme-line) !important;
+}
+body[data-theme] #gameGrid.games .game .game-title {
+  color: var(--theme-text) !important;
+}
+body[data-theme] #gameGrid.games .game .game-meta {
+  color: var(--theme-muted) !important;
+}
