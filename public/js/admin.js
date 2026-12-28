@@ -2,7 +2,7 @@
 (() => {
     // Keep the login form clean; the brand mark and name are not needed there.
     const loginBrandStyle = document.createElement("style");
-    loginBrandStyle.textContent = "main:has(#login-email) .mb-6.flex.items-center.justify-center { display: none !important; }";
+    loginBrandStyle.textContent = "main:has(#login-email) > div > div:first-child { display: none !important; }";
     document.head.appendChild(loginBrandStyle);
 
     const { h, register } = window.Admin;
