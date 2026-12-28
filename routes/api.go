@@ -6,11 +6,13 @@ import (
 	"go.laravel.com/routing"
 	"go.laravel.com/web"
 
+	"app/handlers/gamecatalog"
 	"app/handlers/requests"
 )
 
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
+	route.Get("/game-catalog", gamecatalog.Index)
 	route.Post("/requests", requests.Store)
 	route.Get("/requests", requests.Index)
 	route.Get("/requests/{ulid}", requests.Show)
