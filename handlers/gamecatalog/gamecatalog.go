@@ -200,6 +200,10 @@ func fetchGameLaunchURL(ctx context.Context, endpoint string) (string, error) {
 		return "", fmt.Errorf("decode game demo response: %w", err)
 	}
 
+	if strings.TrimSpace(result.URL) == "" {
+		return "", fmt.Errorf("missing game launch URL")
+	}
+
 	launchURL, err := url.Parse(strings.TrimSpace(result.URL))
 	if err != nil || launchURL == nil {
 		return "", fmt.Errorf("invalid game launch URL")
