@@ -65,6 +65,36 @@ type discoveredGameCatalog struct {
 	Running     bool
 }
 
+type gameCatalogMarkerColor struct {
+	Name  string `json:"name"`
+	Color string `json:"color"`
+}
+
+func chooseGameCatalogMarkerColor() (gameCatalogMarkerColor, error) {
+	data, err := os.ReadFile("public/win_types.json")
+	if err != nil {
+		return gameCatalogMarkerColor{}, fmt.Errorf("read win_types.json: %w", err)
+	}
+	var config struct {
+		ColorPrizes []gameCatalogMarkerColor `json:"colorPrizes"`
+	}
+	if err := json.Unmarshal(data, &config); err != nil {
+		return gameCatalogMarkerColor{}, fmt.Errorf("decode win_types.json: %w", err)
+	}
+	if len(config.ColorPrizes) == 0 {
+		return gameCatalogMarkerColor{}, fmt.Errorf("win_types.json contains no color prizes")
+	}
+	index, err := cryptorand.Int(cryptorand.Reader, big.NewInt(int64(len(config.ColorPrizes))))
+	if err != nil {
+		return gameCatalogMarkerColor{}, fmt.Errorf("choose GameCatalog marker color: %w", err)
+	}
+	selected := config.ColorPrizes[index.Int64()]
+	if strings.TrimSpace(selected.Name) == "" || strings.TrimSpace(selected.Color) == "" {
+		return gameCatalogMarkerColor{}, fmt.Errorf("win_types.json contains an invalid color prize")
+	}
+	return selected, nil
+}
+
 func startGameCatalogDiscovery(ctx context.Context) {
 	host := strings.TrimSpace(os.Getenv("RR_DOCKER_HOST"))
 	if host == "" {
@@ -328,6 +358,14 @@ func syncGameCatalogRecords(ctx context.Context, discovered map[string]discovere
 			return fmt.Errorf("encode labels for %s: %w", name, err)
 		}
 		record := byName[name]
+		if record.MarkerColorName == "" || record.MarkerColor == "" {
+			markerColor, err := chooseGameCatalogMarkerColor()
+			if err != nil {
+				return fmt.Errorf("assign marker color to Game Catalog %s: %w", name, err)
+			}
+			record.MarkerColorName = markerColor.Name
+			record.MarkerColor = markerColor.Color
+		}
 		if record.PublicID == nil || *record.PublicID == "" {
 			publicID, err := newGameCatalogPublicID(usedPublicIDs)
 			if err != nil {
