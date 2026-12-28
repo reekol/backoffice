@@ -1,6 +1,9 @@
 package listeners
 
-import laravel "go.laravel.com"
+import (
+	laravel "go.laravel.com"
+	"github.com/tungstengo/tungsten/admin"
+)
 
 var All = []laravel.Listener{
 	laravel.Listen(HandleExample),
@@ -22,4 +25,5 @@ var All = []laravel.Listener{
 	laravel.Listen(OnEndpointCreated),
 	laravel.Listen(OnEndpointUpdated),
 	laravel.Listen(OnEndpointDeleted),
+	laravel.Listen(OnAdminRecordChanged),
 }
