@@ -143,5 +143,116 @@
 
     register("field", "permission-matrix", PermissionMatrix);
 
+    // Per-resource, opt-in live updates.
+    const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints"]);
+    let liveUpdateSource = null;
+    let liveUpdateControl = null;
+    let liveUpdateReloadTimer = null;
+
+    function currentResource() {
+        const segments = window.location.pathname.split("/").filter(Boolean).map((part) => {
+            try { return decodeURIComponent(part); } catch (_) { return part; }
+        });
+        const resourceIndex = segments.findIndex((part) => part === "r" || part === "resources");
+        if (resourceIndex >= 0 && liveUpdateResources.has(segments[resourceIndex + 1])) {
+            return segments[resourceIndex + 1];
+        }
+        // Support resource routes that expose the resource directly under /admin.
+        return segments.find((part) => liveUpdateResources.has(part)) || null;
+    }
+
+    function stopLiveUpdates() {
+        if (liveUpdateSource) {
+            liveUpdateSource.close();
+            liveUpdateSource = null;
+        }
+        if (liveUpdateReloadTimer) {
+            clearTimeout(liveUpdateReloadTimer);
+            liveUpdateReloadTimer = null;
+        }
+    }
+
+    function startLiveUpdates(resource) {
+        if (liveUpdateSource) liveUpdateSource.close();
+        liveUpdateSource = new EventSource("/admin-live/events");
+        liveUpdateSource.addEventListener("model-changed", (event) => {
+            let change;
+            try { change = JSON.parse(event.data); } catch (_) { return; }
+            if (!change || change.resource !== resource) return;
+            if (liveUpdateReloadTimer) clearTimeout(liveUpdateReloadTimer);
+            liveUpdateReloadTimer = setTimeout(() => {
+                const path = window.location.pathname.replace(/\/$/, "");
+                const resourcePath = "/admin/r/" + resource;
+                const isResourceView = path === resourcePath || path.startsWith(resourcePath + "/");
+                const isForm = /\/(create|edit)(\/|$)/.test(path);
+                if (isResourceView && !isForm) window.location.reload();
+            }, 1000);
+        });
+    }
+
+    function placeLiveUpdateControl() {
+        if (!liveUpdateControl) return;
+        const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
+        const columnsButton = [...document.querySelectorAll("button")].find((button) => button.textContent.trim().startsWith("Columns"));
+        const anchor = exportGroup || columnsButton?.parentElement;
+        const toolbar = anchor?.parentElement;
+        if (!toolbar) return;
+        if (liveUpdateControl.parentElement !== toolbar || liveUpdateControl.previousElementSibling !== anchor) {
+            anchor.insertAdjacentElement("afterend", liveUpdateControl);
+        }
+    }
+
+    function syncLiveUpdateControl() {
+        const resource = currentResource();
+        if (!resource) {
+            stopLiveUpdates();
+            if (liveUpdateControl) liveUpdateControl.remove();
+            liveUpdateControl = null;
+            return;
+        }
+        if (liveUpdateControl && liveUpdateControl.dataset.resource === resource) {
+            placeLiveUpdateControl();
+            return;
+        }
+
+        stopLiveUpdates();
+        if (liveUpdateControl) liveUpdateControl.remove();
+
+        const key = "admin.live-updates." + resource;
+        let enabled = false;
+        try { enabled = localStorage.getItem(key) === "true"; } catch (_) {}
+
+        const wrapper = document.createElement("button");
+        wrapper.type = "button";
+        wrapper.className = "admin-live-update-switch";
+        wrapper.dataset.resource = resource;
+        wrapper.setAttribute("role", "switch");
+        wrapper.setAttribute("aria-label", "Live updates");
+        wrapper.setAttribute("aria-checked", String(enabled));
+        const track = document.createElement("span");
+        track.className = "admin-live-update-track";
+        track.setAttribute("aria-hidden", "true");
+        const thumb = document.createElement("span");
+        thumb.className = "admin-live-update-thumb";
+        track.appendChild(thumb);
+        const label = document.createElement("span");
+        label.textContent = "Live updates";
+        wrapper.append(track, label);
+        wrapper.addEventListener("click", () => {
+            enabled = !enabled;
+            wrapper.setAttribute("aria-checked", String(enabled));
+            try { localStorage.setItem(key, String(enabled)); } catch (_) {}
+            if (enabled) startLiveUpdates(resource);
+            else stopLiveUpdates();
+        });
+        liveUpdateControl = wrapper;
+        placeLiveUpdateControl();
+        if (enabled) startLiveUpdates(resource);
+    }
+
+    const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
+    liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
+    window.addEventListener("popstate", syncLiveUpdateControl);
+    syncLiveUpdateControl();
 
 })();
