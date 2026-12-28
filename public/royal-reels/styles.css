@@ -10231,7 +10231,7 @@ body.slim-view #gameGrid .coming-soon-card .coming-soon-info {
   min-width: 0 !important;
   margin: 0 !important;
   padding: 13px 14px 14px !important;
-  background: linear-gradient(150deg,#191724,#100e18) !important;
+  background: color-mix(in srgb,var(--theme-panel,#14131e) 88%,var(--theme-accent,#00e5a0) 12%) !important;
   text-align: left !important;
 }
 #gameGrid.games .game.coming-soon-card .game-title {
@@ -10261,7 +10261,7 @@ body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-art {
   grid-row: 1 !important;
   height: 100% !important;
   min-height: 0 !important;
-  border-right: 1px solid #ffffff24 !important;
+  border-right: 1px solid var(--theme-line,#ffffff24) !important;
   border-bottom: 0 !important;
 }
 body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-info {
@@ -10287,7 +10287,7 @@ body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-info {
   min-height: 97px !important;
   height: 97px !important;
   padding: 13px 14px 14px !important;
-  background: #14131e !important;
+  background: var(--theme-panel,#14131e) !important;
 }
 @media (max-width:700px) {
   #gameGrid.games .game.coming-soon-card > .coming-soon-info {
@@ -10320,7 +10320,7 @@ body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-art {
   height: 100% !important;
   min-height: 0 !important;
   border: 0 !important;
-  border-right: 1px solid #ffffff24 !important;
+  border-right: 1px solid var(--theme-line,#ffffff24) !important;
 }
 body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-actions {
   grid-column: 2 !important;
@@ -10333,7 +10333,7 @@ body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-actions {
   gap: 5px !important;
   min-width: 0 !important;
   border-right: 1px solid #ffffff24 !important;
-  background: #101923 !important;
+  background: color-mix(in srgb,var(--theme-panel,#14131e) 78%,var(--theme-accent,#00e5a0) 22%) !important;
 }
 body.slim-view #gameGrid.games .game.coming-soon-card > .coming-soon-actions button {
   pointer-events: none !important;
