@@ -1,0 +1,144 @@
+<main id="lobby">
+
+
+<section id="games">
+
+
+<div class="filters" id="filters">
+<button aria-expanded="false" aria-controls="mobileGameMenuTools" aria-label="Open menu" class="mobile-tools-menu-button" id="mobileToolsMenuButton" type="button"><svg class="mobile-menu-button-icon" aria-hidden="true" viewBox="0 0 24 24" focusable="false"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button><div class="game-menu-tools actions" id="mobileGameMenuTools"><div class="mobile-menu-navigation">
+<button class="filter active" data-filter="all" id="allGamesFilter" type="button" aria-label="All games" title="All games"><svg class="catalog-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="8" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect><rect x="13" y="13" width="8" height="8" rx="1.5"></rect></svg></button>
+<button class="filter" data-filter="new" id="newGamesFilter" type="button" aria-label="New games" title="New games"><svg class="catalog-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 14.2 8.2 20 9l-4.2 4 1 5.8L12 16l-4.8 2.8 1-5.8L4 9l5.8-.8L12 3Z"></path><path d="M19 3v4M17 5h4"></path></svg></button>
+<button class="filter" data-filter="favorites" id="favorites" type="button" aria-label="Favourites" title="Favourites"><svg class="catalog-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.1-8.8 11-8.8 11s-8.8-5.9-8.8-11A4.7 4.7 0 0 1 12 6.1a4.7 4.7 0 0 1 8.8 2.7Z"></path></svg></button>
+</div><div class="game-menu-controls"><div class="catalog-search-wrap" id="catalogSearchWrap"><button class="catalog-search-trigger" id="catalogSearchTrigger" type="button" aria-label="Search games" title="Search games"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button><input class="catalog-search-input" id="catalogSearchInput" type="search" placeholder="Search games..." aria-label="Search games"></div><button aria-checked="true" class="arrange-switch paging-toggle" id="pagingToggle" role="switch" type="button" title="Paging on"><span aria-hidden="true" class="arrange-switch-track"><span class="arrange-switch-thumb"></span></span><span class="arrange-switch-label"><svg class="control-label-icon pagination-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="12" height="16" rx="2"></rect><path d="M8 7h4M8 11h4M8 15h4M16 7h4v14H8"></path></svg><span class="paging-toggle-state" aria-hidden="true"><svg class="state-icon state-icon-on" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7.5"></path></svg><svg class="state-icon state-icon-off" viewBox="0 0 24 24"><path d="M4.5 12h15"></path></svg></span></span></button><button aria-checked="false" class="arrange-switch paging-toggle" id="slimViewToggle" role="switch" type="button" title="Slim view off"><span aria-hidden="true" class="arrange-switch-track"><span class="arrange-switch-thumb"></span></span><span class="arrange-switch-label"><svg class="control-label-icon slim-view-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M8 4v16M11 8h7M11 12h7M11 16h5"></path></svg><span class="slim-view-toggle-state" aria-hidden="true"><svg class="state-icon state-icon-on" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L19.5 7.5"></path></svg><svg class="state-icon state-icon-off" viewBox="0 0 24 24"><path d="M4.5 12h15"></path></svg></span></span></button><div class="language-picker-wrap" id="languagePickerWrap">
+<span aria-hidden="true" class="language-picker-icon">文</span>
+<button aria-expanded="false" aria-haspopup="listbox" class="language-picker-trigger" data-i18n-aria-label="language_aria" id="languagePickerTrigger" type="button"><span id="languagePickerCurrent" data-i18n="language_english"></span><span aria-hidden="true" class="language-picker-chevron"></span></button>
+<div class="language-picker-menu" hidden id="languagePickerMenu" role="listbox" data-i18n-aria-label="language_aria">
+<button class="language-picker-option is-selected" data-language-value="en" role="option" aria-selected="true" type="button"><span class="language-option-flag">EN</span><span data-i18n="language_english"></span><span aria-hidden="true" class="language-option-check">✓</span></button>
+<button class="language-picker-option" data-language-value="fr" role="option" aria-selected="false" type="button"><span class="language-option-flag">FR</span><span data-i18n="language_french"></span><span aria-hidden="true" class="language-option-check">✓</span></button>
+<button class="language-picker-option" data-language-value="ru" role="option" aria-selected="false" type="button"><span class="language-option-flag">RU</span><span data-i18n="language_russian"></span><span aria-hidden="true" class="language-option-check">✓</span></button>
+<button class="language-picker-option" data-language-value="bg" role="option" aria-selected="false" type="button"><span class="language-option-flag">BG</span><span data-i18n="language_bulgarian"></span><span aria-hidden="true" class="language-option-check">✓</span></button>
+</div></div>
+<div class="theme-picker-wrap" id="themePickerWrap">
+<span aria-hidden="true" class="theme-picker-icon">◐</span>
+<button aria-expanded="false" aria-haspopup="listbox" class="theme-picker-trigger" data-i18n-aria-label="choose_page_theme_attr1" id="themePickerTrigger" type="button">
+<span id="themePickerCurrent"></span>
+<span aria-hidden="true" class="theme-picker-chevron"></span>
+</button>
+<div class="theme-picker-menu" data-i18n-aria-label="page_themes_attr1" hidden="" id="themePickerMenu" role="listbox">
+<button class="theme-picker-option" data-theme-value="dark" role="option" type="button"><span class="theme-option-swatch theme-swatch-dark"></span><span data-i18n="dark_2"></span><span aria-hidden="true" class="theme-option-check">✓</span></button>
+<button class="theme-picker-option" data-theme-value="light" role="option" type="button"><span class="theme-option-swatch theme-swatch-light"></span><span data-i18n="light"></span><span aria-hidden="true" class="theme-option-check">✓</span></button>
+<button class="theme-picker-option is-selected" data-theme-value="neon" role="option" aria-selected="true" type="button"><span class="theme-option-swatch theme-swatch-neon"></span><span data-i18n="neon"></span><span aria-hidden="true" class="theme-option-check">✓</span></button>
+<button class="theme-picker-option" data-theme-value="clear" role="option" type="button"><span class="theme-option-swatch theme-swatch-clear"></span><span data-i18n="clear"></span><span aria-hidden="true" class="theme-option-check">✓</span></button>
+<button class="theme-picker-option" data-theme-value="granite" role="option" type="button"><span class="theme-option-swatch theme-swatch-granite"></span><span data-i18n="granite"></span><span aria-hidden="true" class="theme-option-check">✓</span></button>
+<button class="theme-picker-option" data-theme-value="sunset" role="option" type="button"><span class="theme-option-swatch theme-swatch-sunset"></span><span data-i18n="sunset"></span><span aria-hidden="true" class="theme-option-check">✓</span></button>
+<button class="theme-picker-option" data-theme-value="waterfall" role="option" type="button"><span class="theme-option-swatch theme-swatch-waterfall"></span><span data-i18n="waterfall"></span><span aria-hidden="true" class="theme-option-check">✓</span></button>
+</div>
+</div>
+</div></div>
+</div>
+<div class="selected-game-tab-title" id="selectedGameTabTitle" aria-live="polite"><svg class="selected-game-tab-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="1.5"></rect><rect x="13" y="3" width="8" height="8" rx="1.5"></rect><rect x="3" y="13" width="8" height="8" rx="1.5"></rect><rect x="13" y="13" width="8" height="8" rx="1.5"></rect></svg></div>
+<div class="games" id="gameGrid">
+</div>
+<div class="pagination" data-i18n-aria-label="game_pages_attr1" id="pagination">
+<button class="page-btn" data-i18n-aria-label="previous_page_attr1" id="prevPage" type="button">
+←
+          </button>
+<div id="pageNumbers" style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+</div>
+<span class="page-status" data-i18n="page_1_of_4" id="pageStatus"></span>
+<button class="page-btn" data-i18n-aria-label="next_page_attr1" id="nextPage" type="button">
+→
+          </button>
+<div aria-live="polite" class="win-message-inline" hidden="" id="winMessageInline" role="status">
+<span class="win-description" id="winMessageInlineText"></span><span class="win-prize" data-i18n-aria-label="prize_attr1" id="winMessageInlinePrize"></span>
+<button data-i18n-aria-label="close_win_message_attr1" data-i18n-title="close_attr1" id="winMessageInlineClose" type="button">
+×
+            </button>
+</div>
+<button class="page-btn random-page-btn" data-i18n-aria-label="spin_for_nine_random_games_attr1" data-i18n-title="spin_for_nine_random_games_attr2" id="randomGames" type="button">
+<svg aria-hidden="true" class="spin-icon" focusable="false" viewbox="0 0 64 64"><path d="M15.4 11.2C15.4 8.4 18.4 6.8 20.8 8.4L46.1 26.1C49.5 28.5 49.5 33.5 46.1 35.9L20.8 53.6C18.4 55.2 15.4 53.6 15.4 50.8Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="0.7"></path></svg>
+</button>
+</div>
+<section aria-labelledby="gameComparisonTitle" class="game-comparison" hidden="" id="gameComparison">
+<div class="compare-head">
+<div class="compare-title-wrap">
+<span aria-hidden="true" class="compare-title-icon">⇄</span>
+<div>
+<h3 data-i18n="compare_games" id="gameComparisonTitle"></h3>
+<p data-i18n="pin_games_from_any_page_to_compare_their_feature"></p>
+</div>
+</div>
+<div class="compare-head-actions">
+<span class="compare-count" data-i18n="0_of_4_selected" id="compareCount"></span>
+<button class="compare-action" data-i18n="open_all_in_auto_arrange" data-i18n-title="open_all_selected_games_in_automatically_arrange_attr1" id="openComparedGames" type="button"></button>
+<button class="compare-action" data-i18n="clear_all" id="clearComparison" type="button"></button>
+<button class="compare-action" data-i18n="hide" id="closeComparison" type="button"></button>
+</div>
+</div>
+<div class="compare-empty" data-i18n="use_the_pin_icon_on_any_game_card_to_add_it_here" id="compareEmpty"></div>
+<div class="compare-table-wrap" hidden="" id="compareTableWrap">
+<table class="compare-table" data-i18n-aria-label="selected_game_comparison_attr1" id="compareTable">
+</table>
+</div>
+</section>
+<button class="compare-action compare-restore" data-i18n="show_comparison" hidden="" id="showComparison" type="button"></button>
+<section aria-labelledby="linePrizesTitle" class="line-prizes" id="linePrizes">
+<div class="line-prizes-head">
+<div>
+<div class="line-prizes-kicker" data-i18n="random_spin_demo_rewards"></div>
+<h3 data-i18n="color_line_prize_list" id="linePrizesTitle"></h3>
+<p data-i18n="match_three_game_marker_colors_in_a_line_to_win_"></p>
+</div>
+<span class="line-prizes-chip" data-i18n="prize_table"></span>
+</div>
+<div class="line-prize-grid line-prize-colors" id="linePrizeGrid">
+<p data-i18n="loading_win_rules"></p>
+</div>
+<div class="line-prizes-foot" id="linePrizesFoot">
+<span data-i18n="all_prizes_are_illustrative_demo_values_prize_de"></span><strong data-i18n="loading_prize_table" id="maxColorPrize"></strong>
+</div>
+</section>
+</section>
+
+
+</main>
+
+
+<div aria-hidden="false" class="modal-backdrop" id="gameWorkspace">
+<div class="workspace-toolbar" id="workspaceToolbar">
+<span data-i18n="open_games_0" id="openGameCount"></span>
+<button aria-checked="false" class="arrange-switch" data-i18n-title="keep_open_game_windows_automatically_arranged_attr1" id="autoArrangeGames" role="switch" type="button">
+<span aria-hidden="true" class="arrange-switch-track"><span class="arrange-switch-thumb"></span></span><span class="arrange-switch-label" data-i18n="auto_arrange"></span>
+</button>
+<button class="btn btn-ghost" data-i18n="close_all" id="closeAllGames" type="button"></button>
+</div>
+<aside class="workspace-sidebar" data-i18n-aria-label="games_on_the_current_catalog_page_attr1" id="workspaceSidebar">
+<button class="workspace-sidebar-toggle" id="workspaceSidebarToggle" type="button" aria-expanded="false" aria-controls="workspaceSidebarContent">
+<span class="workspace-sidebar-toggle-label">Current page games</span>
+<span class="workspace-sidebar-toggle-page" id="workspaceSidebarTogglePage">Page 1</span>
+<span class="workspace-sidebar-toggle-icon" aria-hidden="true">⌄</span>
+</button>
+<div class="workspace-sidebar-content" id="workspaceSidebarContent">
+<div class="workspace-sidebar-heading">
+<span data-i18n="current_page"></span>
+<strong data-i18n="page_1" id="workspacePageLabel"></strong>
+</div>
+<div class="workspace-sidebar-controls" data-i18n-aria-label="game_page_navigation_attr1">
+<button class="workspace-random-btn" data-i18n="random" id="workspaceRandomGames" type="button"></button>
+<div class="workspace-page-navigation">
+<button class="workspace-page-arrow" data-i18n-aria-label="previous_page_attr2" data-i18n-title="previous_page_attr3" id="workspacePrevPage" type="button">‹</button>
+<div class="workspace-page-numbers" data-i18n-aria-label="catalog_pages_attr1" id="workspacePageNumbers"></div>
+<button class="workspace-page-arrow" data-i18n-aria-label="next_page_attr2" data-i18n-title="next_page_attr3" id="workspaceNextPage" type="button">›</button>
+</div>
+</div>
+
+<div aria-live="polite" class="workspace-game-list" id="workspaceGameList"></div>
+</div>
+</aside>
+</div>
+<div aria-live="polite" class="toast" id="toast" role="status">
+<span id="toastMessage"></span>
+<button class="toast-close" data-i18n-aria-label="close_message_attr1" data-i18n-title="close_attr2" id="toastClose" type="button">
+×
+      </button>
+</div>
