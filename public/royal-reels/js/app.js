@@ -66,7 +66,7 @@
         const catalogIndexResponse = await fetch('/royal-reels/games_index.json', { cache: 'no-store' });
         if (catalogIndexResponse.ok) {
             const catalogIndex = await catalogIndexResponse.json();
-            if (Array.isArray(catalogIndex.pages) && catalogIndex.pages.every(file => typeof file === 'string' && /^games_page_\(\d+\)\.json$/.test(file))) gamePageFiles = catalogIndex.pages.map(file => './' + file);
+            if (Array.isArray(catalogIndex.pages) && catalogIndex.pages.every(file => typeof file === 'string' && /^games_page_\(\d+\)\.json$/.test(file))) gamePageFiles = catalogIndex.pages.map(file => '/royal-reels/' + file);
         }
     } catch (error) { console.warn('Using built-in game page list:', error); }
     const randomConfigFiles = Array.from({ length: 20 }, (_, i) => `/royal-reels/random_(${i + 1}).json`);
@@ -117,7 +117,7 @@
             filter: catalogServerFilter,
             favorite_names: JSON.stringify([...favoriteGames])
         });
-        const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
+        const response = await fetch('/casino-api/catalog?' + params.toString(), {
             cache: 'no-store',
             credentials: 'same-origin'
         });
@@ -536,7 +536,7 @@
                     filter: 'all',
                     favorite_names: JSON.stringify([...favoriteGames])
                 });
-                const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
+                const response = await fetch('/casino-api/catalog?' + params.toString(), {
                     cache: 'no-store',
                     credentials: 'same-origin'
                 });
@@ -916,7 +916,7 @@
                 filter,
                 favorite_names: favoriteNames
             });
-            const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
+            const response = await fetch('/casino-api/catalog?' + params.toString(), {
                 cache: 'no-store',
                 credentials: 'same-origin'
             });
@@ -958,7 +958,7 @@
                                 filter: 'favorites',
                                 favorite_names: JSON.stringify([...favoriteGames])
                             });
-                            const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
+                            const response = await fetch('/casino-api/catalog?' + params.toString(), {
                                 cache: 'no-store',
                                 credentials: 'same-origin'
                             });
@@ -1100,7 +1100,7 @@
                 favorite_names: JSON.stringify([...favoriteGames]),
                 shuffle: '1'
             });
-            const response = await fetch('https://casino.dev.seqr.link/api/catalog?' + params.toString(), {
+            const response = await fetch('/casino-api/catalog?' + params.toString(), {
                 cache: 'no-store',
                 credentials: 'same-origin'
             });
