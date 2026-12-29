@@ -211,14 +211,24 @@ func Store(r *web.Request) *web.Response {
 
 	// Read the inserted row back so the response reflects the persisted record,
 	// including database-generated values and resolved foreign keys.
-	created, err := db.Table("requests").WhereEq("ulid", record.ULID).Limit(1).Get[row](r)
+	created, err := model.Query[models.Request]().
+		WhereEq("ulid", record.ULID).
+		Limit(1).
+		Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if len(created) == 0 {
 		return web.Fail(fmt.Errorf("created request %q could not be read back", record.ULID))
 	}
-	return web.Created(toItem(created[0]))
+	return web.Created(toItem(row{
+		ID: created[0].ID, ULID: created[0].ULID,
+		SessionULID: created[0].SessionULID, EngineULID: created[0].EngineULID,
+		Type: created[0].Type, Status: created[0].Status, EngineID: created[0].EngineID,
+		EndpointID: created[0].EndpointID, EndpointCRC32: created[0].EndpointCRC32,
+		IntegrationID: created[0].IntegrationID, JSON: created[0].JSON,
+		Headers: created[0].Headers, Timestamp: created[0].Timestamp,
+	}))
 }
 
 // Index returns requests newest-first. Optional from/to filters are RFC3339 timestamps.
