@@ -148,7 +148,7 @@ func jsonScalar(value json.RawMessage) string {
 	return strings.TrimSpace(string(value))
 }
 
-func toItem(r row) item {
+func toItem(r models.Request) item {
 	var payload json.RawMessage
 	if json.Valid([]byte(r.JSON)) {
 		payload = json.RawMessage(r.JSON)
@@ -161,6 +161,15 @@ func toItem(r row) item {
 		headers = map[string][]string{}
 	}
 	return item{ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID, EngineID: r.EngineID, Type: r.Type, Status: r.Status, EndpointID: r.EndpointID, EndpointCRC32: r.EndpointCRC32, IntegrationID: r.IntegrationID, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
+}
+
+func rowToRequest(r row) models.Request {
+	return models.Request{
+		ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID,
+		EngineID: r.EngineID, Type: r.Type, Status: r.Status, EndpointID: r.EndpointID,
+		EndpointCRC32: r.EndpointCRC32, IntegrationID: r.IntegrationID,
+		JSON: r.JSON, Headers: r.Headers, Timestamp: r.Timestamp,
+	}
 }
 
 // Store accepts any valid JSON value and records the original HTTP headers.
@@ -210,14 +219,7 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	// model.Create populates record with the persisted values, including its generated ID.
-	return web.Created(toItem(row{
-		ID: record.ID, ULID: record.ULID,
-		SessionULID: record.SessionULID, EngineULID: record.EngineULID,
-		Type: record.Type, Status: record.Status, EngineID: record.EngineID,
-		EndpointID: record.EndpointID, EndpointCRC32: record.EndpointCRC32,
-		IntegrationID: record.IntegrationID, JSON: record.JSON,
-		Headers: record.Headers, Timestamp: record.Timestamp,
-	}))
+	return web.Created(toItem(record))
 }
 
 // Index returns requests newest-first. Optional from/to filters are RFC3339 timestamps.
@@ -254,7 +256,7 @@ func Index(r *web.Request) *web.Response {
 	}
 	data := make([]item, 0, len(rows))
 	for _, record := range rows {
-		data = append(data, toItem(record))
+		data = append(data, toItem(rowToRequest(record)))
 	}
 	return web.JSON(pageResult{Data: data, Page: page, PerPage: perPage, Total: total})
 }
@@ -268,7 +270,7 @@ func Show(r *web.Request) *web.Response {
 	if len(rows) == 0 {
 		return web.Fail(&web.Error{Status: http.StatusNotFound, Message: "request not found"})
 	}
-	return web.JSON(toItem(rows[0]))
+	return web.JSON(toItem(rowToRequest(rows[0])))
 }
 
 func Destroy(r *web.Request) *web.Response {
