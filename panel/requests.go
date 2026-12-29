@@ -53,6 +53,7 @@ func (Requests) Filters() []filter.Filter {
 		filter.Text("status"),
 		filter.Text("engine_id"),
 		filter.BelongsTo("integration_id", "integrations"),
+		filter.BelongsTo("endpoint_id", "endpoints"),
 		filter.Text("endpoint_crc32"),
 		filter.DateRange("timestamp"),
 	}
