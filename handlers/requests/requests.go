@@ -182,19 +182,21 @@ func Store(r *web.Request) *web.Response {
 	endpointCRC32 := requestEndpointCRC32(body)
 
 	var integrationID *int64
+	var endpointID *int64
 	if endpointCRC32 != "" {
 		endpoints, err := model.Query[models.Endpoint]().WhereEq("crc32", endpointCRC32).Limit(1).Get(r)
 		if err != nil {
 			return web.Fail(err)
 		}
 		if len(endpoints) > 0 {
+			endpointID = &endpoints[0].ID
 			integrationID = &endpoints[0].IntegrationID
 		}
 	}
 
 	record := models.Request{
 		ULID: id, Type: requestType(body), Status: requestStatus(body),
-		EngineID: engineID, SessionULID: sessionULID, EngineULID: engineULID, EndpointCRC32: endpointCRC32, IntegrationID: integrationID,
+		EngineID: engineID, SessionULID: sessionULID, EngineULID: engineULID, EndpointID: endpointID, EndpointCRC32: endpointCRC32, IntegrationID: integrationID,
 		JSON: string(body), Headers: string(headers), Timestamp: now,
 	}
 	if err := model.Create(r, &record); err != nil {

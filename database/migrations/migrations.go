@@ -25,4 +25,5 @@ var All = []db.Migration{
 	{Name: "20261228150000_create_game_catalog_table", Run: createGameCatalogTable},
 	{Name: "20261228160000_add_game_catalog_config_metadata", Run: addGameCatalogConfigMetadata},
 	{Name: "20261228170000_add_game_catalog_public_id", Run: addGameCatalogPublicID},
+	{Name: "20261229100000_add_request_endpoint_id", Run: addRequestEndpointID},
 }
