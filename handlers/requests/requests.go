@@ -209,25 +209,14 @@ func Store(r *web.Request) *web.Response {
 		return web.Fail(err)
 	}
 
-	// Read the inserted row back so the response reflects the persisted record,
-	// including database-generated values and resolved foreign keys.
-	created, err := model.Query[models.Request]().
-		WhereEq("ulid", record.ULID).
-		Limit(1).
-		Get(r)
-	if err != nil {
-		return web.Fail(err)
-	}
-	if len(created) == 0 {
-		return web.Fail(fmt.Errorf("created request %q could not be read back", record.ULID))
-	}
+	// model.Create populates record with the persisted values, including its generated ID.
 	return web.Created(toItem(row{
-		ID: created[0].ID, ULID: created[0].ULID,
-		SessionULID: created[0].SessionULID, EngineULID: created[0].EngineULID,
-		Type: created[0].Type, Status: created[0].Status, EngineID: created[0].EngineID,
-		EndpointID: created[0].EndpointID, EndpointCRC32: created[0].EndpointCRC32,
-		IntegrationID: created[0].IntegrationID, JSON: created[0].JSON,
-		Headers: created[0].Headers, Timestamp: created[0].Timestamp,
+		ID: record.ID, ULID: record.ULID,
+		SessionULID: record.SessionULID, EngineULID: record.EngineULID,
+		Type: record.Type, Status: record.Status, EngineID: record.EngineID,
+		EndpointID: record.EndpointID, EndpointCRC32: record.EndpointCRC32,
+		IntegrationID: record.IntegrationID, JSON: record.JSON,
+		Headers: record.Headers, Timestamp: record.Timestamp,
 	}))
 }
 
