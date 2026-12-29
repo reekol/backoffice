@@ -26,7 +26,9 @@ type row struct {
 	Type          string    `db:"type"`
 	Status        string    `db:"status"`
 	EngineID      string    `db:"engine_id"`
+	EndpointID    *int64    `db:"endpoint_id"`
 	EndpointCRC32 string    `db:"endpoint_crc32"`
+	IntegrationID *int64    `db:"integration_id"`
 	JSON          string    `db:"json"`
 	Headers       string    `db:"headers"`
 	Timestamp     time.Time `db:"timestamp"`
@@ -38,7 +40,11 @@ type item struct {
 	SessionULID   string              `json:"session_ulid"`
 	EngineULID    string              `json:"engine_ulid"`
 	EngineID      string              `json:"engine_id"`
+	Type          string              `json:"type"`
+	Status        string              `json:"status"`
+	EndpointID    *int64              `json:"endpoint_id"`
 	EndpointCRC32 string              `json:"endpoint_crc32"`
+	IntegrationID *int64              `json:"integration_id"`
 	JSON          json.RawMessage     `json:"json"`
 	Headers       map[string][]string `json:"headers"`
 	Timestamp     time.Time           `json:"timestamp"`
@@ -154,7 +160,7 @@ func toItem(r row) item {
 	if headers == nil {
 		headers = map[string][]string{}
 	}
-	return item{ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID, EngineID: r.EngineID, EndpointCRC32: r.EndpointCRC32, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
+	return item{ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID, EngineID: r.EngineID, Type: r.Type, Status: r.Status, EndpointID: r.EndpointID, EndpointCRC32: r.EndpointCRC32, IntegrationID: r.IntegrationID, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
 }
 
 // Store accepts any valid JSON value and records the original HTTP headers.
@@ -202,11 +208,17 @@ func Store(r *web.Request) *web.Response {
 	if err := model.Create(r, &record); err != nil {
 		return web.Fail(err)
 	}
-	return web.Created(toItem(row{
-		ID: record.ID, ULID: record.ULID, Type: record.Type, Status: record.Status,
-		EngineID: record.EngineID, SessionULID: record.SessionULID, EngineULID: record.EngineULID, EndpointCRC32: record.EndpointCRC32,
-		JSON: record.JSON, Headers: record.Headers, Timestamp: record.Timestamp,
-	}))
+
+	// Read the inserted row back so the response reflects the persisted record,
+	// including database-generated values and resolved foreign keys.
+	created, err := db.Table("requests").WhereEq("ulid", record.ULID).Limit(1).Get[row](r)
+	if err != nil {
+		return web.Fail(err)
+	}
+	if len(created) == 0 {
+		return web.Fail(fmt.Errorf("created request %q could not be read back", record.ULID))
+	}
+	return web.Created(toItem(created[0]))
 }
 
 // Index returns requests newest-first. Optional from/to filters are RFC3339 timestamps.
