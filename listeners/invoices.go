@@ -7,11 +7,12 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/ulid"
 )
 
 // ensureInvoiceForStats creates or updates the invoice for a Stats
 // integration/month pair through the Invoice model lifecycle. Existing payment
-// state is preserved.
+// state and ULID are preserved.
 func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	if stats.IntegrationID == nil || *stats.IntegrationID <= 0 || stats.Time.IsZero() {
 		return nil
@@ -30,7 +31,12 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	}
 
 	if len(invoices) == 0 {
+		id, err := ulid.New(statDate)
+		if err != nil {
+			return err
+		}
 		invoice := models.Invoice{
+			ULID:          id,
 			IntegrationID: *stats.IntegrationID,
 			Month:         month,
 			CreatedAt:     statDate,
@@ -41,5 +47,20 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 
 	invoice := invoices[0]
 	invoice.UpdatedAt = statDate
+	return model.Save(ctx, &invoice)
+}
+
+// OnInvoiceCreated assigns a ULID to invoices created through any model
+// workflow, including the admin resource.
+func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) error {
+	invoice := event.Model
+	if invoice.ULID != "" {
+		return nil
+	}
+	id, err := ulid.New(time.Now().UTC())
+	if err != nil {
+		return err
+	}
+	invoice.ULID = id
 	return model.Save(ctx, &invoice)
 }

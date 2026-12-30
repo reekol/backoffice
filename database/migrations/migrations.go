@@ -36,4 +36,5 @@ var All = []db.Migration{
 	{Name: "20261230170000_create_invoice_payments_table", Run: createInvoicePaymentsTable},
 	{Name: "20261230180000_drop_invoice_payments_table", Run: dropInvoicePaymentsTable},
 	{Name: "20261230190000_create_invoices_table", Run: createInvoicesTable},
+	{Name: "20261230200000_add_invoice_ulid", Run: addInvoiceULID},
 }

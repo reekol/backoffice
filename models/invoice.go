@@ -12,6 +12,7 @@ type Invoice struct {
 	model.Model
 
 	ID            int64        `json:"id"`
+	ULID          string       `json:"ulid" db:"ulid"`
 	IntegrationID int64        `json:"integration_id"`
 	Month         string       `json:"month"`
 	PaidAt        *time.Time   `json:"paid_at"`

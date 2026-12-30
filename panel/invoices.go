@@ -23,12 +23,13 @@ func (Invoices) Meta() admin.Meta {
 		Icon:        "receipt",
 		Group:       "Billing",
 		DefaultSort: "-month",
-		Search:      []string{"month"},
+		Search:      []string{"ulid", "month"},
 	}
 }
 
 func (Invoices) Table() []column.Column {
 	return []column.Column{
+		column.Text("ulid").Label("ULID").Searchable(),
 		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
 		column.Text("month").Sortable().Searchable(),
 		column.Date("paid_at").Sortable().Label("Paid at"),
@@ -46,6 +47,7 @@ func (Invoices) Form() []field.Field {
 
 func (Invoices) Detail() []column.Column {
 	return []column.Column{
+		column.Text("ulid").Label("ULID"),
 		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
 		column.Text("month"),
 		column.Date("paid_at").Label("Paid at"),
