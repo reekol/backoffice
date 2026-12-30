@@ -17,9 +17,26 @@ func OnGroupCreated(_ context.Context, _ model.Created[models.Group]) error { re
 func OnGroupUpdated(_ context.Context, _ model.Updated[models.Group]) error { realtime.Publish("groups", "updated"); return nil }
 func OnGroupDeleted(_ context.Context, _ model.Deleted[models.Group]) error { realtime.Publish("groups", "deleted"); return nil }
 
-func OnStatsCreated(_ context.Context, _ model.Created[models.Stats]) error { realtime.Publish("stats", "created"); return nil }
-func OnStatsUpdated(_ context.Context, _ model.Updated[models.Stats]) error { realtime.Publish("stats", "updated"); return nil }
-func OnStatsDeleted(_ context.Context, _ model.Deleted[models.Stats]) error { realtime.Publish("stats", "deleted"); return nil }
+func OnStatsCreated(ctx context.Context, event model.Created[models.Stats]) error {
+	if err := ensureInvoiceForStats(ctx, event.Model); err != nil {
+		return err
+	}
+	realtime.Publish("stats", "created")
+	return nil
+}
+
+func OnStatsUpdated(ctx context.Context, event model.Updated[models.Stats]) error {
+	if err := ensureInvoiceForStats(ctx, event.Model); err != nil {
+		return err
+	}
+	realtime.Publish("stats", "updated")
+	return nil
+}
+
+func OnStatsDeleted(_ context.Context, _ model.Deleted[models.Stats]) error {
+	realtime.Publish("stats", "deleted")
+	return nil
+}
 
 func OnIntegrationCreated(_ context.Context, _ model.Created[models.Integration]) error { realtime.Publish("integrations", "created"); return nil }
 func OnIntegrationUpdated(_ context.Context, _ model.Updated[models.Integration]) error { realtime.Publish("integrations", "updated"); return nil }
