@@ -17,9 +17,9 @@ const AdministratorsSlug = "administrators"
 
 // PermissionOptions defines the resource-operation grants available to roles.
 func PermissionOptions() []field.Option {
-	resources := []string{"users", "requests", "groups", "stats", "integrations", "endpoints", "game_catalog"}
+	resources := []string{"users", "requests", "groups", "stats", "integrations", "endpoints", "game_catalog", "currencies"}
 	operations := []string{"view", "create", "update", "delete", "restore", "force_delete", "export", "import", "action"}
-	labels := map[string]string{"users": "Users", "requests": "Requests", "groups": "Roles", "stats": "Stats", "integrations": "Integrations", "endpoints": "Endpoints", "game_catalog": "Game Catalog"}
+	labels := map[string]string{"users": "Users", "requests": "Requests", "groups": "Roles", "stats": "Stats", "integrations": "Integrations", "endpoints": "Endpoints", "game_catalog": "Game Catalog", "currencies": "Currencies"}
 	options := []field.Option{{Value: "admin:access", Label: "Admin panel — Access"}}
 	for _, resource := range resources {
 		for _, operation := range operations {
@@ -29,7 +29,7 @@ func PermissionOptions() []field.Option {
 			if resource == "game_catalog" && operation != "view" {
 				continue
 			}
-			value := resource + ":" + operation
+			if resource == "currencies" && operation != "view" && operation != "create" && operation != "update" {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tvalue := resource + ":" + operation
 			options = append(options, field.Option{Value: value, Label: labels[resource] + " — " + strings.ReplaceAll(operation, "_", " ")})
 		}
 	}
