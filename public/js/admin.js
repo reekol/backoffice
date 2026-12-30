@@ -221,6 +221,7 @@
                 next.set("filter[timestamp][from]", input.value);
                 next.set("filter[timestamp][to]", input.value);
                 next.delete("tab");
+                next.delete("page");
                 const query = next.toString();
                 window.location.assign(window.location.pathname + (query ? "?" + query : ""));
             });
