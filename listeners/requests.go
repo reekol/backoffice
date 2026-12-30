@@ -111,71 +111,88 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 	}
 
 	month := time.Date(request.Timestamp.UTC().Year(), request.Timestamp.UTC().Month(), 1, 0, 0, 0, 0, time.UTC)
+	depositsName := fmt.Sprintf("stats.%s.%s.eur.deposits", integration.Name, month.Format("2006-01"))
+	withdrawalsName := fmt.Sprintf("stats.%s.%s.eur.withdrawals", integration.Name, month.Format("2006-01"))
+	ggrName := fmt.Sprintf("stats.%s.%s.eur.ggr", integration.Name, month.Format("2006-01"))
+	holdName := fmt.Sprintf("stats.%s.%s.eur.hold", integration.Name, month.Format("2006-01"))
+
 	if deposit != 0 {
-		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.deposits", integration.Name, month.Format("2006-01")), month, *request.IntegrationID, deposit*direction); err != nil {
+		if err := adjustStat(ctx, depositsName, month, *request.IntegrationID, deposit*direction); err != nil {
 			return err
 		}
 	}
 	if withdrawal != 0 {
-		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.withdrawals", integration.Name, month.Format("2006-01")), month, *request.IntegrationID, withdrawal*direction); err != nil {
+		if err := adjustStat(ctx, withdrawalsName, month, *request.IntegrationID, withdrawal*direction); err != nil {
 			return err
 		}
 	}
 
-	depositsName := fmt.Sprintf("stats.%s.%s.eur.deposits", integration.Name, month.Format("2006-01"))
-	withdrawalsName := fmt.Sprintf("stats.%s.%s.eur.withdrawals", integration.Name, month.Format("2006-01"))
-	ggrName := fmt.Sprintf("stats.%s.%s.eur.ggr", integration.Name, month.Format("2006-01"))
-
-	deposits, err := db.Table("stats").WhereEq("name", depositsName).Get[models.Stats](ctx)
+	depositTotal, err := statValue(ctx, depositsName)
 	if err != nil {
 		return err
 	}
-	withdrawals, err := db.Table("stats").WhereEq("name", withdrawalsName).Get[models.Stats](ctx)
+	withdrawalTotal, err := statValue(ctx, withdrawalsName)
 	if err != nil {
 		return err
-	}
-
-	var depositTotal, withdrawalTotal float64
-	if len(deposits) > 0 {
-		depositTotal = deposits[0].Value
-	}
-	if len(withdrawals) > 0 {
-		withdrawalTotal = withdrawals[0].Value
 	}
 
 	ggr := withdrawalTotal - depositTotal
-	if _, err := db.Table("stats").UpsertSet(ctx,
-		[]db.Values{{"name": ggrName, "value": ggr, "time": month, "integration_id": *request.IntegrationID}},
-		[]string{"name"},
-		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time"), "integration_id": db.Excluded("integration_id")},
-	); err != nil {
+	if err := setStat(ctx, ggrName, month, *request.IntegrationID, ggr); err != nil {
 		return err
 	}
-
-	holdName := fmt.Sprintf("stats.%s.%s.eur.hold", integration.Name, month.Format("2006-01"))
-	_, err = db.Table("stats").UpsertSet(ctx,
-		[]db.Values{{"name": holdName, "value": ggr * integration.Hold / 100, "time": month, "integration_id": *request.IntegrationID}},
-		[]string{"name"},
-		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time"), "integration_id": db.Excluded("integration_id")},
-	)
-	return err
+	return setStat(ctx, holdName, month, *request.IntegrationID, ggr*integration.Hold/100)
 }
 
+// adjustStat applies a delta through the Stats model so create/update lifecycle
+// events run and downstream invoice synchronization sees the complete model.
 func adjustStat(ctx context.Context, name string, month time.Time, integrationID int64, delta float64) error {
-	_, err := db.Table("stats").UpsertSet(ctx,
-		[]db.Values{{
-			"name":  name,
-			"value": delta,
-			"time":  month,
-			"integration_id": integrationID,
-		}},
-		[]string{"name"},
-		db.Values{
-			"value": db.Raw("stats.value + ?", db.Excluded("value")),
-			"integration_id": db.Excluded("integration_id"),
-		},
-	)
-	return err
+	rows, err := model.Query[models.Stats]().WhereEq("name", name).Limit(1).Get(ctx)
+	if err != nil {
+		return err
+	}
+	if len(rows) == 0 {
+		stat := models.Stats{Name: name, Value: delta, Time: month, IntegrationID: int64Pointer(integrationID)}
+		return model.Create(ctx, &stat)
+	}
+
+	stat := rows[0]
+	stat.Value += delta
+	stat.Time = month
+	stat.IntegrationID = int64Pointer(integrationID)
+	return model.Save(ctx, &stat)
+}
+
+// setStat stores a calculated total through the Stats model lifecycle.
+func setStat(ctx context.Context, name string, month time.Time, integrationID int64, value float64) error {
+	rows, err := model.Query[models.Stats]().WhereEq("name", name).Limit(1).Get(ctx)
+	if err != nil {
+		return err
+	}
+	if len(rows) == 0 {
+		stat := models.Stats{Name: name, Value: value, Time: month, IntegrationID: int64Pointer(integrationID)}
+		return model.Create(ctx, &stat)
+	}
+
+	stat := rows[0]
+	stat.Value = value
+	stat.Time = month
+	stat.IntegrationID = int64Pointer(integrationID)
+	return model.Save(ctx, &stat)
+}
+
+func statValue(ctx context.Context, name string) (float64, error) {
+	rows, err := model.Query[models.Stats]().WhereEq("name", name).Limit(1).Get(ctx)
+	if err != nil {
+		return 0, err
+	}
+	if len(rows) == 0 {
+		return 0, nil
+	}
+	return rows[0].Value, nil
+}
+
+func int64Pointer(value int64) *int64 {
+	return &value
 }
 
 // requestAmounts accepts only a numeric top-level status equal to 1. Amounts
