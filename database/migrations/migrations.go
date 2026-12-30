@@ -29,4 +29,5 @@ var All = []db.Migration{
 	{Name: "20261230100000_add_request_endpoint_accessible", Run: addRequestEndpointAccessible},
 	{Name: "20261230110000_create_currencies_table", Run: createCurrenciesTable},
 	{Name: "20261230120000_fix_currencies_unique_key", Run: fixCurrenciesUniqueKey},
+	{Name: "20261230130000_add_currency_conversion_fields", Run: addCurrencyConversionFields},
 }
