@@ -18,9 +18,11 @@ type TickStatus struct {
 	Immediately   bool       `json:"immediately"`
 	RunOnShutdown bool       `json:"run_on_shutdown"`
 	Configuration string     `json:"configuration"`
-	LastRunAt     *time.Time `json:"last_run_at,omitempty"`
-	Running       bool       `json:"running"`
-	NextRunAt     time.Time  `json:"next_run_at"`
+	LastExecutionAt *time.Time `json:"last_execution_at,omitempty"`
+	ExecutionRunning bool       `json:"execution_running"`
+	NextRunAt     time.Time  `json:"-"`
+	NextExecutionAt *time.Time `json:"next_execution_at"`
+	nextExecution func(context.Context, time.Time) *time.Time
 }
 
 var tickStatusStore = struct {
@@ -46,6 +48,34 @@ func RunningTicks(ctx context.Context) ([]TickStatus, time.Time) {
 	tickStatusStore.RUnlock()
 
 	for i := range items {
+		var dueAt *time.Time
+		if items[i].nextExecution != nil {
+			dueAt = items[i].nextExecution(ctx, now)
+		} else {
+			next := items[i].NextRunAt
+			dueAt = &next
+		}
+
+		// The task can only start on a tick callback. Round its business due
+		// time forward to the first callback start that can observe it as due.
+		if dueAt != nil {
+			pollInterval, err := time.ParseDuration(items[i].Every)
+			if err == nil && pollInterval > 0 {
+				pollAt := items[i].NextRunAt
+				if pollAt.Before(now) {
+					pollAt = pollAt.Add((now.Sub(pollAt)/pollInterval + 1) * pollInterval)
+				}
+				for pollAt.Before(*dueAt) {
+					pollAt = pollAt.Add(pollInterval)
+				}
+				items[i].NextExecutionAt = &pollAt
+			} else {
+				items[i].NextExecutionAt = dueAt
+			}
+		} else {
+			items[i].NextExecutionAt = nil
+		}
+
 		switch items[i].Name {
 		case "currency-rate-fetch":
 			value, err := currencySetting(ctx, "CurrencyApiUpdateIntervalSec")
@@ -75,7 +105,25 @@ func RunningTicks(ctx context.Context) ([]TickStatus, time.Time) {
 	return items, now
 }
 
-func trackedTick(tick laravel.Tick, configuration string) laravel.Tick {
+func MarkTickExecutionStarted(ctx context.Context, name string) {
+	startedAt := date.Now(ctx).UTC()
+	tickStatusStore.Lock()
+	current := tickStatusStore.items[name]
+	current.LastExecutionAt = &startedAt
+	current.ExecutionRunning = true
+	tickStatusStore.items[name] = current
+	tickStatusStore.Unlock()
+}
+
+func MarkTickExecutionFinished(name string) {
+	tickStatusStore.Lock()
+	current := tickStatusStore.items[name]
+	current.ExecutionRunning = false
+	tickStatusStore.items[name] = current
+	tickStatusStore.Unlock()
+}
+
+func trackedTick(tick laravel.Tick, configuration string, nextExecution func(context.Context, time.Time) *time.Time) laravel.Tick {
 	startedAt := time.Now().UTC()
 	status := TickStatus{
 		Name:          tick.Name,
@@ -84,6 +132,7 @@ func trackedTick(tick laravel.Tick, configuration string) laravel.Tick {
 		Immediately:   tick.Immediately,
 		RunOnShutdown: tick.RunOnShutdown,
 		Configuration: configuration,
+		nextExecution: nextExecution,
 		NextRunAt:     startedAt.Add(tick.Every),
 	}
 	if tick.Immediately {
@@ -96,18 +145,10 @@ func trackedTick(tick laravel.Tick, configuration string) laravel.Tick {
 
 	run := tick.Run
 	tick.Run = func(ctx context.Context) (err error) {
-		tickStatusStore.Lock()
-		current := tickStatusStore.items[tick.Name]
-		current.Running = true
-		tickStatusStore.items[tick.Name] = current
-		tickStatusStore.Unlock()
-
 		defer func() {
 			finishedAt := date.Now(ctx).UTC()
 			tickStatusStore.Lock()
 			current := tickStatusStore.items[tick.Name]
-			current.Running = false
-			current.LastRunAt = &finishedAt
 			current.NextRunAt = finishedAt.Add(tick.Every)
 			tickStatusStore.items[tick.Name] = current
 			tickStatusStore.Unlock()
