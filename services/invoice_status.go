@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strconv"
+	"sync"
 	"strings"
 	"time"
 
@@ -18,6 +19,7 @@ import (
 
 func InvoiceStatusTick() laravel.Tick {
 	lastRunDate := ""
+	var lastRunDateMu sync.RWMutex
 
 	return trackedTick(laravel.Tick{
 		Name:  "invoice-status-midnight",
@@ -29,17 +31,38 @@ func InvoiceStatusTick() laravel.Tick {
 			}
 
 			runDate := now.Format("2006-01-02")
-			if runDate == lastRunDate {
+			lastRunDateMu.RLock()
+			alreadyRan := runDate == lastRunDate
+			lastRunDateMu.RUnlock()
+			if alreadyRan {
 				return nil
 			}
 
+			MarkTickExecutionStarted(ctx, "invoice-status-midnight")
+			defer MarkTickExecutionFinished("invoice-status-midnight")
 			if err := UpdateInvoiceStatuses(ctx, now); err != nil {
 				return err
 			}
+			lastRunDateMu.Lock()
 			lastRunDate = runDate
+			lastRunDateMu.Unlock()
 			return nil
 		},
-	}, "Checks every second; reconciles invoice statuses once during the first minute of each UTC day. PaidAt always takes precedence.")
+	}, "Checks every second; reconciles invoice statuses once during the first minute of each UTC day. PaidAt always takes precedence.",
+		func(ctx context.Context, now time.Time) *time.Time {
+			now = now.UTC()
+			today := now.Format("2006-01-02")
+			lastRunDateMu.RLock()
+			alreadyRan := lastRunDate == today
+			lastRunDateMu.RUnlock()
+
+			midnight := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
+			if now.Hour() == 0 && now.Minute() == 0 && !alreadyRan {
+				return &now
+			}
+			next := midnight.AddDate(0, 0, 1)
+			return &next
+		})
 }
 
 func UpdateInvoiceStatuses(ctx context.Context, now time.Time) error {

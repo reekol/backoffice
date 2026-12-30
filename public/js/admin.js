@@ -483,21 +483,21 @@
                 tickCell(tick.jitter),
                 tickCell(tick.immediately ? "Yes" : "No"),
                 tickCell(tick.run_on_shutdown ? "Yes" : "No"),
-                tickCell(tick.last_run_at ? new Date(tick.last_run_at).toISOString().slice(0, 19).replace("T", " ") + " UTC": "Not run yet"),
-                tickCell(tick.running ? "Running" : tickCountdown(tick.next_run_at), "admin-ticks-cell admin-ticks-countdown"),
+                tickCell(tick.last_execution_at ? new Date(tick.last_execution_at).toISOString().slice(0, 19).replace("T", " ") + " UTC": "Not run yet"),
+                tickCell(tick.execution_running ? "Running" : (tick.next_execution_at ? tickCountdown(tick.next_execution_at) : "Not scheduled"), "admin-ticks-cell admin-ticks-countdown"),
                 tickCell(tick.configuration, "admin-ticks-cell admin-ticks-configuration")
             );
-            row.dataset.nextRunAt = tick.next_run_at || "";
-            row.dataset.running = String(!!tick.running);
+            row.dataset.nextExecutionAt = tick.next_execution_at || "";
+            row.dataset.executionRunning = String(!!tick.execution_running);
             body.appendChild(row);
         }
     }
 
     function updateTickCountdowns() {
         if (!tickPanel) return;
-        tickPanel.querySelectorAll("tbody tr[data-next-run-at]").forEach((row) => {
+        tickPanel.querySelectorAll("tbody tr[data-next-execution-at]").forEach((row) => {
             const cell = row.querySelector(".admin-ticks-countdown");
-            if (cell) cell.textContent = row.dataset.running === "true" ? "Running" : tickCountdown(row.dataset.nextRunAt);
+            if (cell) cell.textContent = row.dataset.executionRunning === "true" ? "Running" : (row.dataset.nextExecutionAt ? tickCountdown(row.dataset.nextExecutionAt) : "Not scheduled");
         });
     }
 
@@ -542,7 +542,7 @@
         if (!tickPanel) {
             const section = document.createElement("section");
             section.className = "admin-running-ticks";
-            section.innerHTML = '<div class="admin-running-ticks-heading"><div><h2>Running ticks</h2><p>Registered in-process ticks and their next framework invocation. Countdown is synchronized with the server.</p></div><span class="admin-running-ticks-live">Live</span></div><div class="admin-running-ticks-scroll"><table><thead><tr><th>Tick</th><th>Every</th><th>Jitter</th><th>Immediate</th><th>On shutdown</th><th>Last run (UTC)</th><th>Next run in</th><th>Configuration</th></tr></thead><tbody><tr><td colspan="8">Loading tick status…</td></tr></tbody></table></div>';
+            section.innerHTML = '<div class="admin-running-ticks-heading"><div><h2>Running ticks</h2><p>Registered ticks and the expected start of their next actual execution. Countdown is synchronized with the server.</p></div><span class="admin-running-ticks-live">Live</span></div><div class="admin-running-ticks-scroll"><table><thead><tr><th>Tick</th><th>Every</th><th>Jitter</th><th>Immediate</th><th>On shutdown</th><th>Last execution start (UTC)</th><th>Next execution starts in</th><th>Configuration</th></tr></thead><tbody><tr><td colspan="8">Loading tick status…</td></tr></tbody></table></div>';
             tickPanel = section;
             anchor.insertAdjacentElement("afterend", section);
             refreshTickPanel();
