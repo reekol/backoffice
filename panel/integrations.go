@@ -1,11 +1,7 @@
 package panel
 
 import (
-	"fmt"
-	"net/url"
-
 	"github.com/tungstengo/tungsten/admin"
-	"github.com/tungstengo/tungsten/admin/action"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
 	"go.laravel.com/auth"
@@ -58,19 +54,6 @@ func (Integrations) Detail() []column.Column {
 		column.Date("date_to"),
 		column.Boolean("active"),
 		column.Text("hold"),
-	}
-}
-
-// Relations lists the records owned by this integration.
-func (Integrations) Actions() []action.Action {
-	return []action.Action{
-		action.Row("view_invoices", "View monthly invoices").Icon("file-text").Handle(func(_ *web.Request, in action.Input) (action.Result, error) {
-			if len(in.IDs) != 1 {
-				return action.Result{}, fmt.Errorf("select one integration")
-			}
-			id := fmt.Sprint(in.IDs[0])
-			return action.Redirect("/admin/p/invoices?integration_id=" + url.QueryEscape(id)), nil
-		}),
 	}
 }
 
