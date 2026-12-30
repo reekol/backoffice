@@ -54,13 +54,35 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 // workflow, including the admin resource.
 func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) error {
 	invoice := event.Model
-	if invoice.ULID != "" {
-		return nil
+	changed := false
+
+	if invoice.ULID == "" {
+		id, err := ulid.New(time.Now().UTC())
+		if err != nil {
+			return err
+		}
+		invoice.ULID = id
+		changed = true
 	}
-	id, err := ulid.New(time.Now().UTC())
-	if err != nil {
-		return err
+	if invoice.PaidAt != nil && invoice.Status != models.InvoiceStatusPaid {
+		invoice.Status = models.InvoiceStatusPaid
+		changed = true
 	}
-	invoice.ULID = id
-	return model.Save(ctx, &invoice)
+
+	realtime.Publish("invoices", "created")
+	if changed {
+		return model.Save(ctx, &invoice)
+	}
+	return nil
+}
+
+func OnInvoiceUpdated(ctx context.Context, event model.Updated[models.Invoice]) error {
+	invoice := event.Model
+	if invoice.PaidAt != nil && invoice.Status != models.InvoiceStatusPaid {
+		invoice.Status = models.InvoiceStatusPaid
+		return model.Save(ctx, &invoice)
+	}
+
+	realtime.Publish("invoices", "updated")
+	return nil
 }
