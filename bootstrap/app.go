@@ -50,7 +50,7 @@ func Options() laravel.Options {
 
 		Commands:  commands.All,
 		Schedule:  commands.Schedule,
-		Ticks:     []laravel.Tick{services.CurrencyRateFetchTick()},
+		Ticks:     []laravel.Tick{services.CurrencyRateFetchTick(), services.InvoiceStatusTick()},
 		Listeners: listeners.All,
 		Jobs:      jobs.All,
 
