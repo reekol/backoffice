@@ -51,7 +51,7 @@ func Latest(r *web.Request) *web.Response {
 			continue
 		}
 		known[code] = true
-		if currency.ConversionRatio == nil {
+		if currency.ConversionRatio == nil || currency.ConversionBase == nil || !strings.EqualFold(strings.TrimSpace(*currency.ConversionBase), "EUR") {
 			continue
 		}
 		conversionTime := time.Time{}
@@ -69,6 +69,9 @@ func Latest(r *web.Request) *web.Response {
 
 	if !known[base] {
 		return jsonError(http.StatusBadRequest, "unsupported base_currency")
+	}
+	if len(rates) == 0 || updatedAt.IsZero() {
+		return jsonError(http.StatusServiceUnavailable, "exchange rates are not available")
 	}
 
 	baseRate := 1.0
