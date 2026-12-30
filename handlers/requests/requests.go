@@ -23,6 +23,10 @@ type pageResult struct {
 	Total   int               `json:"total"`
 }
 
+func newULID(now time.Time) (string, error) {
+	return ulid.New(now)
+}
+
 func requestType(raw []byte) string {
 	var payload map[string]json.RawMessage
 	if err := json.Unmarshal(raw, &payload); err != nil {
@@ -101,7 +105,7 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	now := time.Now().UTC()
-	id, err := ulid.New(now)
+	id, err := newULID(now)
 	if err != nil {
 		return web.Fail(err)
 	}
