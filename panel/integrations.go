@@ -62,7 +62,6 @@ func (Integrations) Relations() []admin.Relation {
 	return []admin.Relation{
 		admin.HasMany("endpoints", "integration_id"),
 		admin.HasMany("stats", "integration_id"),
-		admin.HasMany("invoices", "integration_id"),
 	}
 }
 
