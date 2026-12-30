@@ -262,7 +262,7 @@
     function placeToolbarControl(control) {
         if (control === requestDayControl) {
             const yesterdayTab = [...document.querySelectorAll('[role="tab"], a, button')].find((element) =>
-                /^Yesterday(?:\s|$)/.test(element.textContent.trim())
+                /^Yesterday(?:\\s|$)/.test(element.textContent.trim())
             );
             if (!yesterdayTab) return;
             if (control.parentElement !== yesterdayTab.parentElement || control.previousElementSibling !== yesterdayTab) {
@@ -421,24 +421,6 @@
     const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
     liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener("popstate", syncLiveUpdateControl);
-    syncLiveUpdateControl();
-                syncRequestDayControl();
-            }, delay);
-        }
-    }
-
-    window.addEventListener("admin:route-change", scheduleNavigationSync);
-    window.addEventListener("popstate", scheduleNavigationSync);
-
-    // Also cover Tungsten menu navigation paths that do not emit a History API event.
-    document.addEventListener("click", (event) => {
-        const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-        if (!link || link.target === "_blank" || event.defaultPrevented) return;
-        const url = new URL(link.href, window.location.href);
-        if (url.origin !== window.location.origin) return;
-        scheduleNavigationSync();
-    }, true);
-
     syncLiveUpdateControl();
 
 })();
