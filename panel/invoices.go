@@ -87,6 +87,12 @@ func (Invoices) Filters() []filter.Filter {
 			{Value: models.InvoiceStatusPaid, Label: models.InvoiceStatusPaid},
 			{Value: models.InvoiceStatusPastDue, Label: models.InvoiceStatusPastDue},
 		}),
+		filter.Select("status").Options([]field.Option{
+			{Value: models.InvoiceStatusProForma, Label: models.InvoiceStatusProForma},
+			{Value: models.InvoiceStatusFinal, Label: models.InvoiceStatusFinal},
+			{Value: models.InvoiceStatusPaid, Label: models.InvoiceStatusPaid},
+			{Value: models.InvoiceStatusPastDue, Label: models.InvoiceStatusPastDue},
+		}),
 		filter.DateRange("paid_at"),
 	}
 }
