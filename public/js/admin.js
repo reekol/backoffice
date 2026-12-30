@@ -173,11 +173,14 @@
         const anchor = exportGroup || columnsButton?.parentElement;
         const toolbar = anchor?.parentElement;
         if (!toolbar) return;
-        const previous = control === requestDayControl && liveUpdateControl?.parentElement === toolbar
-            ? liveUpdateControl
-            : anchor;
-        if (control.parentElement !== toolbar || control.previousElementSibling !== previous) {
-            previous.insertAdjacentElement("afterend", control);
+        if (control === requestDayControl) {
+            if (control.parentElement !== toolbar || control.nextElementSibling !== anchor) {
+                anchor.insertAdjacentElement("beforebegin", control);
+            }
+            return;
+        }
+        if (control.parentElement !== toolbar || control.previousElementSibling !== anchor) {
+            anchor.insertAdjacentElement("afterend", control);
         }
     }
 
