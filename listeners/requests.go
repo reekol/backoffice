@@ -152,32 +152,6 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 		return err
 	}
 
-	// Create the relational invoice identity when the first eligible request
-	// contributes to a month. Integration page reads remain read-only.
-	invoiceExists, err := db.Table("invoice_payments").
-		WhereEq("integration_id", *request.IntegrationID).
-		WhereEq("month", month.Format("2006-01")).
-		Exists(ctx)
-	if err != nil {
-		return err
-	}
-	if !invoiceExists {
-		status := "Proforma"
-		if month.Format("2006-01") < time.Now().UTC().Format("2006-01") {
-			status = "Unpaid"
-		}
-		now := time.Now().UTC()
-		if _, err := db.Table("invoice_payments").Insert(ctx, db.Values{
-			"integration_id": *request.IntegrationID,
-			"month":           month.Format("2006-01"),
-			"status":          status,
-			"created_at":      now,
-			"updated_at":      now,
-		}); err != nil {
-			return fmt.Errorf("create invoice identity for integration %d and month %s: %w", *request.IntegrationID, month.Format("2006-01"), err)
-		}
-	}
-
 	holdName := fmt.Sprintf("stats.%s.%s.eur.hold", integration.Name, month.Format("2006-01"))
 	_, err = db.Table("stats").UpsertSet(ctx,
 		[]db.Values{{"name": holdName, "value": ggr * integration.Hold / 100, "time": month, "integration_id": *request.IntegrationID}},
