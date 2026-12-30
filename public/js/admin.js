@@ -241,74 +241,6 @@
     let liveUpdateControl = null;
     let liveUpdateReloadTimer = null;
     let requestDayControl = null;
-    let requestFiltersControl = null;
-
-    const requestFilterLabels = [
-        "Ulid", "Session ulid", "Engine ulid", "Type", "Status",
-        "Engine", "Integration", "Endpoint", "Endpoint crc32", "Timestamp"
-    ];
-
-    function syncRequestFiltersControl() {
-        if (!isRequestsListPage()) {
-            if (requestFiltersControl) requestFiltersControl.remove();
-            requestFiltersControl = null;
-            return;
-        }
-
-        const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
-        const columnsButton = [...document.querySelectorAll("button")].find((button) =>
-            button.textContent.trim().startsWith("Columns")
-        );
-        const anchor = exportGroup || columnsButton?.parentElement;
-        const toolbar = anchor?.parentElement;
-        if (!toolbar) return;
-
-        if (!requestFiltersControl) {
-            const wrapper = document.createElement("div");
-            wrapper.className = "admin-request-filters";
-            const toggle = document.createElement("button");
-            toggle.type = "button";
-            toggle.className = "admin-request-filters-toggle";
-            toggle.setAttribute("aria-expanded", "false");
-            toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"></path></svg><span>Filters</span><span class="admin-request-filters-count"></span><svg class="admin-request-filters-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg>';
-            const panel = document.createElement("div");
-            panel.className = "admin-request-filters-panel";
-            panel.hidden = true;
-            toggle.addEventListener("click", () => {
-                const expanded = toggle.getAttribute("aria-expanded") !== "true";
-                toggle.setAttribute("aria-expanded", String(expanded));
-                panel.hidden = !expanded;
-            });
-            wrapper.append(toggle, panel);
-            requestFiltersControl = wrapper;
-        }
-
-        if (requestFiltersControl.parentElement !== toolbar || requestFiltersControl.nextElementSibling !== anchor) {
-            anchor.insertAdjacentElement("beforebegin", requestFiltersControl);
-        }
-
-        const panel = requestFiltersControl.querySelector(".admin-request-filters-panel");
-        const matching = [...document.querySelectorAll("button")].filter((button) => {
-            if (requestFiltersControl.contains(button)) return false;
-            const label = button.textContent.trim().replace(/\s+/g, " ");
-            return requestFilterLabels.some((name) => label === name || label.startsWith(name + " "));
-        });
-
-        for (const button of matching) {
-            button.classList.add("admin-request-filter-item");
-            panel.appendChild(button);
-        }
-
-        const params = new URLSearchParams(window.location.search);
-        const activeCount = [...new Set([...params.keys()]
-            .map((key) => key.match(/^filter\[([^\]]+)\]/)?.[1])
-            .filter((key) => key && key !== "timestamp"))].length;
-        requestFiltersControl.querySelector(".admin-request-filters-count").textContent =
-            activeCount ? String(activeCount) : "";
-        requestFiltersControl.querySelector(".admin-request-filters-count").setAttribute(
-            "aria-label", activeCount ? activeCount + " active filters" : requestFilterLabels.length + " available filters"
-        );
-    }
 
     function currentResource() {
         const segments = window.location.pathname.split("/").filter(Boolean).map((part) => {
@@ -399,7 +331,6 @@
             requestDayControl = wrapper;
         }
         placeToolbarControl(requestDayControl);
-        syncRequestFiltersControl();
     }
 
 
@@ -488,10 +419,7 @@
         if (enabled) startLiveUpdates(resource);
     }
 
-    const liveUpdateObserver = new MutationObserver(() => {
-        syncLiveUpdateControl();
-        syncRequestFiltersControl();
-    });
+    const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
     liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener("popstate", syncLiveUpdateControl);
     syncLiveUpdateControl();
