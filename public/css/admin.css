@@ -303,33 +303,39 @@ main:has(#login-email) > div > div:first-child {
 .admin-secret-setting-reveal:hover { color: var(--color-ink); }
 .admin-secret-setting-reveal:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
 
-
-/* Secret values in Settings use the same masked input treatment as password fields. */
+/* Secret values in Settings use a selectable, read-only password input. */
 .admin-secret-setting-value-field {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    position: relative;
+    display: block;
+    box-sizing: border-box;
+    width: min(100%, 420px);
+    max-width: 100%;
+    min-width: 0;
+}
+.admin-secret-setting-value-input {
+    display: block;
     box-sizing: border-box;
     width: 100%;
+    height: 44px;
     min-width: 0;
-    min-height: 44px;
-    padding: 0 12px 0 14px;
+    padding: 0 64px 0 14px;
     border: 1px solid var(--color-line-strong);
     border-radius: 6px;
     background: var(--color-surface);
-}
-.admin-secret-setting-value-text {
-    min-width: 0;
-    overflow: hidden;
     color: var(--color-ink);
     font: 400 14px/1.4 system-ui, sans-serif;
-    letter-spacing: 1.2px;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    letter-spacing: 1.1px;
+}
+.admin-secret-setting-value-input:focus {
+    border-color: var(--color-accent);
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-accent);
 }
 .admin-secret-setting-value-toggle {
-    flex: 0 0 auto;
+    position: absolute;
+    inset-inline-end: 10px;
+    top: 50%;
+    transform: translateY(-50%);
     padding: 4px 5px;
     border: 0;
     border-radius: 4px;
