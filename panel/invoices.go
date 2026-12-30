@@ -49,6 +49,7 @@ func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
 		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
+		column.Text("integration_id").Label("Integration hold").Component("invoice-integration-hold"),
 		column.Text("month"),
 		column.Date("paid_at").Label("Paid at"),
 		column.Text("created_at").Component("full-datetime"),
