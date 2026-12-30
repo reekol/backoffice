@@ -197,12 +197,12 @@ main:has(#login-email) > div > div:first-child {
 .adm-sidebar.admin-sidebar-collapsed > div:has(> select) {
     display: none;
 }
-.adm-sidebar.admin-sidebar-collapsed > div:has(> button:not(.admin-sidebar-toggle)) > button {
+.adm-sidebar.admin-sidebar-collapsed > div.px-3.pt-3 > button {
     justify-content: center;
     padding-inline: 0;
     font-size: 0;
 }
-.adm-sidebar.admin-sidebar-collapsed > div:has(> button:not(.admin-sidebar-toggle)) > button kbd {
+.adm-sidebar.admin-sidebar-collapsed > div.px-3.pt-3 > button kbd {
     display: none;
 }
 .adm-sidebar.admin-sidebar-collapsed .adm-menu {
