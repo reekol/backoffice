@@ -252,37 +252,6 @@
 
     register("column", "full-datetime", FullDateTime);
 
-    function InvoiceIntegrationHold({ value }) {
-        const React = window.Admin.React;
-        const [state, setState] = React.useState({ loading: true, hold: null, error: "" });
-        const integrationID = value == null ? "" : String(value);
-
-        React.useEffect(() => {
-            let active = true;
-            if (!integrationID) {
-                setState({ loading: false, hold: null, error: "Integration is missing." });
-                return () => { active = false; };
-            }
-            window.Admin.request("GET", window.Admin.path + "/api/r/integrations/" + encodeURIComponent(integrationID))
-                .then((response) => {
-                    const integration = response && response.data;
-                    if (!integration || integration.hold == null || !Number.isFinite(Number(integration.hold))) {
-                        throw new Error("Integration hold is unavailable.");
-                    }
-                    if (active) setState({ loading: false, hold: Number(integration.hold), error: "" });
-                })
-                .catch((error) => {
-                    if (active) setState({ loading: false, hold: null, error: error instanceof Error ? error.message : "Could not load integration hold." });
-                });
-            return () => { active = false; };
-        }, [integrationID]);
-
-        if (state.loading) return h("span", { className: "text-sm text-ink-muted" }, "Loading…");
-        if (state.error) return h("span", { className: "text-sm text-ink-muted" }, "—");
-        return h("span", { className: "tabular-nums" }, Number(state.hold).toLocaleString(undefined, { maximumFractionDigits: 2 }) + "%");
-    }
-
-    register("column", "invoice-integration-hold", InvoiceIntegrationHold);
 
     function InvoiceMonthlyStats({ value }) {
         const React = window.Admin.React;
