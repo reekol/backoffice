@@ -36,6 +36,7 @@ func PermissionOptions() []field.Option {
 			options = append(options, field.Option{Value: value, Label: labels[resource] + " — " + strings.ReplaceAll(operation, "_", " ")})
 		}
 	}
+	options = append(options, field.Option{Value: "currencies:fetch_rates", Label: "Currencies — Fetch exchange rates"})
 	return options
 }
 

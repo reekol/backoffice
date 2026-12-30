@@ -5,14 +5,15 @@ import (
 	"go.laravel.com/web"
 
 	"github.com/tungstengo/tungsten/admin"
+	"github.com/tungstengo/tungsten/admin/action"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
 
 	"app/access"
 	"app/models"
+	"app/services"
 )
 
-// Currencies is the admin resource for the SIX ISO 4217 currency list.
 type Currencies struct{ admin.Base[models.Currency] }
 
 func (Currencies) Meta() admin.Meta {
@@ -66,18 +67,43 @@ func (Currencies) Detail() []column.Column {
 	}
 }
 
-// Can allows authorized administrators to view and edit currencies.
-func (Currencies) Can(r *web.Request, op admin.Op, _ *models.Currency) error {
-	if op != admin.OpView && op != admin.OpCreate && op != admin.OpUpdate {
-		return auth.Allow(false)
+func (Currencies) Actions() []action.Action {
+	return []action.Action{
+		action.Header("fetch_rates", "Fetch exchange rates").
+			Confirm().
+			Handle(fetchCurrencyRates),
 	}
+}
+
+func (Currencies) Can(r *web.Request, op admin.Op, _ *models.Currency) error {
 	u := models.CurrentUser(r)
 	if u == nil {
 		return auth.Allow(false)
 	}
-	allowed, err := access.HasPermission(r, u.ID, "currencies."+string(op))
+
+	permission := "currencies." + string(op)
+	if op == admin.OpAction {
+		if admin.ActionName(r) != "fetch_rates" {
+			return auth.Allow(false)
+		}
+		permission = "currencies.fetch_rates"
+	} else if op != admin.OpView && op != admin.OpCreate && op != admin.OpUpdate {
+		return auth.Allow(false)
+	}
+
+	allowed, err := access.HasPermission(r, u.ID, permission)
 	if err != nil {
 		return err
 	}
 	return auth.Allow(allowed)
+}
+
+func fetchCurrencyRates(r *web.Request, _ action.Input) (action.Result, error) {
+	result, err := services.FetchCurrencyRates(r)
+	if err != nil {
+		return action.Result{}, err
+	}
+
+	return action.Message("Updated exchange rates for %d currency codes using %s as the base (rates timestamp: %s).",
+		result.Updated, result.BaseCurrency, result.RateTime.Format("2006-01-02T15:04:05Z07:00")), nil
 }

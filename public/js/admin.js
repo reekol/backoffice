@@ -89,7 +89,7 @@
             try { selected = JSON.parse(value); } catch (_) { selected = []; }
         }
         const selectedSet = new Set(selected);
-        const operations = ["access", "view", "create", "update", "delete", "restore", "force_delete", "export", "import", "action"];
+        const operations = ["access", "view", "create", "update", "delete", "restore", "force_delete", "export", "import", "action", "fetch_rates"];
         const resources = [];
         const labels = {};
         for (const option of options) {
