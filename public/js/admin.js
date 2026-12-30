@@ -262,7 +262,7 @@
     function placeToolbarControl(control) {
         if (control === requestDayControl) {
             const yesterdayTab = [...document.querySelectorAll('[role="tab"], a, button')].find((element) =>
-                /^Yesterday(?:\\s|$)/.test(element.textContent.trim())
+                /^Yesterday(?:\s|$)/.test(element.textContent.trim())
             );
             if (!yesterdayTab) return;
             if (control.parentElement !== yesterdayTab.parentElement || control.previousElementSibling !== yesterdayTab) {
@@ -434,14 +434,29 @@
         window.history[method] = wrapped;
     }
 
-    window.addEventListener("admin:route-change", () => {
-        syncLiveUpdateControl();
-        syncRequestDayControl();
-    });
-    window.addEventListener("popstate", () => {
-        syncLiveUpdateControl();
-        syncRequestDayControl();
-    });
+    function scheduleNavigationSync() {
+        // The router may update the URL before it finishes replacing the page toolbar.
+        // Retry briefly so the picker is attached after the Requests toolbar exists.
+        for (const delay of [0, 50, 150, 300, 600, 1000]) {
+            setTimeout(() => {
+                syncLiveUpdateControl();
+                syncRequestDayControl();
+            }, delay);
+        }
+    }
+
+    window.addEventListener("admin:route-change", scheduleNavigationSync);
+    window.addEventListener("popstate", scheduleNavigationSync);
+
+    // Also cover Tungsten menu navigation paths that do not emit a History API event.
+    document.addEventListener("click", (event) => {
+        const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+        if (!link || link.target === "_blank" || event.defaultPrevented) return;
+        const url = new URL(link.href, window.location.href);
+        if (url.origin !== window.location.origin) return;
+        scheduleNavigationSync();
+    }, true);
+
     syncLiveUpdateControl();
 
 })();
