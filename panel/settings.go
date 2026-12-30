@@ -47,7 +47,7 @@ func (Settings) Form() []field.Field {
 func (Settings) Detail() []column.Column {
 	return []column.Column{
 		column.Text("name"),
-		column.Text("value"),
+		column.Text("value").Component("setting-value"),
 		column.Boolean("secret"),
 	}
 }
