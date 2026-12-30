@@ -56,6 +56,12 @@ func (Invoices) Detail() []column.Column {
 	}
 }
 
+func (Invoices) Relations() []admin.Relation {
+	return []admin.Relation{
+		admin.HasMany("stats", "invoice_id").Label("Monthly stats"),
+	}
+}
+
 func (Invoices) Filters() []filter.Filter {
 	return []filter.Filter{
 		filter.BelongsTo("integration_id", "integrations").Display("name"),
