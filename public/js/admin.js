@@ -249,17 +249,32 @@
             setState({ loading: true, rows: [], error: "" });
             window.Admin.request("GET", window.Admin.path + "/api/view/invoices/" + encodeURIComponent(invoiceID))
                 .then((response) => {
-                    if (!active) return;
                     const invoice = response && response.data;
-                    const integration = invoice && invoice.integration;
-                    const stats = integration && Array.isArray(integration.stats) ? integration.stats : [];
-                    if (!invoice || !integration) {
-                        setState({ loading: false, rows: [], error: "Integration statistics are unavailable." });
-                        return;
+                    if (!invoice || invoice.integration_id == null || !invoice.month) {
+                        throw new Error("Invoice integration or billing month is missing.");
                     }
-                    const prefix = "stats." + integration.name + "." + invoice.month + ".eur.";
-                    const rows = stats.filter((stat) => typeof stat.name === "string" && stat.name.startsWith(prefix))
-                        .map((stat) => ({ name: stat.name.slice(prefix.length), value: Number(stat.value) }))
+                    const query = new URLSearchParams();
+                    query.set("filter[integration_id]", String(invoice.integration_id));
+                    query.set("search", String(invoice.month));
+                    query.set("per_page", "100");
+                    return window.Admin.request("GET", window.Admin.path + "/api/r/stats?" + query.toString())
+                        .then((statsResponse) => ({ invoice, statsResponse }));
+                })
+                .then(({ invoice, statsResponse }) => {
+                    if (!active) return;
+                    const stats = statsResponse && Array.isArray(statsResponse.data) ? statsResponse.data : [];
+                    const monthMarker = "." + invoice.month + ".eur.";
+                    const rows = stats
+                        .filter((stat) => typeof stat.name === "string" &&
+                            stat.name.startsWith("stats.") && stat.name.includes(monthMarker))
+                        .map((stat) => {
+                            const markerIndex = stat.name.indexOf(monthMarker);
+                            return {
+                                name: stat.name.slice(markerIndex + monthMarker.length),
+                                value: Number(stat.value),
+                            };
+                        })
+                        .filter((stat) => stat.name !== "")
                         .sort((a, b) => {
                             const order = ["deposits", "withdrawals", "ggr", "hold"];
                             const ai = order.indexOf(a.name), bi = order.indexOf(b.name);
