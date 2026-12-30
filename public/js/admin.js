@@ -47,19 +47,35 @@
         toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
         toggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
 
-        // The profile menu remains available in icon-only mode, but opening it
-        // should also restore the full sidebar for a consistent account menu.
+        // Temporarily expand the sidebar while the profile menu is open.
+        // Restore the exact previous state when the menu closes; do not alter
+        // the user's saved sidebar preference.
         const profileButton = sidebar.querySelector(":scope > div:last-child button[aria-haspopup=\"menu\"]");
-        if (profileButton && !profileButton.dataset.expandSidebarOnClick) {
-            profileButton.dataset.expandSidebarOnClick = "true";
+        if (profileButton && !profileButton.dataset.sidebarMenuBehavior) {
+            profileButton.dataset.sidebarMenuBehavior = "true";
             profileButton.addEventListener("click", () => {
-                if (!sidebar.classList.contains("admin-sidebar-collapsed")) return;
-                sidebar.classList.remove("admin-sidebar-collapsed");
-                try { localStorage.setItem(sidebarPreferenceKey, "false"); } catch (_) {}
-                toggle.setAttribute("aria-expanded", "true");
-                toggle.setAttribute("aria-label", "Collapse sidebar");
-                toggle.title = "Collapse sidebar";
+                if (profileButton.getAttribute("aria-expanded") === "true") return;
+                profileButton.dataset.restoreCollapsed = String(sidebar.classList.contains("admin-sidebar-collapsed"));
             }, true);
+
+            const profileMenuStateObserver = new MutationObserver(() => {
+                const menuOpen = profileButton.getAttribute("aria-expanded") === "true";
+                if (menuOpen && profileButton.dataset.restoreCollapsed === "true") {
+                    sidebar.classList.remove("admin-sidebar-collapsed");
+                    toggle.setAttribute("aria-expanded", "true");
+                    toggle.setAttribute("aria-label", "Collapse sidebar");
+                    toggle.title = "Collapse sidebar";
+                } else if (!menuOpen && profileButton.dataset.restoreCollapsed === "true") {
+                    sidebar.classList.add("admin-sidebar-collapsed");
+                    toggle.setAttribute("aria-expanded", "false");
+                    toggle.setAttribute("aria-label", "Expand sidebar");
+                    toggle.title = "Expand sidebar";
+                    delete profileButton.dataset.restoreCollapsed;
+                } else if (!menuOpen) {
+                    delete profileButton.dataset.restoreCollapsed;
+                }
+            });
+            profileMenuStateObserver.observe(profileButton, { attributes: true, attributeFilter: ["aria-expanded"] });
         }
 
         sidebar.querySelectorAll(".adm-menu a").forEach((link) => {
