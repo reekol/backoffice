@@ -60,6 +60,9 @@ func trackedTick(tick laravel.Tick, configuration string) laravel.Tick {
 		Configuration: configuration,
 		NextRunAt:     startedAt.Add(tick.Every),
 	}
+	if tick.Immediately {
+		status.NextRunAt = startedAt
+	}
 
 	tickStatusStore.Lock()
 	tickStatusStore.items[tick.Name] = status
