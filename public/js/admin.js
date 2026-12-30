@@ -420,26 +420,8 @@
 
     const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
     liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
-    // Keep injected controls in sync with client-side navigation as well as DOM changes.
-    // Tungsten may update the URL through History API without a full page reload.
-    for (const method of ["pushState", "replaceState"]) {
-        const original = window.history[method];
-        if (typeof original !== "function" || original.__adminRouteHook) continue;
-        const wrapped = function (...args) {
-            const result = original.apply(this, args);
-            window.dispatchEvent(new Event("admin:route-change"));
-            return result;
-        };
-        wrapped.__adminRouteHook = true;
-        window.history[method] = wrapped;
-    }
-
-    function scheduleNavigationSync() {
-        // The router may update the URL before it finishes replacing the page toolbar.
-        // Retry briefly so the picker is attached after the Requests toolbar exists.
-        for (const delay of [0, 50, 150, 300, 600, 1000]) {
-            setTimeout(() => {
-                syncLiveUpdateControl();
+    window.addEventListener("popstate", syncLiveUpdateControl);
+    syncLiveUpdateControl();
                 syncRequestDayControl();
             }, delay);
         }
