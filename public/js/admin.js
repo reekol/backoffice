@@ -273,15 +273,10 @@
             table.insertAdjacentElement("beforebegin", requestFiltersAccordion);
         }
 
-        const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
-        const columnsButton = [...document.querySelectorAll("button")].find((button) =>
-            button.textContent.trim().startsWith("Columns")
-        );
-        const toolbar = (exportGroup || columnsButton?.parentElement)?.parentElement;
-        if (!toolbar) return;
-
         const panel = requestFiltersAccordion.querySelector(".admin-request-filters-panel");
-        const filterButtons = [...toolbar.querySelectorAll("button")].filter((button) => {
+        // Tungsten renders filter buttons in a separate row from the action toolbar.
+        // Find the native filter controls across the Requests page, not just the toolbar.
+        const filterButtons = [...document.querySelectorAll("main button")].filter((button) => {
             if (requestFiltersAccordion.contains(button)) return false;
             const label = button.textContent.trim().replace(/\s+/g, " ");
             return requestFilterNames.some((name) => label === name || label.startsWith(name + " "));
