@@ -484,10 +484,11 @@
                 tickCell(tick.immediately ? "Yes" : "No"),
                 tickCell(tick.run_on_shutdown ? "Yes" : "No"),
                 tickCell(tick.last_run_at ? new Date(tick.last_run_at).toISOString().slice(0, 19).replace("T", " ") + " UTC": "Not run yet"),
-                tickCell(tickCountdown(tick.next_run_at), "admin-ticks-cell admin-ticks-countdown"),
+                tickCell(tick.running ? "Running" : tickCountdown(tick.next_run_at), "admin-ticks-cell admin-ticks-countdown"),
                 tickCell(tick.configuration, "admin-ticks-cell admin-ticks-configuration")
             );
             row.dataset.nextRunAt = tick.next_run_at || "";
+            row.dataset.running = String(!!tick.running);
             body.appendChild(row);
         }
     }
@@ -496,7 +497,7 @@
         if (!tickPanel) return;
         tickPanel.querySelectorAll("tbody tr[data-next-run-at]").forEach((row) => {
             const cell = row.querySelector(".admin-ticks-countdown");
-            if (cell) cell.textContent = tickCountdown(row.dataset.nextRunAt);
+            if (cell) cell.textContent = row.dataset.running === "true" ? "Running" : tickCountdown(row.dataset.nextRunAt);
         });
     }
 
