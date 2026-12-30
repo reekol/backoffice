@@ -204,66 +204,7 @@
 
     // The column renderer receives the cell value, not the whole record.
     // Read the adjacent Secret boolean from the rendered row/detail record.
-    function SecretSettingValue({ value }) {
-        const React = window.Admin.React;
-        const root = React.useRef(null);
-        const [secret, setSecret] = React.useState(true);
-        const [revealed, setRevealed] = React.useState(false);
 
-        React.useEffect(() => {
-            const node = root.current;
-            if (!node) return;
-
-            const row = node.closest("tr");
-            if (row) {
-                const table = row.closest("table");
-                const headers = table ? Array.from(table.querySelectorAll("thead th")) : [];
-                const secretIndex = headers.findIndex((header) =>
-                    header.textContent.trim().toLowerCase() === "secret"
-                );
-                const cell = secretIndex >= 0 ? row.cells[secretIndex] : null;
-                const icon = cell && cell.querySelector("svg");
-                setSecret(!!(icon && icon.classList.contains("lucide-check")));
-                return;
-            }
-
-            const section = node.closest("section") || node.parentElement;
-            const secretLabel = section && Array.from(section.querySelectorAll("dt"))
-                .find((label) => label.textContent.trim().toLowerCase() === "secret");
-            const secretValue = secretLabel && secretLabel.parentElement
-                ? secretLabel.parentElement.querySelector("dd")
-                : null;
-            const icon = secretValue && secretValue.querySelector("svg");
-            setSecret(!!(icon && icon.classList.contains("lucide-check")));
-        }, []);
-
-        const text = value == null ? "" : String(value);
-        if (!secret) return h("span", { ref: root }, text || "—");
-
-        return h("div", { ref: root, className: "admin-secret-setting-value-field" },
-            h("input", {
-                className: "admin-secret-setting-value-input",
-                type: revealed ? "text" : "password",
-                value: text,
-                readOnly: true,
-                spellCheck: false,
-                autoComplete: "off",
-                "aria-label": "Secret setting value"
-            }),
-            h("button", {
-                type: "button",
-                className: "admin-secret-setting-value-toggle",
-                onClick: (event) => {
-                    event.stopPropagation();
-                    setRevealed((current) => !current);
-                },
-                "aria-label": revealed ? "Hide value" : "Show value",
-                title: revealed ? "Hide value" : "Show value"
-            }, revealed ? "Hide" : "Show")
-        );
-    }
-
-    register("column", "setting-value", SecretSettingValue);
 
     function PermissionMatrix({ id, field, value, onChange, invalid, describedBy }) {
         const options = Array.isArray(field && field.options) ? field.options : [];
