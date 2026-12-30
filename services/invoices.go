@@ -14,6 +14,14 @@ import (
 	"app/models"
 )
 
+func InvoiceStatus(ctx context.Context, month string, paidAt *time.Time, now time.Time) (string, error) {
+	graceDays, err := invoicePastDuePeriodDays(ctx)
+	if err != nil {
+		return "", err
+	}
+	return invoiceStatus(month, paidAt, now.UTC(), graceDays)
+}
+
 func UpdateInvoiceStatuses(ctx context.Context) (int, error) {
 	now := date.Now(ctx).UTC()
 	graceDays, err := invoicePastDuePeriodDays(ctx)
