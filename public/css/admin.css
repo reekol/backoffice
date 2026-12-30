@@ -72,3 +72,62 @@ main:has(#login-email) > div > div:first-child {
         transition: none;
     }
 }
+
+
+.admin-request-day-picker {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+}
+
+.admin-request-day-input {
+    position: absolute;
+    z-index: -1;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.admin-request-day-button {
+    display: inline-flex;
+    height: 32px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 10px;
+    border: 1px solid var(--color-line-strong, #343a46);
+    border-radius: 6px;
+    background: var(--color-surface, #171b24);
+    color: var(--color-ink-muted, #a1a1aa);
+    font: 500 13px/1 system-ui, sans-serif;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color .18s ease, background .18s ease, color .18s ease;
+}
+
+.admin-request-day-button:hover {
+    border-color: var(--color-line, #596170);
+    background: var(--color-surface-sunken, #202530);
+    color: var(--color-ink, #e5e7eb);
+}
+
+.admin-request-day-button:focus-visible {
+    outline: 2px solid var(--color-accent, #7185ff);
+    outline-offset: 2px;
+}
+
+.admin-request-day-button svg {
+    width: 15px;
+    height: 15px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .admin-request-day-button {
+        transition: none;
+    }
+}
