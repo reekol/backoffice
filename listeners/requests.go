@@ -153,25 +153,30 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 	}
 
 	holdName := fmt.Sprintf("stats.%s.%s.eur.hold", integration.Name, month.Format("2006-01"))
-	_, err = db.Table("stats").UpsertSet(ctx,
+	if _, err := db.Table("stats").UpsertSet(ctx,
 		[]db.Values{{"name": holdName, "value": ggr * integration.Hold / 100, "time": month, "integration_id": *request.IntegrationID}},
 		[]string{"name"},
 		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time"), "integration_id": db.Excluded("integration_id")},
-	)
-	return err
+	); err != nil {
+		return err
+	}
+
+	// These Stats are written through the query builder, which does not emit
+	// model lifecycle events. Ensure the invoice for their integration/month.
+	return ensureInvoiceForStats(ctx, models.Stats{Time: month, IntegrationID: request.IntegrationID})
 }
 
 func adjustStat(ctx context.Context, name string, month time.Time, integrationID int64, delta float64) error {
 	_, err := db.Table("stats").UpsertSet(ctx,
 		[]db.Values{{
-			"name":  name,
-			"value": delta,
-			"time":  month,
+			"name":           name,
+			"value":          delta,
+			"time":            month,
 			"integration_id": integrationID,
 		}},
 		[]string{"name"},
 		db.Values{
-			"value": db.Raw("stats.value + ?", db.Excluded("value")),
+			"value":          db.Raw("stats.value + ?", db.Excluded("value")),
 			"integration_id": db.Excluded("integration_id"),
 		},
 	)
