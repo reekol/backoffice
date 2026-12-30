@@ -1,14 +1,11 @@
 package panel
 
 import (
-	"strings"
-
 	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
 	"github.com/tungstengo/tungsten/admin/filter"
 	"go.laravel.com/auth"
-	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/access"
@@ -59,15 +56,6 @@ func (Invoices) Detail() []column.Column {
 		column.Section("Monthly stats").Columns(1),
 		column.Text("id").Label("Integration statistics").Component("invoice-monthly-stats").Span(2),
 	}
-}
-
-// Query eager-loads the invoice's integration and its Stats on the detail
-// endpoint. Avoid loading every integration's full Stats history on invoice lists.
-func (Invoices) Query(r *web.Request, q *model.Builder[models.Invoice]) *model.Builder[models.Invoice] {
-	if r != nil && strings.Contains(r.URL.Path, "/api/view/invoices/") {
-		return q.With("integration", "integration.stats")
-	}
-	return q
 }
 
 func (Invoices) Filters() []filter.Filter {
