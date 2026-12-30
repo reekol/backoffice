@@ -113,7 +113,7 @@
         [10, 25, 50, 100].forEach((size) => {
             const option = element("option", "", String(size));
             option.value = String(size);
-            if (size === 25) option.selected = true;
+            if (size === 10) option.selected = true;
             pageSizeSelect.appendChild(option);
         });
         pageSizeControl.appendChild(pageSizeSelect);
@@ -141,7 +141,7 @@
         let loading = false;
         let requestID = 0;
         let nextCursor = null;
-        let pageSize = 25;
+        let pageSize = 10;
 
         function rememberActors(entries) {
             entries.forEach((entry) => {
