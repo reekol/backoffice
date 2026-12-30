@@ -75,6 +75,19 @@ func invoiceRows(r *web.Request) ([]map[string]any, error) {
 	if err != nil {
 		return nil, err
 	}
+	if rawID := strings.TrimSpace(r.URL.Query().Get("integration_id")); rawID != "" {
+		id, parseErr := strconv.ParseInt(rawID, 10, 64)
+		if parseErr != nil || id <= 0 {
+			return []map[string]any{}, nil
+		}
+		filtered := integrations[:0]
+		for _, integration := range integrations {
+			if integration.ID == id {
+				filtered = append(filtered, integration)
+			}
+		}
+		integrations = filtered
+	}
 	stats, err := db.Table("stats").Get[models.Stats](r)
 	if err != nil {
 		return nil, err
