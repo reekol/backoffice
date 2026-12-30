@@ -218,9 +218,9 @@ func markInvoicePaid(r *web.Request, in action.Input) (action.Result, error) {
 
 	now := time.Now().UTC()
 	_, err = db.Table("invoice_payments").UpsertSet(r,
-		[]db.Values{{"integration_id": integrationID, "month": month, "paid_at": now, "created_at": now, "updated_at": now}},
+		[]db.Values{{"integration_id": integrationID, "month": month, "paid_at": now, "status": "Paid", "created_at": now, "updated_at": now}},
 		[]string{"integration_id", "month"},
-		db.Values{"paid_at": db.Excluded("paid_at"), "updated_at": now},
+		db.Values{"paid_at": db.Excluded("paid_at"), "status": "Paid", "updated_at": now},
 	)
 	if err != nil {
 		return action.Result{}, err
