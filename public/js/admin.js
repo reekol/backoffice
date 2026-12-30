@@ -432,7 +432,7 @@
     let tickPanelRows = [];
 
     function isSettingsListPage() {
-        const path = window.location.pathname.replace(/\\/$/, "");
+        const path = window.location.pathname.replace(/\/$/, "");
         return path.endsWith("/r/settings") || path.endsWith("/resources/settings") || path.endsWith("/settings");
     }
 
@@ -483,7 +483,7 @@
                 tickCell(tick.jitter),
                 tickCell(tick.immediately ? "Yes" : "No"),
                 tickCell(tick.run_on_shutdown ? "Yes" : "No"),
-                tickCell(tick.last_run_at ? new Date(tick.last_run_at).toISOString().replace("T", " ").replace(/\\.\\d{3}Z$/, " UTC") : "Not run yet"),
+                tickCell(tick.last_run_at ? new Date(tick.last_run_at).toISOString().slice(0, 19).replace("T", " ") + " UTC": "Not run yet"),
                 tickCell(tickCountdown(tick.next_run_at), "admin-ticks-cell admin-ticks-countdown"),
                 tickCell(tick.configuration, "admin-ticks-cell admin-ticks-configuration")
             );
