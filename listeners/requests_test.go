@@ -42,6 +42,7 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.ggr", -9.5)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.hold", -1.9)
 	assertInvoiceExists(t, client.Context(), integrationID, "2026-12")
+	assertInvoiceStats(t, client.Context(), integrationID, "2026-12", 4)
 
 	updated := request
 	updated.JSON = `{"status":1,"deposit_eur":20,"withdraw_eur":1.25}`
@@ -65,6 +66,8 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.ggr", -18.75)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.hold", -3.75)
 	assertInvoiceExists(t, client.Context(), integrationID, "2027-01")
+	assertInvoiceStats(t, client.Context(), integrationID, "2026-12", 0)
+	assertInvoiceStats(t, client.Context(), integrationID, "2027-01", 4)
 
 	if err := listeners.OnRequestDelete(client.Context(), model.Deleted[models.Request]{Model: updated}); err != nil {
 		t.Fatal(err)
@@ -105,8 +108,6 @@ func TestRequestStatsRequireNumericStatusOne(t *testing.T) {
 	assertInvoiceMissing(t, client.Context(), integrationID, "2026-12")
 }
 
-// A Stats update must recreate a missing invoice, not only update an existing
-// invoice. This exercises the same model lifecycle used by the admin resource.
 func TestStatsUpdateCreatesMissingInvoice(t *testing.T) {
 	client := tests.New(t)
 	now := time.Date(2026, time.December, 15, 12, 0, 0, 0, time.UTC)
@@ -132,6 +133,7 @@ func TestStatsUpdateCreatesMissingInvoice(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertInvoiceExists(t, client.Context(), integrationID, "2026-12")
+	assertInvoiceStats(t, client.Context(), integrationID, "2026-12", 1)
 
 	invoices, err := model.Query[models.Invoice]().
 		WhereEq("integration_id", integrationID).
@@ -150,6 +152,7 @@ func TestStatsUpdateCreatesMissingInvoice(t *testing.T) {
 		t.Fatal(err)
 	}
 	assertInvoiceExists(t, client.Context(), integrationID, "2026-12")
+	assertInvoiceStats(t, client.Context(), integrationID, "2026-12", 1)
 }
 
 func assertStatValue(t *testing.T, ctx context.Context, name string, want float64) {
@@ -189,6 +192,25 @@ func assertInvoiceExists(t *testing.T, ctx context.Context, integrationID int64,
 	}
 	if len(rows) != 1 {
 		t.Fatalf("expected invoice for integration %d in %s, got %d", integrationID, month, len(rows))
+	}
+}
+
+func assertInvoiceStats(t *testing.T, ctx context.Context, integrationID int64, month string, want int) {
+	t.Helper()
+	invoices, err := model.Query[models.Invoice]().
+		With("stats").
+		WhereEq("integration_id", integrationID).
+		WhereEq("month", month).
+		Limit(1).
+		Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(invoices) != 1 {
+		t.Fatalf("expected invoice for integration %d in %s, got %d", integrationID, month, len(invoices))
+	}
+	if len(invoices[0].Stats) != want {
+		t.Errorf("invoice %s has %d related Stats rows, want %d", month, len(invoices[0].Stats), want)
 	}
 }
 
