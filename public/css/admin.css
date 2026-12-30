@@ -253,3 +253,105 @@ main:has(#login-email) > div > div:first-child {
         transition: none;
     }
 }
+
+
+/* Refined collapsed rail: compact footprint and coordinated transitions. */
+.adm-sidebar {
+    transition:
+        width .28s cubic-bezier(.22, 1, .36, 1),
+        flex-basis .28s cubic-bezier(.22, 1, .36, 1);
+    will-change: width, flex-basis;
+}
+
+.adm-sidebar.admin-sidebar-collapsed {
+    width: 3.75rem !important;
+    flex-basis: 3.75rem !important;
+}
+
+.adm-sidebar .admin-sidebar-toggle {
+    transition:
+        color .18s ease,
+        background .18s ease,
+        border-color .18s ease,
+        transform .28s cubic-bezier(.22, 1, .36, 1);
+}
+
+.adm-sidebar .adm-menu a {
+    transition:
+        width .28s cubic-bezier(.22, 1, .36, 1),
+        padding .28s cubic-bezier(.22, 1, .36, 1),
+        gap .2s ease,
+        color .18s ease,
+        background-color .18s ease;
+}
+
+.adm-sidebar .adm-menu a > span,
+.adm-sidebar > div:last-child button[aria-haspopup="menu"] > span:not([aria-hidden="true"]),
+.adm-sidebar > div:last-child button[aria-haspopup="menu"] > svg {
+    transition:
+        opacity .14s ease,
+        max-width .28s cubic-bezier(.22, 1, .36, 1),
+        transform .2s ease;
+}
+
+.adm-sidebar.admin-sidebar-collapsed .adm-menu a {
+    font-size: inherit;
+}
+
+.adm-sidebar.admin-sidebar-collapsed .adm-menu a > span {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateX(-4px);
+    white-space: nowrap;
+}
+
+.adm-sidebar.admin-sidebar-collapsed .adm-menu > div > p {
+    display: block;
+    max-height: 0;
+    margin-block: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity .12s ease, max-height .22s ease, margin .22s ease;
+}
+
+.adm-sidebar.admin-sidebar-collapsed > div:last-child button[aria-haspopup="menu"] > span:not([aria-hidden="true"]) {
+    display: inline-block;
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    white-space: nowrap;
+}
+
+.adm-sidebar.admin-sidebar-collapsed > div:last-child button[aria-haspopup="menu"] > svg {
+    display: block;
+    width: 0;
+    opacity: 0;
+}
+
+.adm-sidebar.admin-sidebar-collapsed > div:first-child > a {
+    display: flex;
+    width: 0;
+    min-width: 0;
+    max-width: 0;
+    flex: 0 1 0;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+    opacity: 0;
+    transition: opacity .12s ease, max-width .28s ease, width .28s ease;
+}
+
+.adm-sidebar.admin-sidebar-collapsed > div.px-3.pt-3 > button {
+    transition: padding .28s ease, background-color .18s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .adm-sidebar,
+    .adm-sidebar *,
+    .admin-sidebar-toggle {
+        transition: none !important;
+        will-change: auto;
+    }
+}
