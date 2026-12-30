@@ -214,8 +214,6 @@
             const node = root.current;
             if (!node) return;
 
-            // The column extension receives only its own value. Resolve the
-            // Secret flag from the adjacent boolean column in this record.
             const row = node.closest("tr");
             if (row) {
                 const table = row.closest("table");
@@ -229,8 +227,6 @@
                 return;
             }
 
-            // Detail view: the Secret field is rendered as a neighbouring
-            // dt/dd pair in the same record section.
             const section = node.closest("section") || node.parentElement;
             const secretLabel = section && Array.from(section.querySelectorAll("dt"))
                 .find((label) => label.textContent.trim().toLowerCase() === "secret");
@@ -242,24 +238,23 @@
         }, []);
 
         const text = value == null || value === "" ? "—" : String(value);
-        return h("span", { ref: root, className: "admin-secret-setting-value" },
-            secret
-                ? h("span", { className: "inline-flex items-center gap-2" },
-                    h("span", { className: "font-mono", "aria-label": revealed ? "Secret value" : "Hidden secret value" },
-                        revealed ? text : "••••••••"
-                    ),
-                    h("button", {
-                        type: "button",
-                        className: "admin-secret-setting-value-toggle",
-                        onClick: (event) => {
-                            event.stopPropagation();
-                            setRevealed((current) => !current);
-                        },
-                        "aria-label": revealed ? "Hide value" : "Unhide value",
-                        title: revealed ? "Hide value" : "Unhide value"
-                    }, revealed ? "Hide" : "Unhide")
-                )
-                : h("span", null, text)
+        if (!secret) return h("span", { ref: root }, text);
+
+        return h("div", { ref: root, className: "admin-secret-setting-value-field" },
+            h("span", {
+                className: "admin-secret-setting-value-text",
+                "aria-label": revealed ? "Secret value" : "Hidden secret value"
+            }, revealed ? text : "••••••••••••••••••••••••••••••••"),
+            h("button", {
+                type: "button",
+                className: "admin-secret-setting-value-toggle",
+                onClick: (event) => {
+                    event.stopPropagation();
+                    setRevealed((current) => !current);
+                },
+                "aria-label": revealed ? "Hide value" : "Show value",
+                title: revealed ? "Hide value" : "Show value"
+            }, revealed ? "Hide" : "Show")
         );
     }
 
