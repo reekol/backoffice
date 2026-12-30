@@ -30,7 +30,7 @@ func (Settings) Meta() admin.Meta {
 func (Settings) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
-		column.Text("value").Component("setting-value"),
+		column.Text("value"),
 		column.Boolean("secret"),
 	}
 }
