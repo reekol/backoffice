@@ -3,6 +3,7 @@ package services
 import (
 	"context"
 	"sort"
+	"strconv"
 	"sync"
 	"time"
 
@@ -42,6 +43,30 @@ func RunningTicks(ctx context.Context) ([]TickStatus, time.Time) {
 		items = append(items, item)
 	}
 	tickStatusStore.RUnlock()
+
+	for i := range items {
+		switch items[i].Name {
+		case "currency-rate-fetch":
+			value, err := currencySetting(ctx, "CurrencyApiUpdateIntervalSec")
+			if err != nil {
+				items[i].Configuration += " Current fetch interval: disabled (" + err.Error() + ")."
+				continue
+			}
+			seconds, err := strconv.ParseInt(value, 10, 64)
+			if err != nil || seconds <= 0 || seconds > int64((1<<63-1)/int64(time.Second)) {
+				items[i].Configuration += " Current fetch interval: disabled (invalid CurrencyApiUpdateIntervalSec)."
+			} else {
+				items[i].Configuration += " Current fetch interval: " + value + " seconds."
+			}
+		case "invoice-status-midnight":
+			days, err := invoicePastDuePeriodDays(ctx)
+			if err != nil {
+				items[i].Configuration += " Past-due grace period: unavailable (" + err.Error() + ")."
+			} else {
+				items[i].Configuration += " Past-due grace period: " + strconv.Itoa(days) + " days."
+			}
+		}
+	}
 
 	sort.Slice(items, func(i, j int) bool {
 		return items[i].Name < items[j].Name
