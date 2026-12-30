@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"go.laravel.com/date"
 	"go.laravel.com/model"
 
 	"app/models"
@@ -59,7 +60,7 @@ func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) 
 	changed := false
 
 	if invoice.ULID == "" {
-		id, err := ulid.New(time.Now().UTC())
+		id, err := ulid.New(date.Now(ctx).UTC())
 		if err != nil {
 			return err
 		}
