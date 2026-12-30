@@ -181,173 +181,8 @@
         }
     }
 
-    let requestCalendar = null;
-
-    function localDateString(date) {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, "0");
-        const day = String(date.getDate()).padStart(2, "0");
-        return year + "-" + month + "-" + day;
-    }
-
-    function positionRequestCalendar() {
-        if (!requestCalendar || !requestDayControl) return;
-        const rect = requestDayControl.getBoundingClientRect();
-        const popup = requestCalendar;
-        const width = Math.min(280, window.innerWidth - 16);
-        popup.style.width = width + "px";
-        const left = Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8));
-        const estimatedHeight = popup.offsetHeight || 320;
-        const below = rect.bottom + 8;
-        const top = below + estimatedHeight <= window.innerHeight - 8
-            ? below
-            : Math.max(8, rect.top - estimatedHeight - 8);
-        popup.style.left = left + "px";
-        popup.style.top = top + "px";
-    }
-
-    function closeRequestCalendar() {
-        if (requestCalendar) requestCalendar.remove();
-        requestCalendar = null;
-        if (requestDayControl) {
-            const button = requestDayControl.querySelector("button");
-            if (button) button.setAttribute("aria-expanded", "false");
-        }
-    }
-
-    function openRequestCalendar() {
-        closeRequestCalendar();
-        const params = new URLSearchParams(window.location.search);
-        const from = params.get("filter[timestamp][from]") || "";
-        const to = params.get("filter[timestamp][to]") || "";
-        const selected = from && from === to ? new Date(from + "T12:00:00") : new Date();
-        const state = {
-            year: selected.getFullYear(),
-            month: selected.getMonth(),
-            selected: from && from === to ? from : "",
-        };
-
-        const popup = document.createElement("div");
-        popup.className = "admin-request-calendar";
-        popup.setAttribute("role", "dialog");
-        popup.setAttribute("aria-label", "Choose request day");
-        popup.addEventListener("click", (event) => {
-            const action = event.target.closest("[data-calendar-action]");
-            if (!action) return;
-            const command = action.dataset.calendarAction;
-            if (command === "previous") {
-                state.month--;
-                if (state.month < 0) { state.month = 11; state.year--; }
-                render();
-            } else if (command === "next") {
-                state.month++;
-                if (state.month > 11) { state.month = 0; state.year++; }
-                render();
-            } else if (command === "today") {
-                const today = new Date();
-                state.year = today.getFullYear();
-                state.month = today.getMonth();
-                state.selected = localDateString(today);
-                applyDate(state.selected);
-            } else if (command === "clear") {
-                const next = new URLSearchParams(window.location.search);
-                next.delete("filter[timestamp][from]");
-                next.delete("filter[timestamp][to]");
-                next.delete("page");
-                const query = next.toString();
-                window.location.assign(window.location.pathname + (query ? "?" + query : ""));
-            } else if (command === "date") {
-                applyDate(action.dataset.date);
-            }
-        });
-
-        function applyDate(value) {
-            const next = new URLSearchParams(window.location.search);
-            next.set("filter[timestamp][from]", value);
-            next.set("filter[timestamp][to]", value);
-            next.delete("tab");
-            next.delete("page");
-            const query = next.toString();
-            window.location.assign(window.location.pathname + (query ? "?" + query : ""));
-        }
-
-        function render() {
-            popup.replaceChildren();
-            const header = document.createElement("div");
-            header.className = "admin-request-calendar-header";
-            const previous = document.createElement("button");
-            previous.type = "button";
-            previous.dataset.calendarAction = "previous";
-            previous.setAttribute("aria-label", "Previous month");
-            previous.textContent = "‹";
-            const monthLabel = document.createElement("strong");
-            monthLabel.textContent = new Date(state.year, state.month, 1).toLocaleDateString(undefined, { month: "long", year: "numeric" });
-            const next = document.createElement("button");
-            next.type = "button";
-            next.dataset.calendarAction = "next";
-            next.setAttribute("aria-label", "Next month");
-            next.textContent = "›";
-            header.append(previous, monthLabel, next);
-            popup.appendChild(header);
-
-            const grid = document.createElement("div");
-            grid.className = "admin-request-calendar-grid";
-            ["S", "M", "T", "W", "T", "F", "S"].forEach((day) => {
-                const cell = document.createElement("span");
-                cell.className = "admin-request-calendar-weekday";
-                cell.textContent = day;
-                grid.appendChild(cell);
-            });
-            const first = new Date(state.year, state.month, 1).getDay();
-            const days = new Date(state.year, state.month + 1, 0).getDate();
-            for (let i = 0; i < first; i++) {
-                const empty = document.createElement("span");
-                empty.className = "admin-request-calendar-empty";
-                grid.appendChild(empty);
-            }
-            const todayValue = localDateString(new Date());
-            for (let day = 1; day <= days; day++) {
-                const value = localDateString(new Date(state.year, state.month, day));
-                const cell = document.createElement("button");
-                cell.type = "button";
-                cell.className = "admin-request-calendar-day";
-                cell.textContent = String(day);
-                cell.dataset.calendarAction = "date";
-                cell.dataset.date = value;
-                if (value === state.selected) cell.classList.add("is-selected");
-                if (value === todayValue) cell.classList.add("is-today");
-                cell.setAttribute("aria-label", value);
-                if (value === state.selected) cell.setAttribute("aria-pressed", "true");
-                grid.appendChild(cell);
-            }
-            popup.appendChild(grid);
-
-            const footer = document.createElement("div");
-            footer.className = "admin-request-calendar-footer";
-            const todayButton = document.createElement("button");
-            todayButton.type = "button";
-            todayButton.dataset.calendarAction = "today";
-            todayButton.textContent = "Today";
-            const clearButton = document.createElement("button");
-            clearButton.type = "button";
-            clearButton.dataset.calendarAction = "clear";
-            clearButton.textContent = "Clear";
-            footer.append(todayButton, clearButton);
-            popup.appendChild(footer);
-            positionRequestCalendar();
-        }
-
-        requestCalendar = popup;
-        document.body.appendChild(popup);
-        render();
-        positionRequestCalendar();
-        const button = requestDayControl && requestDayControl.querySelector("button");
-        if (button) button.setAttribute("aria-expanded", "true");
-    }
-
     function syncRequestDayControl() {
         if (!isRequestsListPage()) {
-            closeRequestCalendar();
             if (requestDayControl) requestDayControl.remove();
             requestDayControl = null;
             return;
@@ -355,39 +190,48 @@
         if (!requestDayControl) {
             const wrapper = document.createElement("div");
             wrapper.className = "admin-request-day-picker";
+            const input = document.createElement("input");
+            input.type = "date";
+            input.className = "admin-request-day-input";
+            input.setAttribute("aria-label", "Select request day");
+            const params = new URLSearchParams(window.location.search);
+            const from = params.get("filter[timestamp][from]") || "";
+            const to = params.get("filter[timestamp][to]") || "";
+            input.value = from === to ? from : "";
+
             const button = document.createElement("button");
             button.type = "button";
             button.className = "admin-request-day-button";
             button.setAttribute("aria-label", "Select a day");
-            button.setAttribute("aria-haspopup", "dialog");
-            button.setAttribute("aria-expanded", "false");
-            button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><span>Choose day</span>';
-            button.addEventListener("click", () => requestCalendar ? closeRequestCalendar() : openRequestCalendar());
-            wrapper.appendChild(button);
+            button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><span></span>';
+            const label = button.querySelector("span");
+            const updateLabel = () => {
+                label.textContent = input.value || "Choose day";
+                button.title = input.value ? "Filter requests for " + input.value : "Choose a day";
+            };
+            updateLabel();
+
+            button.addEventListener("click", () => {
+                if (typeof input.showPicker === "function") input.showPicker();
+                else input.click();
+            });
+            input.addEventListener("change", () => {
+                if (!input.value) return;
+                const next = new URLSearchParams(window.location.search);
+                next.set("filter[timestamp][from]", input.value);
+                next.set("filter[timestamp][to]", input.value);
+                next.delete("tab");
+                next.delete("page");
+                const query = next.toString();
+                window.location.assign(window.location.pathname + (query ? "?" + query : ""));
+            });
+
+            wrapper.append(input, button);
             requestDayControl = wrapper;
         }
-        const params = new URLSearchParams(window.location.search);
-        const from = params.get("filter[timestamp][from]") || "";
-        const to = params.get("filter[timestamp][to]") || "";
-        const label = requestDayControl.querySelector("span");
-        const button = requestDayControl.querySelector("button");
-        label.textContent = from && from === to ? from : "Choose day";
-        button.title = from && from === to ? "Filter requests for " + from : "Choose a day";
         placeToolbarControl(requestDayControl);
     }
 
-    document.addEventListener("click", (event) => {
-        if (requestCalendar && !requestCalendar.contains(event.target) && !requestDayControl?.contains(event.target)) {
-            closeRequestCalendar();
-        }
-    });
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape" && requestCalendar) {
-            closeRequestCalendar();
-        }
-    });
-    window.addEventListener("resize", positionRequestCalendar);
-    window.addEventListener("scroll", positionRequestCalendar, true);
 
     function stopLiveUpdates() {
         if (liveUpdateSource) {
@@ -474,19 +318,7 @@
         if (enabled) startLiveUpdates(resource);
     }
 
-    const liveUpdateObserver = new MutationObserver((mutations) => {
-        // Calendar rendering is local UI work; do not feed its own DOM changes
-        // back into the admin toolbar synchronizer.
-        const affectsAdmin = mutations.some((mutation) => {
-            if (mutation.target instanceof Element && mutation.target.closest(".admin-request-calendar")) return false;
-            const changedNodes = [...mutation.addedNodes, ...mutation.removedNodes];
-            return !changedNodes.length || changedNodes.some((node) => {
-                if (!(node instanceof Element)) return true;
-                return !node.matches(".admin-request-calendar") && !node.closest(".admin-request-calendar");
-            });
-        });
-        if (affectsAdmin) syncLiveUpdateControl();
-    });
+    const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
     liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener("popstate", syncLiveUpdateControl);
     syncLiveUpdateControl();
