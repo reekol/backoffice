@@ -31,13 +31,16 @@ func (Settings) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
 		column.Text("value"),
+		column.Boolean("secret"),
 	}
 }
 
 func (Settings) Form() []field.Field {
 	return []field.Field{
 		field.Text("name").Required().Max(255).Unique("settings", "name"),
-		field.Textarea("value"),
+		field.Toggle("secret").Label("Secret").Help("Treat this value as a credential and use a concealed input."),
+		field.Text("value").Component("setting-secret").VisibleWhen("secret", true),
+		field.Textarea("value").VisibleWhen("secret", false),
 	}
 }
 
@@ -45,6 +48,7 @@ func (Settings) Detail() []column.Column {
 	return []column.Column{
 		column.Text("name"),
 		column.Text("value"),
+		column.Boolean("secret"),
 	}
 }
 
