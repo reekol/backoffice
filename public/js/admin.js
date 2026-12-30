@@ -438,7 +438,19 @@
 
     function tickPanelAnchor() {
         const table = document.querySelector("table.adm-table");
-        return table ? (table.closest(".overflow-x-auto") || table) : null;
+        if (!table) return null;
+
+        const tableViewport = table.closest(".overflow-x-auto") || table;
+        // The viewport only wraps the table itself. Keep the ticks panel outside
+        // the complete resource card, including its pagination footer.
+        for (let parent = tableViewport.parentElement; parent; parent = parent.parentElement) {
+            const hasPagination = parent.querySelector("select") &&
+                parent.querySelectorAll("button").length >= 2;
+            if (hasPagination) return parent;
+            if (parent.tagName === "MAIN") break;
+        }
+
+        return tableViewport.parentElement || tableViewport;
     }
 
     function tickCell(value, className) {
