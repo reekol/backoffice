@@ -7,6 +7,8 @@ import (
 	"go.laravel.com/model"
 
 	"app/models"
+	"app/realtime"
+	"app/services"
 	"app/ulid"
 )
 
@@ -64,8 +66,12 @@ func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) 
 		invoice.ULID = id
 		changed = true
 	}
-	if invoice.PaidAt != nil && invoice.Status != models.InvoiceStatusPaid {
-		invoice.Status = models.InvoiceStatusPaid
+	status, err := services.InvoiceStatus(ctx, invoice.Month, invoice.PaidAt, time.Now().UTC())
+	if err != nil {
+		return err
+	}
+	if invoice.Status != status {
+		invoice.Status = status
 		changed = true
 	}
 
