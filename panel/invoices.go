@@ -12,7 +12,6 @@ import (
 	"go.laravel.com/model"
 	"go.laravel.com/web"
 
-	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/action"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
