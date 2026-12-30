@@ -56,7 +56,7 @@ func CurrencyRateFetchTick() laravel.Tick {
 			}
 			return nil
 		},
-	}, "Checks every second; fetches rates when CurrencyApiUpdateIntervalSec has elapsed. Missing or invalid settings disable fetching.")
+	}, "Checks every second; fetches rates at CurrencyApiUpdateIntervalSec. Requires CurrencyApiEndpoint, CurrencyApiBaseCurrency and CurrencyApiKey; missing or invalid settings disable fetching.")
 }
 
 type CurrencyRateFetchResult struct {
