@@ -12,7 +12,7 @@ import (
 	"app/models"
 )
 
-// Currencies is a read-only admin resource for the SIX ISO 4217 list.
+// Currencies is the admin resource for the SIX ISO 4217 currency list.
 type Currencies struct{ admin.Base[models.Currency] }
 
 func (Currencies) Meta() admin.Meta {
@@ -42,14 +42,14 @@ func (Currencies) Table() []column.Column {
 
 func (Currencies) Form() []field.Field {
 	return []field.Field{
-		field.Text("entity").ReadOnly(),
-		field.Text("name").ReadOnly(),
-		field.Text("alphabetic_code").ReadOnly(),
-		field.Text("numeric_code").ReadOnly(),
-		field.Text("minor_unit").ReadOnly(),
-		field.Text("conversion_ratio").ReadOnly(),
-		field.Text("conversion_base").ReadOnly(),
-		field.Text("conversion_time").ReadOnly(),
+		field.Text("entity").Required().Max(255),
+		field.Text("name").Required().Max(255),
+		field.Text("alphabetic_code").Max(3),
+		field.Text("numeric_code").Max(3),
+		field.Text("minor_unit").Max(3),
+		field.Number("conversion_ratio"),
+		field.Text("conversion_base").Max(3),
+		field.DateTime("conversion_time"),
 	}
 }
 
@@ -66,9 +66,9 @@ func (Currencies) Detail() []column.Column {
 	}
 }
 
-// Can keeps the SIX-maintained currency list read-only in the admin panel.
+// Can allows authorized administrators to view and edit currencies.
 func (Currencies) Can(r *web.Request, op admin.Op, _ *models.Currency) error {
-	if op != admin.OpView {
+	if op != admin.OpView && op != admin.OpUpdate {
 		return auth.Allow(false)
 	}
 	u := models.CurrentUser(r)
