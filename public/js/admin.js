@@ -234,6 +234,64 @@
     }
 
     register("field", "permission-matrix", PermissionMatrix);
+    // Render Stats for the invoice's integration and billing month.
+    function InvoiceMonthlyStats({ value }) {
+        const React = window.Admin.React;
+        const [state, setState] = React.useState({ loading: true, rows: [], error: "" });
+        const invoiceID = value == null ? "" : String(value);
+
+        React.useEffect(() => {
+            let active = true;
+            if (!invoiceID) {
+                setState({ loading: false, rows: [], error: "Invoice ID is missing." });
+                return () => { active = false; };
+            }
+            setState({ loading: true, rows: [], error: "" });
+            window.Admin.request("GET", window.Admin.path + "/api/view/invoices/" + encodeURIComponent(invoiceID))
+                .then((response) => {
+                    if (!active) return;
+                    const invoice = response && response.data;
+                    const integration = invoice && invoice.integration;
+                    const stats = integration && Array.isArray(integration.stats) ? integration.stats : [];
+                    if (!invoice || !integration) {
+                        setState({ loading: false, rows: [], error: "Integration statistics are unavailable." });
+                        return;
+                    }
+                    const prefix = "stats." + integration.name + "." + invoice.month + ".eur.";
+                    const rows = stats.filter((stat) => typeof stat.name === "string" && stat.name.startsWith(prefix))
+                        .map((stat) => ({ name: stat.name.slice(prefix.length), value: Number(stat.value) }))
+                        .sort((a, b) => {
+                            const order = ["deposits", "withdrawals", "ggr", "hold"];
+                            const ai = order.indexOf(a.name), bi = order.indexOf(b.name);
+                            return (ai < 0 ? order.length : ai) - (bi < 0 ? order.length : bi) || a.name.localeCompare(b.name);
+                        });
+                    setState({ loading: false, rows, error: "" });
+                })
+                .catch((error) => {
+                    if (active) setState({ loading: false, rows: [], error: error instanceof Error ? error.message : "Could not load monthly statistics." });
+                });
+            return () => { active = false; };
+        }, [invoiceID]);
+
+        if (state.loading) return h("p", { className: "text-sm text-ink-muted" }, "Loading monthly statistics…");
+        if (state.error) return h("p", { className: "text-sm text-danger" }, state.error);
+        if (!state.rows.length) return h("p", { className: "text-sm text-ink-muted" }, "No statistics found for this integration and month.");
+
+        const money = new Intl.NumberFormat(undefined, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const label = (name) => name.split(/[._-]+/).map((part) => part.toUpperCase() === "GGR" ? "GGR" : part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
+        return h("div", { className: "w-full overflow-x-auto rounded-lg border border-line" },
+            h("table", { className: "adm-table w-full text-sm" },
+                h("thead", null, h("tr", { className: "border-b border-line bg-surface-sunken/60 text-start text-xs text-ink-muted" },
+                    h("th", { className: "px-3 py-2 text-start font-medium" }, "Metric"),
+                    h("th", { className: "px-3 py-2 text-end font-medium" }, "EUR"))),
+                h("tbody", null, state.rows.map((row) =>
+                    h("tr", { key: row.name, className: "border-b border-line last:border-0" },
+                        h("td", { className: "px-3 py-2" }, label(row.name)),
+                        h("td", { className: "px-3 py-2 text-end tabular-nums" }, Number.isFinite(row.value) ? money.format(row.value) : "—"))))));
+    }
+
+    register("column", "invoice-monthly-stats", InvoiceMonthlyStats);
+
 
     // Per-resource, opt-in live updates.
     const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints", "currencies", "settings"]);
