@@ -235,6 +235,23 @@
 
     register("field", "permission-matrix", PermissionMatrix);
     // Render Stats for the invoice's integration and billing month.
+    // Display timestamps consistently as YYYY-MM-DD HH:mm:ss.
+    function FullDateTime({ value }) {
+        if (value == null || value === "") return h("span", null, "—");
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return h("span", null, String(value));
+        const pad = (part) => String(part).padStart(2, "0");
+        const formatted = date.getFullYear() + "-" +
+            pad(date.getMonth() + 1) + "-" +
+            pad(date.getDate()) + " " +
+            pad(date.getHours()) + ":" +
+            pad(date.getMinutes()) + ":" +
+            pad(date.getSeconds());
+        return h("time", { dateTime: date.toISOString() }, formatted);
+    }
+
+    register("column", "full-datetime", FullDateTime);
+
     function InvoiceMonthlyStats({ value }) {
         const React = window.Admin.React;
         const [state, setState] = React.useState({ loading: true, rows: [], error: "" });
