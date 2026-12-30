@@ -68,7 +68,7 @@ func (Currencies) Detail() []column.Column {
 
 // Can allows authorized administrators to view and edit currencies.
 func (Currencies) Can(r *web.Request, op admin.Op, _ *models.Currency) error {
-	if op != admin.OpView && op != admin.OpUpdate {
+	if op != admin.OpView && op != admin.OpCreate && op != admin.OpUpdate {
 		return auth.Allow(false)
 	}
 	u := models.CurrentUser(r)

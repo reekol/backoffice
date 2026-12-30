@@ -144,7 +144,7 @@
     register("field", "permission-matrix", PermissionMatrix);
 
     // Per-resource, opt-in live updates.
-    const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints"]);
+    const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints", "currencies"]);
     let liveUpdateSource = null;
     let liveUpdateControl = null;
     let liveUpdateReloadTimer = null;
