@@ -138,6 +138,7 @@
         async function load() {
             if (loading) return;
             loading = true;
+            pageSizeSelect.disabled = true;
             const id = ++requestID;
             previous.disabled = currentPage === 0;
             next.disabled = true;
@@ -192,7 +193,10 @@
                 status.textContent = "Unable to load the activity log. Refresh the page to try again.";
                 console.error("Could not load the admin activity feed", error);
             } finally {
-                if (id === requestID) loading = false;
+                if (id === requestID) {
+                    loading = false;
+                    pageSizeSelect.disabled = false;
+                }
             }
         }
 
