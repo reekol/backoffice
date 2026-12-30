@@ -10,7 +10,9 @@ import (
 type Services struct{}
 
 func New(env *config.Env, app *laravel.App) Services {
-	startGameCatalogDiscovery(app.Context(context.Background()))
+	ctx := app.Context(context.Background())
+	activatePrimaryAdmin(ctx)
+	startGameCatalogDiscovery(ctx)
 	return Services{}
 }
 
