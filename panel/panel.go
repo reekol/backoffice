@@ -43,7 +43,7 @@ func Configure(c *admin.Config) {
 		return admin.UserInfo{Name: u.Name, Email: u.Email}
 	}
 
-	c.Scripts = []string{"/js/admin.js"}
+	c.Scripts = []string{"/js/admin.js", "/js/users-activity.js"}
 	c.ActivityLog = true
 	c.Resources = []admin.Resource{Users{}, Groups{}, Requests{}, Stats{}, Integrations{}, Endpoints{}, GameCatalogs{}, Currencies{}, Settings{}}
 }
