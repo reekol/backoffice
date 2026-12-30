@@ -1,9 +1,15 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 // Integration represents an external integration and its credentials.
 type Integration struct {
+	model.Model
+
 	ID        int64     `json:"id"`
 	Name      string    `json:"name"`
 	Secret    string    `json:"-"`
