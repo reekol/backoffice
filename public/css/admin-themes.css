@@ -1,0 +1,185 @@
+/* Admin equivalents of the public Royal Reels themes.
+   The panel's Appearance setting still controls light/dark mode independently. */
+
+[data-theme='dark'] {
+  --color-canvas: light-dark(#f0f0f4, #101116);
+  --color-surface: light-dark(#ffffff, #191a22);
+  --color-surface-sunken: light-dark(#e8e8ee, #0b0c11);
+  --color-line: light-dark(#d8d8e1, #ffffff18);
+  --color-line-strong: light-dark(#b8b8c6, #ffffff30);
+  --color-ink: light-dark(#252631, #f1f1f6);
+  --color-ink-muted: light-dark(#666875, #a2a3b2);
+  --color-ink-faint: light-dark(#888a98, #777987);
+  --color-accent: light-dark(#555b70, #b5bbd0);
+  --color-accent-soft: light-dark(#555b7018, #b5bbd01c);
+  --color-sidebar: light-dark(#252631, #171820);
+  --radius-md: .55rem;
+  --radius-lg: .8rem;
+  --radius-xl: 1rem;
+  --shadow-card: 0 8px 24px #0000000c;
+  --shadow-lift: 0 12px 30px #00000018;
+}
+
+[data-theme='light'] {
+  --color-canvas: light-dark(#f8f6f1, #211f1a);
+  --color-surface: light-dark(#fffefa, #2a2721);
+  --color-surface-sunken: light-dark(#eeeae1, #191711);
+  --color-line: light-dark(#e2dccf, #ffffff20);
+  --color-line-strong: light-dark(#c9bea9, #ffffff38);
+  --color-ink: light-dark(#29251f, #f4efe5);
+  --color-ink-muted: light-dark(#766f63, #b9b09f);
+  --color-ink-faint: light-dark(#968d7e, #8e8678);
+  --color-accent: light-dark(#9a7134, #e2bd78);
+  --color-accent-soft: light-dark(#9a71341c, #e2bd781f);
+  --color-sidebar: light-dark(#eee8dc, #302a20);
+  --radius-md: .6rem;
+  --radius-lg: .85rem;
+  --radius-xl: 1.1rem;
+  --shadow-card: 0 8px 24px #5743240d;
+  --shadow-lift: 0 12px 30px #5743241a;
+}
+
+[data-theme='neon'] {
+  --color-canvas: light-dark(#f2edf9, #080512);
+  --color-surface: light-dark(#ffffff, #130d25);
+  --color-surface-sunken: light-dark(#e9e0f4, #0c0718);
+  --color-line: light-dark(#d9c8ed, #ffffff1b);
+  --color-line-strong: light-dark(#bca0dc, #a45bdf55);
+  --color-ink: light-dark(#261a38, #f5efff);
+  --color-ink-muted: light-dark(#766487, #b9a7d2);
+  --color-ink-faint: light-dark(#9584a7, #88739f);
+  --color-accent: light-dark(#7540ad, #55f7ff);
+  --color-accent-soft: light-dark(#7540ad1c, #55f7ff20);
+  --color-sidebar: light-dark(#eee5f8, #170d2a);
+  --radius-md: .65rem;
+  --radius-lg: .95rem;
+  --radius-xl: 1.2rem;
+  --shadow-card: 0 10px 28px #28103b12;
+  --shadow-lift: 0 14px 36px #16052640, 0 0 22px #55f7ff12;
+}
+[data-theme='neon'] .adm-sidebar {
+  --color-ink: #f5efff;
+  --color-ink-muted: #c1acd9;
+  --color-ink-faint: #9c83ba;
+  color-scheme: dark;
+  background: linear-gradient(165deg, #211039, #10091d 72%);
+}
+[data-theme='neon'] .adm-main {
+  background-image: radial-gradient(ellipse at 50% -18%, #6f2e9940, transparent 48%);
+}
+
+[data-theme='clear'] {
+  --color-canvas: light-dark(#e9f4f3, #0b191b);
+  --color-surface: light-dark(#f8ffffd9, #102629d9);
+  --color-surface-sunken: light-dark(#dcebea, #081416);
+  --color-line: light-dark(#b7d9d5a8, #b8fff22b);
+  --color-line-strong: light-dark(#8bbdb6, #b8fff255);
+  --color-ink: light-dark(#173432, #e8fffb);
+  --color-ink-muted: light-dark(#52716e, #a2c6c1);
+  --color-ink-faint: light-dark(#78938f, #779b96);
+  --color-accent: light-dark(#187f79, #69eee0);
+  --color-accent-soft: light-dark(#187f791c, #69eee022);
+  --color-sidebar: light-dark(#dcefed, #102b2e);
+  --radius-md: .8rem;
+  --radius-lg: 1.05rem;
+  --radius-xl: 1.35rem;
+  --shadow-card: 0 10px 30px #003d3810;
+  --shadow-lift: 0 16px 38px #001c1a30;
+}
+[data-theme='clear'] .adm-card,
+[data-theme='clear'] .adm-table {
+  backdrop-filter: blur(14px);
+}
+
+[data-theme='granite'] {
+  --color-canvas: light-dark(#eceef0, #202328);
+  --color-surface: light-dark(#ffffff, #30353b);
+  --color-surface-sunken: light-dark(#e1e4e7, #191c20);
+  --color-line: light-dark(#d0d5da, #d5dbe02b);
+  --color-line-strong: light-dark(#aeb7c0, #d5dbe050);
+  --color-ink: light-dark(#252a30, #edf0f3);
+  --color-ink-muted: light-dark(#626b74, #adb5bd);
+  --color-ink-faint: light-dark(#858e97, #818a93);
+  --color-accent: light-dark(#536575, #a8c1d5);
+  --color-accent-soft: light-dark(#5365751c, #a8c1d522);
+  --color-sidebar: light-dark(#e0e4e8, #282d33);
+  --radius-md: .45rem;
+  --radius-lg: .65rem;
+  --radius-xl: .8rem;
+  --shadow-card: 0 8px 24px #1018200d;
+  --shadow-lift: 0 12px 28px #00000028;
+}
+[data-theme='granite'] .adm-sidebar {
+  --color-ink: #edf0f3;
+  --color-ink-muted: #adb5bd;
+  --color-ink-faint: #818a93;
+  color-scheme: dark;
+  background: linear-gradient(160deg, #343a41, #202328);
+}
+
+[data-theme='sunset'] {
+  --color-canvas: light-dark(#f8edf1, #1a0d19);
+  --color-surface: light-dark(#fff9fa, #2b1729);
+  --color-surface-sunken: light-dark(#f0dfe7, #170b17);
+  --color-line: light-dark(#e8cbd7, #ffb18d30);
+  --color-line-strong: light-dark(#d5a8bb, #ffb18d55);
+  --color-ink: light-dark(#382032, #fff0f2);
+  --color-ink-muted: light-dark(#815f76, #d0aabd);
+  --color-ink-faint: light-dark(#a08095, #a98298);
+  --color-accent: light-dark(#b84f7d, #ff9aaf);
+  --color-accent-soft: light-dark(#b84f7d1c, #ff9aaf20);
+  --color-sidebar: light-dark(#f0dfe8, #32192f);
+  --radius-md: .65rem;
+  --radius-lg: .95rem;
+  --radius-xl: 1.2rem;
+  --shadow-card: 0 10px 26px #4c10250e;
+  --shadow-lift: 0 14px 34px #13061040;
+}
+[data-theme='sunset'] .adm-sidebar {
+  --color-ink: #fff0f2;
+  --color-ink-muted: #d0aabd;
+  --color-ink-faint: #a98298;
+  color-scheme: dark;
+  background: linear-gradient(155deg, #46223e, #241323);
+}
+
+[data-theme='waterfall'] {
+  --color-canvas: light-dark(#eaf5f8, #071b27);
+  --color-surface: light-dark(#f8fdff, #0d2937);
+  --color-surface-sunken: light-dark(#dcecf1, #06141e);
+  --color-line: light-dark(#c4e0e8, #8ee8ff2d);
+  --color-line-strong: light-dark(#91c7d6, #8ee8ff55);
+  --color-ink: light-dark(#173744, #e8faff);
+  --color-ink-muted: light-dark(#527582, #a5cbd6);
+  --color-ink-faint: light-dark(#7896a0, #779eaa);
+  --color-accent: light-dark(#167f9d, #75e2f5);
+  --color-accent-soft: light-dark(#167f9d1c, #75e2f522);
+  --color-sidebar: light-dark(#dceef2, #103244);
+  --radius-md: .65rem;
+  --radius-lg: .9rem;
+  --radius-xl: 1.1rem;
+  --shadow-card: 0 10px 26px #001c260e;
+  --shadow-lift: 0 14px 34px #00121e44;
+}
+[data-theme='waterfall'] .adm-sidebar {
+  --color-ink: #e8faff;
+  --color-ink-muted: #a5cbd6;
+  --color-ink-faint: #779eaa;
+  color-scheme: dark;
+  background: linear-gradient(155deg, #12384a, #0b2232);
+}
+
+/* Give every custom theme the same subtle panel depth as its public counterpart. */
+[data-theme='dark'] .adm-main,
+[data-theme='light'] .adm-main,
+[data-theme='clear'] .adm-main,
+[data-theme='granite'] .adm-main,
+[data-theme='sunset'] .adm-main,
+[data-theme='waterfall'] .adm-main {
+  background-color: var(--color-canvas);
+}
+[data-theme='neon'] .adm-card,
+[data-theme='sunset'] .adm-card,
+[data-theme='waterfall'] .adm-card {
+  box-shadow: var(--shadow-card);
+}

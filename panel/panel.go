@@ -12,6 +12,16 @@ import (
 )
 
 func Configure(c *admin.Config) {
+	c.Theme = "neon"
+	c.Themes = []admin.Theme{
+		{Name: "dark", Label: "Dark", Description: "A restrained charcoal interface.", Stylesheet: "/css/admin-themes.css"},
+		{Name: "light", Label: "Light", Description: "A clean, warm light interface.", Stylesheet: "/css/admin-themes.css"},
+		{Name: "neon", Label: "Neon", Description: "A vivid purple interface with electric cyan and magenta accents.", Stylesheet: "/css/admin-themes.css"},
+		{Name: "clear", Label: "Clear", Description: "A translucent glass-inspired interface.", Stylesheet: "/css/admin-themes.css"},
+		{Name: "granite", Label: "Granite", Description: "A cool, understated graphite interface.", Stylesheet: "/css/admin-themes.css"},
+		{Name: "sunset", Label: "Sunset", Description: "A warm plum interface with coral accents.", Stylesheet: "/css/admin-themes.css"},
+		{Name: "waterfall", Label: "Waterfall", Description: "A deep blue interface with icy aqua accents.", Stylesheet: "/css/admin-themes.css"},
+	}
 	c.CanAccess = func(r *web.Request) error {
 		u := auth.User[models.User](r)
 		if u == nil {
