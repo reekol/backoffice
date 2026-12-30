@@ -1,14 +1,14 @@
 package panel
 
 import (
+	"strings"
+
 	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
 	"github.com/tungstengo/tungsten/admin/filter"
 	"go.laravel.com/auth"
 	"go.laravel.com/model"
-	"strings"
-
 	"go.laravel.com/web"
 
 	"app/access"
