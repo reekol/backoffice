@@ -237,14 +237,19 @@
             setSecret(!!(icon && icon.classList.contains("lucide-check")));
         }, []);
 
-        const text = value == null || value === "" ? "—" : String(value);
-        if (!secret) return h("span", { ref: root }, text);
+        const text = value == null ? "" : String(value);
+        if (!secret) return h("span", { ref: root }, text || "—");
 
         return h("div", { ref: root, className: "admin-secret-setting-value-field" },
-            h("span", {
-                className: "admin-secret-setting-value-text",
-                "aria-label": revealed ? "Secret value" : "Hidden secret value"
-            }, revealed ? text : "••••••••••••••••••••••••••••••••"),
+            h("input", {
+                className: "admin-secret-setting-value-input",
+                type: revealed ? "text" : "password",
+                value: text,
+                readOnly: true,
+                spellCheck: false,
+                autoComplete: "off",
+                "aria-label": "Secret setting value"
+            }),
             h("button", {
                 type: "button",
                 className: "admin-secret-setting-value-toggle",
