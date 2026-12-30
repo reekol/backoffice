@@ -209,8 +209,11 @@ func markInvoicePaid(r *web.Request, in action.Input) (action.Result, error) {
 	existing, err := db.Table("invoice_payments").
 		WhereEq("integration_id", integrationID).
 		WhereEq("month", month).
-		First[r, invoicePayment](r)
-	if err == nil && existing.PaidAt != nil {
+		Get[invoicePayment](r)
+	if err != nil {
+		return action.Result{}, err
+	}
+	if len(existing) > 0 && existing[0].PaidAt != nil {
 		return action.Message("Invoice for %s (%s) is already paid.", integration.Name, month), nil
 	}
 
