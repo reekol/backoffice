@@ -36,7 +36,7 @@ func CurrencyRateFetchTick() laravel.Tick {
 			}
 
 			seconds, err := strconv.ParseInt(value, 10, 64)
-			if err != nil || seconds <= 0 {
+			if err != nil || seconds <= 0 || seconds > int64((1<<63-1)/int64(time.Second)) {
 				err = fmt.Errorf("setting CurrencyApiUpdateIntervalSec must be a positive number of seconds")
 				if lastConfigError != err.Error() {
 					slog.ErrorContext(ctx, "Automatic currency rate fetching is disabled", "error", err)
