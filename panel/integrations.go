@@ -62,10 +62,16 @@ func (Integrations) Relations() []admin.Relation {
 	return []admin.Relation{
 		admin.HasMany("endpoints", "integration_id"),
 		admin.HasMany("stats", "integration_id"),
+		admin.HasMany("invoices", "integration_id"),
 	}
 }
 
-func (Integrations) Can(r *web.Request, op admin.Op, _ *models.Integration) error {
+func (Integrations) Can(r *web.Request, op admin.Op, integration *models.Integration) error {
+	if integration != nil {
+		if err := syncIntegrationInvoices(r, integration.ID); err != nil {
+			return err
+		}
+	}
 	u := models.CurrentUser(r)
 	if u == nil {
 		return auth.Allow(false)
