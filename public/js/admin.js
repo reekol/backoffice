@@ -259,65 +259,28 @@
         return path.endsWith("/r/requests") || path.endsWith("/resources/requests") || path.endsWith("/requests");
     }
 
-    const requestDayDebug = (...args) => console.info("[admin-request-day]", new Date().toISOString(), ...args);
-
     function placeToolbarControl(control) {
-        if (control === requestDayControl) {
-            const candidates = [...document.querySelectorAll('[role="tab"], a, button')];
-            const yesterdayTab = candidates.find((element) =>
-                /^Yesterday(?:\\s|$)/.test(element.textContent.trim())
-            );
-            if (!yesterdayTab) {
-                requestDayDebug("placement blocked: Yesterday tab not found", {
-                    path: window.location.pathname,
-                    candidates: candidates.map((element) => ({
-                        tag: element.tagName,
-                        role: element.getAttribute("role"),
-                        text: (element.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 100)
-                    })).filter((item) => item.text).slice(-30),
-                    pickerConnected: control.isConnected
-                });
-                return;
-            }
-            const alreadyPlaced = control.parentElement === yesterdayTab.parentElement &&
-                control.previousElementSibling === yesterdayTab;
-            if (!alreadyPlaced) yesterdayTab.insertAdjacentElement("afterend", control);
-            requestDayDebug(alreadyPlaced ? "picker already placed" : "picker placed", {
-                path: window.location.pathname,
-                tabText: yesterdayTab.textContent.trim().replace(/\\s+/g, " "),
-                parentTag: yesterdayTab.parentElement?.tagName,
-                parentClass: yesterdayTab.parentElement?.className,
-                pickerConnected: control.isConnected
-            });
-            return;
-        }
-
         const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
-        const columnsButton = [...document.querySelectorAll("button")].find((button) => button.textContent.trim().startsWith("Columns"));
+        const columnsButton = [...document.querySelectorAll("button")].find((button) =>
+            button.textContent.trim().startsWith("Columns")
+        );
         const anchor = exportGroup || columnsButton?.parentElement;
         const toolbar = anchor?.parentElement;
         if (!toolbar) return;
+
+        // Place custom controls in the resource toolbar, not beside a built-in tab.
         if (control.parentElement !== toolbar || control.previousElementSibling !== anchor) {
             anchor.insertAdjacentElement("afterend", control);
         }
     }
 
-    function syncRequestDayControl(reason = "unspecified") {
-        const onRequests = isRequestsListPage();
-        requestDayDebug("sync", {
-            reason, path: window.location.pathname, onRequests,
-            pickerExists: !!requestDayControl, pickerConnected: !!requestDayControl?.isConnected
-        });
-        if (!onRequests) {
-            if (requestDayControl) {
-                requestDayDebug("remove picker: left Requests route", { reason, path: window.location.pathname });
-                requestDayControl.remove();
-            }
+    function syncRequestDayControl() {
+        if (!isRequestsListPage()) {
+            if (requestDayControl) requestDayControl.remove();
             requestDayControl = null;
             return;
         }
         if (!requestDayControl) {
-            requestDayDebug("creating picker", { path: window.location.pathname });
             const wrapper = document.createElement("div");
             wrapper.className = "admin-request-day-picker";
             const input = document.createElement("input");
@@ -400,19 +363,18 @@
         placeToolbarControl(liveUpdateControl);
     }
 
-    function syncLiveUpdateControl(reason = "unspecified") {
+    function syncLiveUpdateControl() {
         const resource = currentResource();
-        if (isRequestsListPage()) requestDayDebug("route/control sync", { reason, path: window.location.pathname, resource });
         if (!resource) {
             stopLiveUpdates();
             if (liveUpdateControl) liveUpdateControl.remove();
             liveUpdateControl = null;
-            syncRequestDayControl(reason);
+            syncRequestDayControl();
             return;
         }
         if (liveUpdateControl && liveUpdateControl.dataset.resource === resource) {
             placeLiveUpdateControl();
-            syncRequestDayControl(reason);
+            syncRequestDayControl();
             return;
         }
 
@@ -448,14 +410,13 @@
         });
         liveUpdateControl = wrapper;
         placeLiveUpdateControl();
-        syncRequestDayControl(reason);
+        syncRequestDayControl();
         if (enabled) startLiveUpdates(resource);
     }
 
-    const liveUpdateObserver = new MutationObserver(() => syncLiveUpdateControl("dom-mutation"));
+    const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
     liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
-    window.addEventListener("popstate", () => syncLiveUpdateControl("popstate"));
-    requestDayDebug("debug instrumentation loaded", { path: window.location.pathname });
-    syncLiveUpdateControl("initial");
+    window.addEventListener("popstate", syncLiveUpdateControl);
+    syncLiveUpdateControl();
 
 })();
