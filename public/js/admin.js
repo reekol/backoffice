@@ -11,6 +11,60 @@
 
     const { h, register } = window.Admin;
 
+    // Desktop sidebar collapse: keep the panel's own navigation and routing intact.
+    const sidebarPreferenceKey = "admin.sidebar.collapsed";
+    function syncSidebarCollapse() {
+        const sidebar = document.querySelector(".adm-sidebar");
+        if (!sidebar) return;
+
+        let toggle = sidebar.querySelector(".admin-sidebar-toggle");
+        if (!toggle) {
+            toggle = document.createElement("button");
+            toggle.type = "button";
+            toggle.className = "admin-sidebar-toggle";
+            toggle.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>';
+            toggle.addEventListener("click", () => {
+                const collapsed = !sidebar.classList.contains("admin-sidebar-collapsed");
+                sidebar.classList.toggle("admin-sidebar-collapsed", collapsed);
+                toggle.setAttribute("aria-expanded", String(!collapsed));
+                toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+                toggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+                try { localStorage.setItem(sidebarPreferenceKey, String(collapsed)); } catch (_) {}
+            });
+            const brandLink = sidebar.querySelector(":scope > div:first-child > a");
+            if (brandLink) brandLink.insertAdjacentElement("afterend", toggle);
+        }
+
+        if (!sidebar.dataset.sidebarPreferenceApplied) {
+            let collapsed = false;
+            try { collapsed = localStorage.getItem(sidebarPreferenceKey) === "true"; } catch (_) {}
+            sidebar.classList.toggle("admin-sidebar-collapsed", collapsed);
+            sidebar.dataset.sidebarPreferenceApplied = "true";
+        }
+
+        const collapsed = sidebar.classList.contains("admin-sidebar-collapsed");
+        toggle.setAttribute("aria-expanded", String(!collapsed));
+        toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
+        toggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
+
+        sidebar.querySelectorAll(".adm-menu a").forEach((link) => {
+            const label = link.textContent.trim().replace(/\\s+/g, " ");
+            if (label) {
+                link.setAttribute("aria-label", label);
+                link.title = label;
+            }
+        });
+        const search = sidebar.querySelector(":scope > div.px-3.pt-3 > button");
+        if (search && !search.classList.contains("admin-sidebar-toggle")) {
+            search.setAttribute("aria-label", "Search");
+            search.title = "Search";
+        }
+    }
+
+    const sidebarObserver = new MutationObserver(syncSidebarCollapse);
+    sidebarObserver.observe(document.documentElement, { childList: true, subtree: true });
+    syncSidebarCollapse();
+
     function JsonEditor({ id, value, onChange, onBlur, invalid, describedBy }) {
         const text = value == null ? "" : String(value);
         let parseError = null;
