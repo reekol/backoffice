@@ -57,7 +57,7 @@ func (Integrations) Detail() []column.Column {
 	}
 }
 
-// Relations lists the endpoints owned by this integration.
+// Relations lists the records owned by this integration.
 func (Integrations) Relations() []admin.Relation {
 	return []admin.Relation{
 		admin.HasMany("endpoints", "integration_id"),
@@ -66,7 +66,7 @@ func (Integrations) Relations() []admin.Relation {
 	}
 }
 
-func (Integrations) Can(r *web.Request, op admin.Op, integration *models.Integration) error {
+func (Integrations) Can(r *web.Request, op admin.Op, _ *models.Integration) error {
 	u := models.CurrentUser(r)
 	if u == nil {
 		return auth.Allow(false)
@@ -75,13 +75,5 @@ func (Integrations) Can(r *web.Request, op admin.Op, integration *models.Integra
 	if err != nil {
 		return err
 	}
-	if !allowed {
-		return auth.Allow(false)
-	}
-	if integration != nil && op == admin.OpView {
-		if err := syncIntegrationInvoices(r, integration.ID); err != nil {
-			return err
-		}
-	}
-	return auth.Allow(true)
+	return auth.Allow(allowed)
 }
