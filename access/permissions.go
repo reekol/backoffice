@@ -29,7 +29,10 @@ func PermissionOptions() []field.Option {
 			if resource == "game_catalog" && operation != "view" {
 				continue
 			}
-			if resource == "currencies" && operation != "view" && operation != "create" && operation != "update" {\n\t\t\t\tcontinue\n\t\t\t}\n\t\t\tvalue := resource + ":" + operation
+			if resource == "currencies" && operation != "view" && operation != "create" && operation != "update" {
+\t\t\t\tcontinue
+\t\t\t}
+\t\t\tvalue := resource + ":" + operation
 			options = append(options, field.Option{Value: value, Label: labels[resource] + " — " + strings.ReplaceAll(operation, "_", " ")})
 		}
 	}
