@@ -1,0 +1,65 @@
+package panel
+
+import (
+	"go.laravel.com/auth"
+	"go.laravel.com/web"
+
+	"github.com/tungstengo/tungsten/admin"
+	"github.com/tungstengo/tungsten/admin/column"
+	"github.com/tungstengo/tungsten/admin/field"
+
+	"app/access"
+	"app/models"
+)
+
+// Settings is the admin resource for application name/value settings.
+type Settings struct{ admin.Base[models.Setting] }
+
+func (Settings) Meta() admin.Meta {
+	return admin.Meta{
+		Slug:        "settings",
+		Label:       "Settings",
+		Singular:    "setting",
+		Icon:        "sliders-horizontal",
+		Group:       "Configuration",
+		DefaultSort: "name",
+		Search:      []string{"name"},
+	}
+}
+
+func (Settings) Table() []column.Column {
+	return []column.Column{
+		column.Text("name").Sortable().Searchable(),
+		column.Text("value"),
+	}
+}
+
+func (Settings) Form() []field.Field {
+	return []field.Field{
+		field.Text("name").Required().Max(255).Unique("settings", "name"),
+		field.Textarea("value"),
+	}
+}
+
+func (Settings) Detail() []column.Column {
+	return []column.Column{
+		column.Text("name"),
+		column.Text("value"),
+	}
+}
+
+// Can allows role-granted users to view, create, and update settings.
+func (Settings) Can(r *web.Request, op admin.Op, _ *models.Setting) error {
+	if op != admin.OpView && op != admin.OpCreate && op != admin.OpUpdate {
+		return auth.Allow(false)
+	}
+	u := models.CurrentUser(r)
+	if u == nil {
+		return auth.Allow(false)
+	}
+	allowed, err := access.HasPermission(r, u.ID, "settings."+string(op))
+	if err != nil {
+		return err
+	}
+	return auth.Allow(allowed)
+}
