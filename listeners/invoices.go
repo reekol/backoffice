@@ -16,15 +16,15 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 		return nil
 	}
 
-	month := time.Date(stats.Time.UTC().Year(), stats.Time.UTC().Month(), 1, 0, 0, 0, 0, time.UTC)
-	now := time.Now().UTC()
+	statDate := stats.Time.UTC()
+	month := time.Date(statDate.Year(), statDate.Month(), 1, 0, 0, 0, 0, time.UTC)
 
 	_, err := db.Table("invoices").UpsertSet(ctx,
 		[]db.Values{{
 			"integration_id": *stats.IntegrationID,
 			"month":          month.Format("2006-01"),
-			"created_at":     now,
-			"updated_at":     now,
+			"created_at":     statDate,
+			"updated_at":     statDate,
 		}},
 		[]string{"integration_id", "month"},
 		db.Values{"updated_at": db.Excluded("updated_at")},
