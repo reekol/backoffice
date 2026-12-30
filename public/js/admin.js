@@ -199,7 +199,64 @@
         );
     }
 
+
     register("field", "setting-secret", SecretSettingField);
+
+    // The column renderer receives the cell value, not the whole record.
+    // Read the adjacent Secret boolean from the rendered row/detail record.
+    function SecretSettingValue({ value }) {
+        const React = window.Admin.React;
+        const root = React.useRef(null);
+        const [secret, setSecret] = React.useState(true);
+        const [revealed, setRevealed] = React.useState(false);
+
+        React.useEffect(() => {
+            const node = root.current;
+            if (!node) return;
+            const row = node.closest("tr");
+            if (row) {
+                const secretIcon = row.querySelector("td:last-child svg");
+                const isSecret = !!(secretIcon && secretIcon.getAttribute("aria-label") === "Yes");
+                setSecret(isSecret);
+                return;
+            }
+
+            const card = node.closest(".adm-card");
+            if (card) {
+                const secretLabel = Array.from(card.querySelectorAll("dt"))
+                    .find((label) => label.textContent.trim() === "Secret");
+                const secretIcon = secretLabel && secretLabel.parentElement
+                    ? secretLabel.parentElement.querySelector("dd svg")
+                    : null;
+                setSecret(!!(secretIcon && secretIcon.getAttribute("aria-label") === "Yes"));
+            } else {
+                setSecret(false);
+            }
+        }, []);
+
+        const text = value == null || value === "" ? "—" : String(value);
+        return h("span", { ref: root, className: "admin-secret-setting-value" },
+            secret
+                ? h("span", { className: "inline-flex items-center gap-2" },
+                    h("span", { className: "font-mono", "aria-label": revealed ? "Secret value" : "Hidden secret value" },
+                        revealed ? text : "••••••••"
+                    ),
+                    h("button", {
+                        type: "button",
+                        className: "admin-secret-setting-value-toggle",
+                        onClick: (event) => {
+                            event.stopPropagation();
+                            setRevealed((current) => !current);
+                        },
+                        "aria-label": revealed ? "Hide value" : "Unhide value",
+                        title: revealed ? "Hide value" : "Unhide value"
+                    }, revealed ? "Hide" : "Unhide")
+                )
+                : h("span", null, text)
+        );
+    }
+
+    register("column", "setting-value", SecretSettingValue);
 
     function PermissionMatrix({ id, field, value, onChange, invalid, describedBy }) {
         const options = Array.isArray(field && field.options) ? field.options : [];
