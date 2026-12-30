@@ -39,7 +39,7 @@ func InvoiceStatusTick() laravel.Tick {
 			lastRunDate = runDate
 			return nil
 		},
-	}, "Checks every second; updates unpaid invoices once during the first minute of each UTC day. PaidAt always takes precedence.")
+	}, "Checks every second; reconciles invoice statuses once during the first minute of each UTC day. PaidAt always takes precedence.")
 }
 
 func UpdateInvoiceStatuses(ctx context.Context, now time.Time) error {
