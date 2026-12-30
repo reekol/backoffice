@@ -57,7 +57,7 @@ func (Requests) Table() []column.Column {
 		column.BelongsTo("endpoint_id", "endpoints").Display("name").Label("Endpoint"),
 		column.Text("endpoint_crc32").Sortable().Searchable(),
 		column.Boolean("endpoint_accessible").Label("Endpoint accessible"),
-		column.Date("timestamp").Sortable(),
+		column.Text("timestamp").Sortable(),
 	}
 }
 
@@ -103,7 +103,7 @@ func (Requests) Detail() []column.Column {
 		column.BelongsTo("endpoint_id", "endpoints").Display("name").Label("Endpoint"),
 		column.Text("endpoint_crc32"),
 		column.Boolean("endpoint_accessible").Label("Endpoint accessible"),
-		column.Date("timestamp"),
+		column.Text("timestamp"),
 		column.Text("json"),
 		column.Text("headers"),
 	}
