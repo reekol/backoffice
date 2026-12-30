@@ -323,7 +323,10 @@
                 next.delete("tab");
                 next.delete("page");
                 const query = next.toString();
-                window.location.assign(window.location.pathname + (query ? "?" + query : ""));
+                const nextURL = window.location.pathname + (query ? "?" + query : "");
+                // Notify Tungsten's history router so the list updates without a document reload.
+                window.history.pushState(null, "", nextURL);
+                window.dispatchEvent(new PopStateEvent("popstate", { state: null }));
             });
 
             wrapper.append(input, button);
