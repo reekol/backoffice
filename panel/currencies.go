@@ -38,6 +38,7 @@ func (Currencies) Table() []column.Column {
 		column.Text("conversion_ratio"),
 		column.Text("conversion_base"),
 		column.Text("conversion_time"),
+		column.Text("updated_at").Sortable(),
 	}
 }
 
@@ -64,6 +65,7 @@ func (Currencies) Detail() []column.Column {
 		column.Text("conversion_ratio"),
 		column.Text("conversion_base"),
 		column.Text("conversion_time"),
+		column.Text("updated_at"),
 	}
 }
 
