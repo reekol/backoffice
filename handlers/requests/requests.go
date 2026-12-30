@@ -18,24 +18,8 @@ import (
 	"app/models"
 )
 
-type item struct {
-	ID            int64               `json:"id"`
-	ULID          string              `json:"ulid"`
-	SessionULID   string              `json:"session_ulid"`
-	EngineULID    string              `json:"engine_ulid"`
-	EngineID      string              `json:"engine_id"`
-	Type          string              `json:"type"`
-	Status        string              `json:"status"`
-	EndpointID    *int64              `json:"endpoint_id"`
-	EndpointCRC32 string              `json:"endpoint_crc32"`
-	IntegrationID *int64              `json:"integration_id"`
-	JSON          json.RawMessage     `json:"json"`
-	Headers       map[string][]string `json:"headers"`
-	Timestamp     time.Time           `json:"timestamp"`
-}
-
 type pageResult struct {
-	Data    []item `json:"data"`
+	Data    []models.Request `json:"data"`
 	Page    int    `json:"page"`
 	PerPage int    `json:"per_page"`
 	Total   int    `json:"total"`
@@ -132,21 +116,6 @@ func jsonScalar(value json.RawMessage) string {
 	return strings.TrimSpace(string(value))
 }
 
-func toItem(r models.Request) item {
-	var payload json.RawMessage
-	if json.Valid([]byte(r.JSON)) {
-		payload = json.RawMessage(r.JSON)
-	} else {
-		payload = json.RawMessage("null")
-	}
-	headers := map[string][]string{}
-	_ = json.Unmarshal([]byte(r.Headers), &headers)
-	if headers == nil {
-		headers = map[string][]string{}
-	}
-	return item{ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID, EngineID: r.EngineID, Type: r.Type, Status: r.Status, EndpointID: r.EndpointID, EndpointCRC32: r.EndpointCRC32, IntegrationID: r.IntegrationID, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
-}
-
 // Store accepts any valid JSON value and records the original HTTP headers.
 func Store(r *web.Request) *web.Response {
 	body, err := r.JSON[json.RawMessage]()
@@ -194,7 +163,10 @@ func Store(r *web.Request) *web.Response {
 	}
 
 	// model.Create populates record with the persisted values, including its generated ID.
-	return web.Created(toItem(record))
+	if err := model.Load(r, &record, "endpoint", "integration"); err != nil {
+		return web.Fail(err)
+	}
+	return web.Created(record)
 }
 
 // Index returns requests newest-first. Optional from/to filters are RFC3339 timestamps.
@@ -205,7 +177,7 @@ func Index(r *web.Request) *web.Response {
 		perPage = 200
 	}
 
-	query := db.Table("requests")
+	query := model.Query[models.Request]().With("endpoint", "integration")
 	if raw := r.URL.Query().Get("from"); raw != "" {
 		from, err := time.Parse(time.RFC3339, raw)
 		if err != nil {
@@ -229,23 +201,19 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	data := make([]item, 0, len(rows))
-	for _, record := range rows {
-		data = append(data, toItem(record))
-	}
-	return web.JSON(pageResult{Data: data, Page: page, PerPage: perPage, Total: total})
+	return web.JSON(pageResult{Data: rows, Page: page, PerPage: perPage, Total: total})
 }
 
 func Show(r *web.Request) *web.Response {
 	ulid := strings.ToUpper(strings.TrimSpace(r.PathValue("ulid")))
-	rows, err := db.Table("requests").WhereEq("ulid", ulid).Limit(1).Get[models.Request](r)
+	rows, err := model.Query[models.Request]().With("endpoint", "integration").WhereEq("ulid", ulid).Limit(1).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if len(rows) == 0 {
 		return web.Fail(&web.Error{Status: http.StatusNotFound, Message: "request not found"})
 	}
-	return web.JSON(toItem(rows[0]))
+	return web.JSON(rows[0])
 }
 
 func Destroy(r *web.Request) *web.Response {
