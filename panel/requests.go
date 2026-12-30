@@ -2,6 +2,7 @@ package panel
 
 import (
 	"go.laravel.com/auth"
+	"time"
 
 	"app/access"
 	"go.laravel.com/web"
@@ -26,6 +27,21 @@ func (Requests) Meta() admin.Meta {
 		Group:       "Monitoring",
 		DefaultSort: "-timestamp",
 		Search:      []string{"ulid", "session_ulid", "engine_ulid", "type", "status", "engine_id", "endpoint_crc32"},
+	}
+}
+
+func (Requests) Tabs() []admin.Tab {
+	now := time.Now()
+	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	yesterday := today.AddDate(0, 0, -1)
+
+	return []admin.Tab{
+		admin.NewTab("today", "Today").
+			WhereGe("timestamp", today).
+			WhereLt("timestamp", today.AddDate(0, 0, 1)),
+		admin.NewTab("yesterday", "Yesterday").
+			WhereGe("timestamp", yesterday).
+			WhereLt("timestamp", today),
 	}
 }
 
