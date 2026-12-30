@@ -67,11 +67,6 @@ func (Integrations) Relations() []admin.Relation {
 }
 
 func (Integrations) Can(r *web.Request, op admin.Op, integration *models.Integration) error {
-	if integration != nil {
-		if err := syncIntegrationInvoices(r, integration.ID); err != nil {
-			return err
-		}
-	}
 	u := models.CurrentUser(r)
 	if u == nil {
 		return auth.Allow(false)
@@ -80,5 +75,13 @@ func (Integrations) Can(r *web.Request, op admin.Op, integration *models.Integra
 	if err != nil {
 		return err
 	}
-	return auth.Allow(allowed)
+	if !allowed {
+		return auth.Allow(false)
+	}
+	if integration != nil && op == admin.OpView {
+		if err := syncIntegrationInvoices(r, integration.ID); err != nil {
+			return err
+		}
+	}
+	return auth.Allow(true)
 }
