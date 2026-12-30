@@ -49,35 +49,34 @@ func RunningTicks(ctx context.Context) ([]TickStatus, time.Time) {
 	return items, now
 }
 
-func trackedTick(name string, every time.Duration, configuration string, run func(context.Context) error) laravel.Tick {
+func trackedTick(tick laravel.Tick, configuration string) laravel.Tick {
 	startedAt := time.Now().UTC()
 	status := TickStatus{
-		Name:          name,
-		Every:         every.String(),
-		Jitter:        "0s",
+		Name:          tick.Name,
+		Every:         tick.Every.String(),
+		Jitter:        tick.Jitter.String(),
+		Immediately:   tick.Immediately,
+		RunOnShutdown: tick.RunOnShutdown,
 		Configuration: configuration,
-		NextRunAt:     startedAt.Add(every),
+		NextRunAt:     startedAt.Add(tick.Every),
 	}
 
 	tickStatusStore.Lock()
-	tickStatusStore.items[name] = status
+	tickStatusStore.items[tick.Name] = status
 	tickStatusStore.Unlock()
 
-	return laravel.Tick{
-		Name:  name,
-		Every: every,
-		Run: func(ctx context.Context) error {
-			err := run(ctx)
+	run := tick.Run
+	tick.Run = func(ctx context.Context) (err error) {
+		defer func() {
 			finishedAt := date.Now(ctx).UTC()
-
 			tickStatusStore.Lock()
-			current := tickStatusStore.items[name]
+			current := tickStatusStore.items[tick.Name]
 			current.LastRunAt = &finishedAt
-			current.NextRunAt = finishedAt.Add(every)
-			tickStatusStore.items[name] = current
+			current.NextRunAt = finishedAt.Add(tick.Every)
+			tickStatusStore.items[tick.Name] = current
 			tickStatusStore.Unlock()
-
-			return err
-		},
+		}()
+		return run(ctx)
 	}
+	return tick
 }
