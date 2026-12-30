@@ -424,4 +424,88 @@
     window.addEventListener("popstate", syncLiveUpdateControl);
     syncLiveUpdateControl();
 
+
+    // Render calculated monthly invoices directly on an Integration detail page.
+    let integrationInvoiceRequest = "";
+    async function syncIntegrationInvoices() {
+        const match = window.location.pathname.match(/^\\/admin\\/r\\/integrations\\/(\\d+)\\/?$/);
+        if (!match) {
+            document.querySelector("[data-integration-invoices]")?.remove();
+            integrationInvoiceRequest = "";
+            return;
+        }
+        const integrationID = match[1];
+        if (document.querySelector('[data-integration-invoices][data-integration-id="' + integrationID + '"]')) return;
+        if (integrationInvoiceRequest === integrationID) return;
+        integrationInvoiceRequest = integrationID;
+        try {
+            const response = await fetch("/api/integrations/" + encodeURIComponent(integrationID) + "/invoices", { credentials: "same-origin", headers: { "Accept": "application/json" } });
+            if (!response.ok) throw new Error("Unable to load invoices");
+            const payload = await response.json();
+            const rows = Array.isArray(payload.data) ? payload.data : [];
+            const section = document.createElement("section");
+            section.dataset.integrationInvoices = "true";
+            section.dataset.integrationId = integrationID;
+            section.className = "mt-10";
+            const heading = document.createElement("h2");
+            heading.className = "mb-1 text-base font-semibold text-ink";
+            heading.textContent = "Invoices";
+            const count = document.createElement("p");
+            count.className = "mb-4 text-sm text-ink-muted";
+            count.textContent = rows.length + (rows.length === 1 ? " record" : " records");
+            section.append(heading, count);
+            const frame = document.createElement("div");
+            frame.className = "overflow-hidden rounded-xl border border-line";
+            const table = document.createElement("table");
+            table.className = "w-full text-sm";
+            const thead = document.createElement("thead");
+            thead.className = "bg-surface-sunken text-ink-muted";
+            const header = document.createElement("tr");
+            ["Month", "Deposits (EUR)", "Withdrawals (EUR)", "GGR (EUR)", "Hold (EUR)", "Status"].forEach((label) => {
+                const th = document.createElement("th");
+                th.className = "px-4 py-3 text-left font-medium";
+                th.textContent = label;
+                header.appendChild(th);
+            });
+            thead.appendChild(header);
+            const tbody = document.createElement("tbody");
+            rows.forEach((row) => {
+                const tr = document.createElement("tr");
+                tr.className = "border-t border-line";
+                [row.month, row.deposits, row.withdrawals, row.ggr, row.hold, row.status].forEach((value, index) => {
+                    const td = document.createElement("td");
+                    td.className = "px-4 py-3";
+                    td.textContent = index >= 1 && index <= 4 ? Number(value || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : String(value ?? "—");
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+            if (!rows.length) {
+                const tr = document.createElement("tr");
+                const td = document.createElement("td");
+                td.colSpan = 6;
+                td.className = "px-4 py-6 text-center text-ink-muted";
+                td.textContent = "No monthly Stats are available yet.";
+                tr.appendChild(td);
+                tbody.appendChild(tr);
+            }
+            table.append(thead, tbody);
+            frame.appendChild(table);
+            section.appendChild(frame);
+            const statsHeading = [...document.querySelectorAll("h2,h3")].find((node) => node.textContent.trim() === "Stats");
+            let anchor = statsHeading;
+            for (let depth = 0; anchor && depth < 7; depth++, anchor = anchor.parentElement) {
+                if (anchor.querySelector && anchor.querySelector("table")) break;
+            }
+            if (anchor?.parentElement) anchor.insertAdjacentElement("afterend", section);
+            else (document.querySelector("main") || document.querySelector(".adm-main"))?.appendChild(section);
+        } catch (_) {
+            integrationInvoiceRequest = "";
+        }
+    }
+    const integrationInvoiceObserver = new MutationObserver(syncIntegrationInvoices);
+    integrationInvoiceObserver.observe(document.documentElement, { childList: true, subtree: true });
+    window.addEventListener("popstate", syncIntegrationInvoices);
+    syncIntegrationInvoices();
+
 })();
