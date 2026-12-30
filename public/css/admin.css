@@ -280,3 +280,18 @@ main:has(#login-email) > div > div:first-child {
         transition: none;
     }
 }
+
+
+/* Live in-process tick status beneath the Settings table. */
+.admin-running-ticks { margin-top: 24px; overflow: hidden; border: 1px solid var(--color-line); border-radius: 10px; background: var(--color-surface); }
+.admin-running-ticks-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px 18px; border-bottom: 1px solid var(--color-line); }
+.admin-running-ticks-heading h2 { margin: 0; color: var(--color-ink); font-size: 15px; font-weight: 650; }
+.admin-running-ticks-heading p { margin: 4px 0 0; color: var(--color-ink-muted); font-size: 12px; }
+.admin-running-ticks-live { flex: 0 0 auto; border: 1px solid var(--color-line); border-radius: 999px; padding: 3px 8px; color: var(--color-ink-muted); font-size: 11px; font-weight: 600; }
+.admin-running-ticks-scroll { overflow-x: auto; }
+.admin-running-ticks table { width: 100%; min-width: 900px; border-collapse: collapse; font-size: 12px; }
+.admin-running-ticks th { padding: 9px 12px; background: var(--color-surface-sunken); color: var(--color-ink-muted); font-weight: 600; text-align: left; white-space: nowrap; }
+.admin-running-ticks td { padding: 10px 12px; border-top: 1px solid var(--color-line); color: var(--color-ink); vertical-align: top; }
+.admin-running-ticks tr:first-child td { border-top: 0; }
+.admin-running-ticks .admin-ticks-countdown { color: var(--color-accent); font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
+.admin-running-ticks .admin-ticks-configuration { min-width: 280px; color: var(--color-ink-muted); line-height: 1.5; }

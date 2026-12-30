@@ -424,6 +424,135 @@
     }
 
 
+    // Show the process-local Laravel ticks beneath the Settings resource table.
+    let tickPanel = null;
+    let tickPanelRefreshTimer = null;
+    let tickPanelCountdownTimer = null;
+    let tickPanelServerOffset = 0;
+    let tickPanelRows = [];
+
+    function isSettingsListPage() {
+        const path = window.location.pathname.replace(/\/$/, "");
+        return path.endsWith("/r/settings") || path.endsWith("/resources/settings") || path.endsWith("/settings");
+    }
+
+    function tickPanelAnchor() {
+        const table = document.querySelector("table.adm-table");
+        return table ? (table.closest(".overflow-x-auto") || table) : null;
+    }
+
+    function tickCell(value, className) {
+        const cell = document.createElement("td");
+        cell.className = className || "admin-ticks-cell";
+        cell.textContent = value == null || value === "" ? "—" : String(value);
+        return cell;
+    }
+
+    function tickCountdown(nextRunAt) {
+        const remaining = new Date(nextRunAt).getTime() - (Date.now() + tickPanelServerOffset);
+        if (!Number.isFinite(remaining)) return "—";
+        if (remaining <= 0) return "Due";
+        const seconds = Math.ceil(remaining / 1000);
+        const days = Math.floor(seconds / 86400);
+        const hours = Math.floor((seconds % 86400) / 3600);
+        const minutes = Math.floor((seconds % 3600) / 60);
+        const rest = seconds % 60;
+        if (days) return days + "d " + hours + "h " + minutes + "m";
+        if (hours) return hours + "h " + minutes + "m " + rest + "s";
+        if (minutes) return minutes + "m " + rest + "s";
+        return rest + "s";
+    }
+
+    function renderTickRows() {
+        if (!tickPanel) return;
+        const body = tickPanel.querySelector("tbody");
+        body.replaceChildren();
+        if (!tickPanelRows.length) {
+            const row = document.createElement("tr");
+            const cell = tickCell("No ticks are registered in this process.");
+            cell.colSpan = 8;
+            row.appendChild(cell);
+            body.appendChild(row);
+            return;
+        }
+        for (const tick of tickPanelRows) {
+            const row = document.createElement("tr");
+            row.append(
+                tickCell(tick.name),
+                tickCell(tick.every),
+                tickCell(tick.jitter),
+                tickCell(tick.immediately ? "Yes" : "No"),
+                tickCell(tick.run_on_shutdown ? "Yes" : "No"),
+                tickCell(tick.last_run_at ? new Date(tick.last_run_at).toISOString().slice(0, 19).replace("T", " ") + " UTC": "Not run yet"),
+                tickCell(tick.running ? "Running" : tickCountdown(tick.next_run_at), "admin-ticks-cell admin-ticks-countdown"),
+                tickCell(tick.configuration, "admin-ticks-cell admin-ticks-configuration")
+            );
+            row.dataset.nextRunAt = tick.next_run_at || "";
+            row.dataset.running = String(!!tick.running);
+            body.appendChild(row);
+        }
+    }
+
+    function updateTickCountdowns() {
+        if (!tickPanel) return;
+        tickPanel.querySelectorAll("tbody tr[data-next-run-at]").forEach((row) => {
+            const cell = row.querySelector(".admin-ticks-countdown");
+            if (cell) cell.textContent = row.dataset.running === "true" ? "Running" : tickCountdown(row.dataset.nextRunAt);
+        });
+    }
+
+    async function refreshTickPanel() {
+        if (!tickPanel) return;
+        try {
+            const response = await window.Admin.request("GET", "/admin-live/ticks");
+            const data = response && response.data;
+            if (!data || !Array.isArray(data.ticks)) throw new Error("Unexpected tick status response");
+            tickPanelRows = data.ticks;
+            const serverTime = new Date(data.server_time).getTime();
+            tickPanelServerOffset = Number.isFinite(serverTime) ? serverTime - Date.now() : 0;
+            renderTickRows();
+        } catch (error) {
+            const body = tickPanel.querySelector("tbody");
+            body.replaceChildren();
+            const row = document.createElement("tr");
+            const cell = tickCell(error instanceof Error ? error.message : "Could not load tick status.");
+            cell.colSpan = 8;
+            row.appendChild(cell);
+            body.appendChild(row);
+        }
+    }
+
+    function stopTickPanel() {
+        if (tickPanelRefreshTimer) clearInterval(tickPanelRefreshTimer);
+        if (tickPanelCountdownTimer) clearInterval(tickPanelCountdownTimer);
+        tickPanelRefreshTimer = null;
+        tickPanelCountdownTimer = null;
+        if (tickPanel) tickPanel.remove();
+        tickPanel = null;
+        tickPanelRows = [];
+    }
+
+    function syncTickPanel() {
+        if (!isSettingsListPage()) {
+            if (tickPanel) stopTickPanel();
+            return;
+        }
+        const anchor = tickPanelAnchor();
+        if (!anchor) return;
+        if (!tickPanel) {
+            const section = document.createElement("section");
+            section.className = "admin-running-ticks";
+            section.innerHTML = '<div class="admin-running-ticks-heading"><div><h2>Running ticks</h2><p>Registered in-process ticks and their next framework invocation. Countdown is synchronized with the server.</p></div><span class="admin-running-ticks-live">Live</span></div><div class="admin-running-ticks-scroll"><table><thead><tr><th>Tick</th><th>Every</th><th>Jitter</th><th>Immediate</th><th>On shutdown</th><th>Last run (UTC)</th><th>Next run in</th><th>Configuration</th></tr></thead><tbody><tr><td colspan="8">Loading tick status…</td></tr></tbody></table></div>';
+            tickPanel = section;
+            anchor.insertAdjacentElement("afterend", section);
+            refreshTickPanel();
+            tickPanelRefreshTimer = setInterval(refreshTickPanel, 10000);
+            tickPanelCountdownTimer = setInterval(updateTickCountdowns, 1000);
+        } else if (tickPanel.previousElementSibling !== anchor) {
+            anchor.insertAdjacentElement("afterend", tickPanel);
+        }
+    }
+
     function stopLiveUpdates() {
         if (liveUpdateSource) {
             liveUpdateSource.close();
@@ -459,6 +588,7 @@
     }
 
     function syncLiveUpdateControl() {
+        syncTickPanel();
         const resource = currentResource();
         if (!resource) {
             stopLiveUpdates();

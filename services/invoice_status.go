@@ -19,7 +19,7 @@ import (
 func InvoiceStatusTick() laravel.Tick {
 	lastRunDate := ""
 
-	return laravel.Tick{
+	return trackedTick(laravel.Tick{
 		Name:  "invoice-status-midnight",
 		Every: time.Second,
 		Run: func(ctx context.Context) error {
@@ -39,7 +39,7 @@ func InvoiceStatusTick() laravel.Tick {
 			lastRunDate = runDate
 			return nil
 		},
-	}
+	}, "Checks every second; reconciles invoice statuses once during the first minute of each UTC day. PaidAt always takes precedence.")
 }
 
 func UpdateInvoiceStatuses(ctx context.Context, now time.Time) error {

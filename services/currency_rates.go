@@ -21,7 +21,7 @@ func CurrencyRateFetchTick() laravel.Tick {
 	lastFetch := time.Now()
 	lastConfigError := ""
 
-	return laravel.Tick{
+	return trackedTick(laravel.Tick{
 		Name:  "currency-rate-fetch",
 		Every: time.Second,
 		Run: func(ctx context.Context) error {
@@ -56,7 +56,7 @@ func CurrencyRateFetchTick() laravel.Tick {
 			}
 			return nil
 		},
-	}
+	}, "Checks every second; fetches rates at CurrencyApiUpdateIntervalSec. Requires CurrencyApiEndpoint, CurrencyApiBaseCurrency and CurrencyApiKey; missing or invalid settings disable fetching.")
 }
 
 type CurrencyRateFetchResult struct {

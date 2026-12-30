@@ -10,12 +10,14 @@ import (
 
 	"app/handlers/gamecatalog"
 	"app/handlers/liveupdates"
+	"app/handlers/ticks"
 	"app/handlers/welcome"
 )
 
 func Web(route *routing.Router, cfg *config.Config) {
 	route.Get("/", welcome.Show)
 	route.Get("/admin-live/events", liveupdates.Events)
+	route.Get("/admin-live/ticks", ticks.Index)
 	route.Get("/frontend/game-catalog", gamecatalog.IndexFrontend)
 
 	route.Fallback(func(r *web.Request) *web.Response {
