@@ -1,10 +1,10 @@
 package panel
 
 import (
-	"go.laravel.com/auth"
 	"time"
 
 	"app/access"
+	"go.laravel.com/auth"
 	"go.laravel.com/web"
 
 	"github.com/tungstengo/tungsten/admin"
