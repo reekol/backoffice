@@ -6,5 +6,6 @@ var All = []laravel.Command{
 	&ProvisionAdmin{},
 	&SyncCurrencies{},
 	&FetchCurrencyRates{},
+	&UpdateInvoiceStatuses{},
 	&Inspire{},
 }
