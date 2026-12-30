@@ -206,9 +206,17 @@ func markInvoicePaid(r *web.Request, in action.Input) (action.Result, error) {
 		return action.Result{}, action.Invalid("month", "No Stats exist for this integration and month.")
 	}
 
+	existing, err := db.Table("invoice_payments").
+		WhereEq("integration_id", integrationID).
+		WhereEq("month", month).
+		First[r, invoicePayment](r)
+	if err == nil && existing.PaidAt != nil {
+		return action.Message("Invoice for %s (%s) is already paid.", integration.Name, month), nil
+	}
+
 	now := time.Now().UTC()
 	_, err = db.Table("invoice_payments").UpsertSet(r,
-		[]db.Values{{"integration_id": integrationID, "month": month, "paid_at": now}},
+		[]db.Values{{"integration_id": integrationID, "month": month, "paid_at": now, "created_at": now, "updated_at": now}},
 		[]string{"integration_id", "month"},
 		db.Values{"paid_at": db.Excluded("paid_at"), "updated_at": now},
 	)
