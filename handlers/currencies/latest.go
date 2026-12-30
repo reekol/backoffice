@@ -2,7 +2,6 @@ package currencies
 
 import (
 	"net/http"
-	"sort"
 	"strings"
 	"time"
 
@@ -43,6 +42,7 @@ func Latest(r *web.Request) *web.Response {
 	}
 
 	rates := make(map[string]float64, len(currencies))
+	rateTimes := make(map[string]time.Time, len(currencies))
 	known := make(map[string]bool, len(currencies))
 	updatedAt := time.Time{}
 	for _, currency := range currencies {
@@ -54,11 +54,16 @@ func Latest(r *web.Request) *web.Response {
 		if currency.ConversionRatio == nil {
 			continue
 		}
-		if previous, ok := rates[code]; !ok || (currency.ConversionTime != nil && currency.ConversionTime.After(updatedAt)) {
-			rates[code] = *currency.ConversionRatio
+		conversionTime := time.Time{}
+		if currency.ConversionTime != nil {
+			conversionTime = *currency.ConversionTime
 		}
-		if currency.ConversionTime != nil && currency.ConversionTime.After(updatedAt) {
-			updatedAt = *currency.ConversionTime
+		if previousTime, ok := rateTimes[code]; !ok || conversionTime.After(previousTime) {
+			rates[code] = *currency.ConversionRatio
+			rateTimes[code] = conversionTime
+		}
+		if conversionTime.After(updatedAt) {
+			updatedAt = conversionTime
 		}
 	}
 
@@ -84,16 +89,6 @@ func Latest(r *web.Request) *web.Response {
 		data[code] = rate{Code: code, Value: eurRate / baseRate}
 	}
 
-	// Keep the response stable for clients that compare serialized payloads.
-	codes := make([]string, 0, len(data))
-	for code := range data {
-		codes = append(codes, code)
-	}
-	sort.Strings(codes)
-	orderedData := make(map[string]rate, len(data))
-	for _, code := range codes {
-		orderedData[code] = data[code]
-	}
 
 	var response latestResponse
 	response.Meta.BaseCurrency = base
