@@ -6,7 +6,7 @@ import "time"
 type Integration struct {
 	ID        int64     `json:"id"`
 	Name      string    `json:"name"`
-	Secret    string    `json:"secret"`
+	Secret    string    `json:"-"`
 	DateFrom  time.Time `json:"date_from"`
 	DateTo    time.Time `json:"date_to"`
 	Active    bool      `json:"active"`
