@@ -337,9 +337,9 @@
             positionRequestCalendar();
         }
 
-        render();
-        document.body.appendChild(popup);
         requestCalendar = popup;
+        document.body.appendChild(popup);
+        render();
         positionRequestCalendar();
         const button = requestDayControl && requestDayControl.querySelector("button");
         if (button) button.setAttribute("aria-expanded", "true");
@@ -474,7 +474,19 @@
         if (enabled) startLiveUpdates(resource);
     }
 
-    const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
+    const liveUpdateObserver = new MutationObserver((mutations) => {
+        // Calendar rendering is local UI work; do not feed its own DOM changes
+        // back into the admin toolbar synchronizer.
+        const affectsAdmin = mutations.some((mutation) => {
+            if (mutation.target instanceof Element && mutation.target.closest(".admin-request-calendar")) return false;
+            const changedNodes = [...mutation.addedNodes, ...mutation.removedNodes];
+            return !changedNodes.length || changedNodes.some((node) => {
+                if (!(node instanceof Element)) return true;
+                return !node.matches(".admin-request-calendar") && !node.closest(".admin-request-calendar");
+            });
+        });
+        if (affectsAdmin) syncLiveUpdateControl();
+    });
     liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener("popstate", syncLiveUpdateControl);
     syncLiveUpdateControl();
