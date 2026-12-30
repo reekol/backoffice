@@ -15,6 +15,7 @@ type Invoice struct {
 	ULID          string       `json:"ulid" db:"ulid"`
 	IntegrationID int64        `json:"integration_id"`
 	Month         string       `json:"month"`
+	Status        string       `json:"status"`
 	PaidAt        *time.Time   `json:"paid_at"`
 	Integration   *Integration `json:"integration,omitzero" model:"belongs_to"`
 	CreatedAt     time.Time    `json:"created_at"`
