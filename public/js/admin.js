@@ -268,9 +268,14 @@
         const toolbar = anchor?.parentElement;
         if (!toolbar) return;
 
-        // Place custom controls in the resource toolbar, not beside a built-in tab.
-        if (control.parentElement !== toolbar || control.previousElementSibling !== anchor) {
-            anchor.insertAdjacentElement("afterend", control);
+        // Keep the day picker first, followed by live updates. Neither control
+        // depends on the built-in tabs, which may be absent during SPA transitions.
+        const insertionPoint = control === liveUpdateControl &&
+            requestDayControl?.parentElement === toolbar
+            ? requestDayControl
+            : anchor;
+        if (control.parentElement !== toolbar || control.previousElementSibling !== insertionPoint) {
+            insertionPoint.insertAdjacentElement("afterend", control);
         }
     }
 
