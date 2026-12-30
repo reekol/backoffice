@@ -262,7 +262,7 @@
     function placeToolbarControl(control) {
         if (control === requestDayControl) {
             const yesterdayTab = [...document.querySelectorAll('[role="tab"], a, button')].find((element) =>
-                /^Yesterday(?:\\s|$)/.test(element.textContent.trim())
+                /^Yesterday(?:\s|$)/.test(element.textContent.trim())
             );
             if (!yesterdayTab) return;
             if (control.parentElement !== yesterdayTab.parentElement || control.previousElementSibling !== yesterdayTab) {
