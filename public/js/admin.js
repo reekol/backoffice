@@ -187,7 +187,7 @@
                 onBlur,
                 "aria-invalid": !!invalid || undefined,
                 "aria-describedby": describedBy,
-                className: "adm-input h-9 w-full rounded-md border border-line-strong bg-surface px-3 pe-12 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/70"
+                className: "adm-input h-11 w-full rounded-md border border-line-strong bg-surface px-4 pe-16 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/70"
             }),
             h("button", {
                 type: "button",
