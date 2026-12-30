@@ -4,15 +4,60 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
+	laravel "go.laravel.com"
 	"go.laravel.com/db"
 
 	"app/models"
 )
+
+func CurrencyRateFetchTick() laravel.Tick {
+	lastFetch := time.Now()
+	lastConfigError := ""
+
+	return laravel.Tick{
+		Name:  "currency-rate-fetch",
+		Every: time.Second,
+		Run: func(ctx context.Context) error {
+			value, err := currencySetting(ctx, "CurrencyApiUpdateIntervalSec")
+			if err != nil {
+				if lastConfigError != err.Error() {
+					slog.ErrorContext(ctx, "Automatic currency rate fetching is disabled", "error", err)
+					lastConfigError = err.Error()
+				}
+				return nil
+			}
+
+			seconds, err := strconv.ParseInt(value, 10, 64)
+			if err != nil || seconds <= 0 || seconds > int64((1<<63-1)/int64(time.Second)) {
+				err = fmt.Errorf("setting CurrencyApiUpdateIntervalSec must be a positive number of seconds")
+				if lastConfigError != err.Error() {
+					slog.ErrorContext(ctx, "Automatic currency rate fetching is disabled", "error", err)
+					lastConfigError = err.Error()
+				}
+				return nil
+			}
+			lastConfigError = ""
+
+			interval := time.Duration(seconds) * time.Second
+			if time.Since(lastFetch) < interval {
+				return nil
+			}
+
+			lastFetch = time.Now()
+			if _, err := FetchCurrencyRates(ctx); err != nil {
+				return fmt.Errorf("automatically fetch currency rates: %w", err)
+			}
+			return nil
+		},
+	}
+}
 
 type CurrencyRateFetchResult struct {
 	Updated      int
