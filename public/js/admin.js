@@ -241,6 +241,59 @@
     let liveUpdateControl = null;
     let liveUpdateReloadTimer = null;
     let requestDayControl = null;
+    let requestFiltersAccordion = null;
+
+    const requestFilterNames = [
+        "Ulid", "Session ulid", "Engine ulid", "Type", "Status",
+        "Engine", "Integration", "Endpoint", "Endpoint crc32", "Timestamp"
+    ];
+
+    function syncRequestFiltersAccordion() {
+        if (!isRequestsListPage()) {
+            if (requestFiltersAccordion) requestFiltersAccordion.remove();
+            requestFiltersAccordion = null;
+            return;
+        }
+
+        const table = document.querySelector("main table");
+        if (!table) return;
+
+        if (!requestFiltersAccordion) {
+            const accordion = document.createElement("details");
+            accordion.className = "admin-request-filters-accordion";
+            const summary = document.createElement("summary");
+            summary.innerHTML = '<span>Filters</span><span class="admin-request-filters-hint">Filter requests by field</span>';
+            const panel = document.createElement("div");
+            panel.className = "admin-request-filters-panel";
+            accordion.append(summary, panel);
+            requestFiltersAccordion = accordion;
+        }
+
+        if (requestFiltersAccordion.parentElement !== table.parentElement) {
+            table.insertAdjacentElement("beforebegin", requestFiltersAccordion);
+        }
+
+        const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
+        const columnsButton = [...document.querySelectorAll("button")].find((button) =>
+            button.textContent.trim().startsWith("Columns")
+        );
+        const toolbar = (exportGroup || columnsButton?.parentElement)?.parentElement;
+        if (!toolbar) return;
+
+        const panel = requestFiltersAccordion.querySelector(".admin-request-filters-panel");
+        const filterButtons = [...toolbar.querySelectorAll("button")].filter((button) => {
+            if (requestFiltersAccordion.contains(button)) return false;
+            const label = button.textContent.trim().replace(/\s+/g, " ");
+            return requestFilterNames.some((name) => label === name || label.startsWith(name + " "));
+        });
+
+        for (const button of filterButtons) {
+            if (button.parentElement !== panel) {
+                button.classList.add("admin-request-filter-button");
+                panel.appendChild(button);
+            }
+        }
+    }
 
     function currentResource() {
         const segments = window.location.pathname.split("/").filter(Boolean).map((part) => {
@@ -419,9 +472,13 @@
         if (enabled) startLiveUpdates(resource);
     }
 
-    const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
+    const liveUpdateObserver = new MutationObserver(() => {
+        syncLiveUpdateControl();
+        syncRequestFiltersAccordion();
+    });
     liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener("popstate", syncLiveUpdateControl);
     syncLiveUpdateControl();
+    syncRequestFiltersAccordion();
 
 })();
