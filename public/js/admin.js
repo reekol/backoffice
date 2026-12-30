@@ -241,12 +241,12 @@
         const date = new Date(value);
         if (Number.isNaN(date.getTime())) return h("span", null, String(value));
         const pad = (part) => String(part).padStart(2, "0");
-        const formatted = date.getFullYear() + "-" +
-            pad(date.getMonth() + 1) + "-" +
-            pad(date.getDate()) + " " +
-            pad(date.getHours()) + ":" +
-            pad(date.getMinutes()) + ":" +
-            pad(date.getSeconds());
+        const formatted = date.getUTCFullYear() + "-" +
+            pad(date.getUTCMonth() + 1) + "-" +
+            pad(date.getUTCDate()) + " " +
+            pad(date.getUTCHours()) + ":" +
+            pad(date.getUTCMinutes()) + ":" +
+            pad(date.getUTCSeconds());
         return h("time", { dateTime: date.toISOString() }, formatted);
     }
 
