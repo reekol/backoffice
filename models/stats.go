@@ -1,9 +1,15 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 // Stats stores a named numeric metric at a specific time.
 type Stats struct {
+	model.Model
+
 	ID            int64        `json:"id"`
 	Name          string       `json:"name"`
 	Value         float64      `json:"value"`

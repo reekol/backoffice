@@ -5,7 +5,6 @@ import (
 	"testing"
 	"time"
 
-	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/listeners"
@@ -42,6 +41,7 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.withdrawals", 3)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.ggr", -9.5)
 	assertStatValue(t, client.Context(), "stats.Example.2026-12.eur.hold", -1.9)
+	assertInvoiceExists(t, client.Context(), integrationID, "2026-12")
 
 	updated := request
 	updated.JSON = `{"status":1,"deposit_eur":20,"withdraw_eur":1.25}`
@@ -64,6 +64,7 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.withdrawals", 1.25)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.ggr", -18.75)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.hold", -3.75)
+	assertInvoiceExists(t, client.Context(), integrationID, "2027-01")
 
 	if err := listeners.OnRequestDelete(client.Context(), model.Deleted[models.Request]{Model: updated}); err != nil {
 		t.Fatal(err)
@@ -101,11 +102,59 @@ func TestRequestStatsRequireNumericStatusOne(t *testing.T) {
 	assertStatMissing(t, client.Context(), "stats.Example.2026-12.eur.deposits")
 	assertStatMissing(t, client.Context(), "stats.Example.2026-12.eur.withdrawals")
 	assertStatMissing(t, client.Context(), "stats.Example.2026-12.eur.ggr")
+	assertInvoiceMissing(t, client.Context(), integrationID, "2026-12")
+}
+
+// A Stats update must recreate a missing invoice, not only update an existing
+// invoice. This exercises the same model lifecycle used by the admin resource.
+func TestStatsUpdateCreatesMissingInvoice(t *testing.T) {
+	client := tests.New(t)
+	now := time.Date(2026, time.December, 15, 12, 0, 0, 0, time.UTC)
+	integration := models.Integration{
+		Name:     "Example",
+		Secret:   "secret",
+		DateFrom: now.AddDate(0, -1, 0),
+		DateTo:   now.AddDate(1, 0, 0),
+		Active:   true,
+	}
+	if err := model.Create(client.Context(), &integration); err != nil {
+		t.Fatal(err)
+	}
+
+	integrationID := integration.ID
+	stat := models.Stats{
+		Name:          "stats.Example.2026-12.eur.deposits",
+		Value:         10,
+		Time:          now,
+		IntegrationID: &integrationID,
+	}
+	if err := model.Create(client.Context(), &stat); err != nil {
+		t.Fatal(err)
+	}
+	assertInvoiceExists(t, client.Context(), integrationID, "2026-12")
+
+	invoices, err := model.Query[models.Invoice]().
+		WhereEq("integration_id", integrationID).
+		WhereEq("month", "2026-12").
+		Limit(1).
+		Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Delete(client.Context(), &invoices[0]); err != nil {
+		t.Fatal(err)
+	}
+
+	stat.Value = 11
+	if err := model.Save(client.Context(), &stat); err != nil {
+		t.Fatal(err)
+	}
+	assertInvoiceExists(t, client.Context(), integrationID, "2026-12")
 }
 
 func assertStatValue(t *testing.T, ctx context.Context, name string, want float64) {
 	t.Helper()
-	rows, err := db.Table("stats").WhereEq("name", name).Get[models.Stats](ctx)
+	rows, err := model.Query[models.Stats]().WhereEq("name", name).Limit(1).Get(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,11 +168,41 @@ func assertStatValue(t *testing.T, ctx context.Context, name string, want float6
 
 func assertStatMissing(t *testing.T, ctx context.Context, name string) {
 	t.Helper()
-	rows, err := db.Table("stats").WhereEq("name", name).Get[models.Stats](ctx)
+	rows, err := model.Query[models.Stats]().WhereEq("name", name).Limit(1).Get(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if len(rows) != 0 {
 		t.Errorf("expected no stat row for %q, got %d", name, len(rows))
+	}
+}
+
+func assertInvoiceExists(t *testing.T, ctx context.Context, integrationID int64, month string) {
+	t.Helper()
+	rows, err := model.Query[models.Invoice]().
+		WhereEq("integration_id", integrationID).
+		WhereEq("month", month).
+		Limit(1).
+		Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 1 {
+		t.Fatalf("expected invoice for integration %d in %s, got %d", integrationID, month, len(rows))
+	}
+}
+
+func assertInvoiceMissing(t *testing.T, ctx context.Context, integrationID int64, month string) {
+	t.Helper()
+	rows, err := model.Query[models.Invoice]().
+		WhereEq("integration_id", integrationID).
+		WhereEq("month", month).
+		Limit(1).
+		Get(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) != 0 {
+		t.Errorf("expected no invoice for integration %d in %s, got %d", integrationID, month, len(rows))
 	}
 }
