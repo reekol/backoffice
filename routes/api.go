@@ -13,7 +13,7 @@ import (
 
 func API(route *routing.Router, cfg *config.Config) {
 	route.Get("/version", version)
-	route.Get("/v3/latest", currencies.Latest)
+	route.Get("/currencies/v3/latest", currencies.Latest)
 	route.Get("/game-catalog", gamecatalog.Index)
 	route.Post("/requests", requests.Store)
 	route.Get("/requests", requests.Index)
