@@ -148,14 +148,14 @@ func Store(r *web.Request) *web.Response {
 			endpoint := endpoints[0]
 			endpointID = &endpoint.ID
 			integrationID = &endpoint.IntegrationID
-			endpointAccessible = endpoint.IsAccessible()
+			endpointAccessible = endpoint.IsAccessibleAt(now)
 		}
 	}
 
 	record := models.Request{
 		ULID: id, Type: requestType(body), Status: requestStatus(body),
 		EngineID: requestEngineID(body), SessionULID: requestSessionULID(body), EngineULID: requestEngineULID(body),
-		EndpointID: endpointID, EndpointCRC32: endpointCRC32, EndpointAccessible: endpointAccessible, IntegrationID: integrationID,
+		EndpointID: endpointID, EndpointCRC32: endpointCRC32, EndpointAccessible: &endpointAccessible, IntegrationID: integrationID,
 		JSON: string(body), Headers: string(headers), Timestamp: now,
 	}
 	if err := model.Create(r, &record); err != nil {
