@@ -19,6 +19,7 @@ type TickStatus struct {
 	RunOnShutdown bool       `json:"run_on_shutdown"`
 	Configuration string     `json:"configuration"`
 	LastRunAt     *time.Time `json:"last_run_at,omitempty"`
+	Running       bool       `json:"running"`
 	NextRunAt     time.Time  `json:"next_run_at"`
 }
 
@@ -95,10 +96,17 @@ func trackedTick(tick laravel.Tick, configuration string) laravel.Tick {
 
 	run := tick.Run
 	tick.Run = func(ctx context.Context) (err error) {
+		tickStatusStore.Lock()
+		current := tickStatusStore.items[tick.Name]
+		current.Running = true
+		tickStatusStore.items[tick.Name] = current
+		tickStatusStore.Unlock()
+
 		defer func() {
 			finishedAt := date.Now(ctx).UTC()
 			tickStatusStore.Lock()
 			current := tickStatusStore.items[tick.Name]
+			current.Running = false
 			current.LastRunAt = &finishedAt
 			current.NextRunAt = finishedAt.Add(tick.Every)
 			tickStatusStore.items[tick.Name] = current
