@@ -295,3 +295,10 @@ main:has(#login-email) > div > div:first-child {
 .admin-running-ticks tr:first-child td { border-top: 0; }
 .admin-running-ticks .admin-ticks-countdown { color: var(--color-accent); font-variant-numeric: tabular-nums; font-weight: 650; white-space: nowrap; }
 .admin-running-ticks .admin-ticks-configuration { min-width: 280px; color: var(--color-ink-muted); line-height: 1.5; }
+
+
+/* Reveal control for secret setting values. */
+.admin-secret-setting-field { position: relative; width: 100%; }
+.admin-secret-setting-reveal { position: absolute; inset-inline-end: 8px; top: 50%; transform: translateY(-50%); padding: 3px 5px; border: 0; border-radius: 4px; background: transparent; color: var(--color-ink-muted); font: 600 11px/1 system-ui, sans-serif; cursor: pointer; }
+.admin-secret-setting-reveal:hover { color: var(--color-ink); background: var(--color-surface-sunken); }
+.admin-secret-setting-reveal:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }

@@ -172,6 +172,34 @@
     }
 
     register("field", "json-editor", JsonEditor);
+    function SecretSettingField({ id, value, onChange, onBlur, invalid, describedBy }) {
+        const React = window.Admin.React;
+        const [revealed, setRevealed] = React.useState(false);
+        return h("div", { className: "admin-secret-setting-field" },
+            h("input", {
+                id,
+                name: "value",
+                type: revealed ? "text" : "password",
+                value: value == null ? "" : String(value),
+                autoComplete: "new-password",
+                spellCheck: false,
+                onChange: (event) => onChange(event.target.value),
+                onBlur,
+                "aria-invalid": !!invalid || undefined,
+                "aria-describedby": describedBy,
+                className: "adm-input h-9 w-full rounded-md border border-line-strong bg-surface px-3 pe-12 text-sm focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/70"
+            }),
+            h("button", {
+                type: "button",
+                className: "admin-secret-setting-reveal",
+                onClick: () => setRevealed((current) => !current),
+                "aria-label": revealed ? "Hide value" : "Show value",
+                title: revealed ? "Hide value" : "Show value"
+            }, revealed ? "Hide" : "Show")
+        );
+    }
+
+    register("field", "setting-secret", SecretSettingField);
 
     function PermissionMatrix({ id, field, value, onChange, invalid, describedBy }) {
         const options = Array.isArray(field && field.options) ? field.options : [];
