@@ -134,10 +134,6 @@ func Store(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	engineID := requestEngineID(body)
-	sessionULID := requestSessionULID(body)
-	engineULID := requestEngineULID(body)
-	endpointCRC32 := requestEndpointCRC32(body)
 
 	var integrationID *int64
 	var endpointID *int64
@@ -154,7 +150,7 @@ func Store(r *web.Request) *web.Response {
 
 	record := models.Request{
 		ULID: id, Type: requestType(body), Status: requestStatus(body),
-		EngineID: engineID, SessionULID: sessionULID, EngineULID: engineULID, EndpointID: endpointID, EndpointCRC32: endpointCRC32, IntegrationID: integrationID,
+		EngineID: requestEngineID(body), SessionULID: requestSessionULID(body), EngineULID: requestEngineULID(body), EndpointID: endpointID, EndpointCRC32: requestEndpointCRC32(body), IntegrationID: integrationID,
 		JSON: string(body), Headers: string(headers), Timestamp: now,
 	}
 	if err := model.Create(r, &record); err != nil {
