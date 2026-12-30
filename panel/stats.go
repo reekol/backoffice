@@ -33,7 +33,7 @@ func (Stats) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
 		column.BelongsTo("integration_id", "integrations"),
-		column.Number("value").Sortable(),
+		column.Money("value").Currency("EUR").Sortable(),
 		column.Date("time").Sortable(),
 	}
 }
@@ -51,7 +51,7 @@ func (Stats) Detail() []column.Column {
 	return []column.Column{
 		column.Text("name"),
 		column.BelongsTo("integration_id", "integrations"),
-		column.Number("value"),
+		column.Money("value").Currency("EUR"),
 		column.Date("time"),
 	}
 }
