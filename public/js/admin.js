@@ -168,17 +168,22 @@
     }
 
     function placeToolbarControl(control) {
+        if (control === requestDayControl) {
+            const yesterdayTab = [...document.querySelectorAll('[role="tab"], a, button')].find((element) =>
+                /^Yesterday(?:\\s|$)/.test(element.textContent.trim())
+            );
+            if (!yesterdayTab) return;
+            if (control.parentElement !== yesterdayTab.parentElement || control.previousElementSibling !== yesterdayTab) {
+                yesterdayTab.insertAdjacentElement("afterend", control);
+            }
+            return;
+        }
+
         const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
         const columnsButton = [...document.querySelectorAll("button")].find((button) => button.textContent.trim().startsWith("Columns"));
         const anchor = exportGroup || columnsButton?.parentElement;
         const toolbar = anchor?.parentElement;
         if (!toolbar) return;
-        if (control === requestDayControl) {
-            if (control.parentElement !== toolbar || control.nextElementSibling !== anchor) {
-                anchor.insertAdjacentElement("beforebegin", control);
-            }
-            return;
-        }
         if (control.parentElement !== toolbar || control.previousElementSibling !== anchor) {
             anchor.insertAdjacentElement("afterend", control);
         }
