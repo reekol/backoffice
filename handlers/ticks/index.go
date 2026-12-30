@@ -4,11 +4,11 @@ import (
 	"log/slog"
 	"net/http"
 
+	"go.laravel.com/web"
+
 	"app/access"
 	"app/models"
 	"app/services"
-
-	"go.laravel.com/web"
 )
 
 func Index(r *web.Request) *web.Response {
