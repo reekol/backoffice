@@ -7,6 +7,7 @@ import (
 	"github.com/tungstengo/tungsten/admin/filter"
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
+	"go.laravel.com/model"
 
 	"app/access"
 	"app/models"
@@ -56,10 +57,10 @@ func (Invoices) Detail() []column.Column {
 	}
 }
 
-func (Invoices) Relations() []admin.Relation {
-	return []admin.Relation{
-		admin.HasMany("stats", "invoice_id").Label("Monthly stats"),
-	}
+// Query eager-loads the invoice's integration and that integration's Stats.
+// The invoice month is used by the detail view to present the relevant period.
+func (Invoices) Query(_ *web.Request, q *model.Builder[models.Invoice]) *model.Builder[models.Invoice] {
+	return q.With("integration", "integration.stats")
 }
 
 func (Invoices) Filters() []filter.Filter {
