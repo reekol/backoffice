@@ -18,22 +18,6 @@ import (
 	"app/models"
 )
 
-type row struct {
-	ID            int64     `db:"id"`
-	ULID          string    `db:"ulid"`
-	SessionULID   string    `db:"session_ulid"`
-	EngineULID    string    `db:"engine_ulid"`
-	Type          string    `db:"type"`
-	Status        string    `db:"status"`
-	EngineID      string    `db:"engine_id"`
-	EndpointID    *int64    `db:"endpoint_id"`
-	EndpointCRC32 string    `db:"endpoint_crc32"`
-	IntegrationID *int64    `db:"integration_id"`
-	JSON          string    `db:"json"`
-	Headers       string    `db:"headers"`
-	Timestamp     time.Time `db:"timestamp"`
-}
-
 type item struct {
 	ID            int64               `json:"id"`
 	ULID          string              `json:"ulid"`
@@ -163,15 +147,6 @@ func toItem(r models.Request) item {
 	return item{ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID, EngineID: r.EngineID, Type: r.Type, Status: r.Status, EndpointID: r.EndpointID, EndpointCRC32: r.EndpointCRC32, IntegrationID: r.IntegrationID, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
 }
 
-func rowToRequest(r row) models.Request {
-	return models.Request{
-		ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID,
-		EngineID: r.EngineID, Type: r.Type, Status: r.Status, EndpointID: r.EndpointID,
-		EndpointCRC32: r.EndpointCRC32, IntegrationID: r.IntegrationID,
-		JSON: r.JSON, Headers: r.Headers, Timestamp: r.Timestamp,
-	}
-}
-
 // Store accepts any valid JSON value and records the original HTTP headers.
 func Store(r *web.Request) *web.Response {
 	body, err := r.JSON[json.RawMessage]()
@@ -250,27 +225,27 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	rows, err := query.OrderByDesc("timestamp").OrderByDesc("id").ForPage(page, perPage).Get[row](r)
+	rows, err := query.OrderByDesc("timestamp").OrderByDesc("id").ForPage(page, perPage).Get[models.Request](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 	data := make([]item, 0, len(rows))
 	for _, record := range rows {
-		data = append(data, toItem(rowToRequest(record)))
+		data = append(data, toItem(record))
 	}
 	return web.JSON(pageResult{Data: data, Page: page, PerPage: perPage, Total: total})
 }
 
 func Show(r *web.Request) *web.Response {
 	ulid := strings.ToUpper(strings.TrimSpace(r.PathValue("ulid")))
-	rows, err := db.Table("requests").WhereEq("ulid", ulid).Limit(1).Get[row](r)
+	rows, err := db.Table("requests").WhereEq("ulid", ulid).Limit(1).Get[models.Request](r)
 	if err != nil {
 		return web.Fail(err)
 	}
 	if len(rows) == 0 {
 		return web.Fail(&web.Error{Status: http.StatusNotFound, Message: "request not found"})
 	}
-	return web.JSON(toItem(rowToRequest(rows[0])))
+	return web.JSON(toItem(rows[0]))
 }
 
 func Destroy(r *web.Request) *web.Response {
