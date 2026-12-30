@@ -47,6 +47,21 @@
         toggle.setAttribute("aria-label", collapsed ? "Expand sidebar" : "Collapse sidebar");
         toggle.title = collapsed ? "Expand sidebar" : "Collapse sidebar";
 
+        // The profile menu remains available in icon-only mode, but opening it
+        // should also restore the full sidebar for a consistent account menu.
+        const profileButton = sidebar.querySelector(":scope > div:last-child button[aria-haspopup=\"menu\"]");
+        if (profileButton && !profileButton.dataset.expandSidebarOnClick) {
+            profileButton.dataset.expandSidebarOnClick = "true";
+            profileButton.addEventListener("click", () => {
+                if (!sidebar.classList.contains("admin-sidebar-collapsed")) return;
+                sidebar.classList.remove("admin-sidebar-collapsed");
+                try { localStorage.setItem(sidebarPreferenceKey, "false"); } catch (_) {}
+                toggle.setAttribute("aria-expanded", "true");
+                toggle.setAttribute("aria-label", "Collapse sidebar");
+                toggle.title = "Collapse sidebar";
+            }, true);
+        }
+
         sidebar.querySelectorAll(".adm-menu a").forEach((link) => {
             const label = link.textContent.trim().replace(/\\s+/g, " ");
             if (label) {
