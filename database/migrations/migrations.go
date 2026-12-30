@@ -27,4 +27,5 @@ var All = []db.Migration{
 	{Name: "20261228170000_add_game_catalog_public_id", Run: addGameCatalogPublicID},
 	{Name: "20261229100000_add_request_endpoint_id", Run: addRequestEndpointID},
 	{Name: "20261230100000_add_request_endpoint_accessible", Run: addRequestEndpointAccessible},
+	{Name: "20261230110000_create_currencies_table", Run: createCurrenciesTable},
 }
