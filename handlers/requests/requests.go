@@ -19,9 +19,9 @@ import (
 
 type pageResult struct {
 	Data    []models.Request `json:"data"`
-	Page    int    `json:"page"`
-	PerPage int    `json:"per_page"`
-	Total   int    `json:"total"`
+	Page    int               `json:"page"`
+	PerPage int               `json:"per_page"`
+	Total   int               `json:"total"`
 }
 
 func newULID(now time.Time) (string, error) {
@@ -137,21 +137,25 @@ func Store(r *web.Request) *web.Response {
 
 	var integrationID *int64
 	var endpointID *int64
+	endpointAccessible := false
 	endpointCRC32 := requestEndpointCRC32(body)
 	if endpointCRC32 != "" {
-		endpoints, err := model.Query[models.Endpoint]().WhereEq("crc32", endpointCRC32).Limit(1).Get(r)
+		endpoints, err := model.Query[models.Endpoint]().With("integration").WhereEq("crc32", endpointCRC32).Limit(1).Get(r)
 		if err != nil {
 			return web.Fail(err)
 		}
 		if len(endpoints) > 0 {
-			endpointID = &endpoints[0].ID
-			integrationID = &endpoints[0].IntegrationID
+			endpoint := endpoints[0]
+			endpointID = &endpoint.ID
+			integrationID = &endpoint.IntegrationID
+			endpointAccessible = endpoint.IsAccessible()
 		}
 	}
 
 	record := models.Request{
 		ULID: id, Type: requestType(body), Status: requestStatus(body),
-		EngineID: requestEngineID(body), SessionULID: requestSessionULID(body), EngineULID: requestEngineULID(body), EndpointID: endpointID, EndpointCRC32: endpointCRC32, IntegrationID: integrationID,
+		EngineID: requestEngineID(body), SessionULID: requestSessionULID(body), EngineULID: requestEngineULID(body),
+		EndpointID: endpointID, EndpointCRC32: endpointCRC32, EndpointAccessible: endpointAccessible, IntegrationID: integrationID,
 		JSON: string(body), Headers: string(headers), Timestamp: now,
 	}
 	if err := model.Create(r, &record); err != nil {
