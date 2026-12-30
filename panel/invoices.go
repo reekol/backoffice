@@ -8,6 +8,7 @@ import (
 	"go.laravel.com/auth"
 	"go.laravel.com/model"
 	"go.laravel.com/web"
+	"strings"
 
 	"app/access"
 	"app/models"
@@ -57,10 +58,13 @@ func (Invoices) Detail() []column.Column {
 	}
 }
 
-// Query eager-loads the invoice's integration and that integration's Stats.
-// The invoice month is used by the detail view to present the relevant period.
-func (Invoices) Query(_ *web.Request, q *model.Builder[models.Invoice]) *model.Builder[models.Invoice] {
-	return q.With("integration", "integration.stats")
+// Query eager-loads the invoice's integration and its Stats on the detail
+// endpoint. Avoid loading every integration's full Stats history on invoice lists.
+func (Invoices) Query(r *web.Request, q *model.Builder[models.Invoice]) *model.Builder[models.Invoice] {
+	if r != nil && strings.Contains(r.URL.Path, "/api/r/invoices/") {
+		return q.With("integration", "integration.stats")
+	}
+	return q
 }
 
 func (Invoices) Filters() []filter.Filter {
