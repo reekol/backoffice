@@ -6,8 +6,8 @@ import (
 	"github.com/tungstengo/tungsten/admin/field"
 	"github.com/tungstengo/tungsten/admin/filter"
 	"go.laravel.com/auth"
-	"go.laravel.com/web"
 	"go.laravel.com/model"
+	"go.laravel.com/web"
 
 	"app/access"
 	"app/models"
