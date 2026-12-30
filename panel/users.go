@@ -29,11 +29,16 @@ func (Users) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
 		column.Text("email"),
+		column.Toggle("active"),
+		column.Date("active_from").Sortable(),
+		column.Date("active_to").Sortable(),
 		column.BelongsToMany("groups", "groups").
 			Through("group_user", "user_id", "group_id").
 			VisibleTo(func(r *web.Request) bool {
 				u := models.CurrentUser(r)
-				if u == nil { return false }
+				if u == nil {
+					return false
+				}
 				ok, _ := access.IsAdministrator(r, u.ID)
 				return ok
 			}),
@@ -46,13 +51,18 @@ func (Users) Form() []field.Field {
 	return []field.Field{
 		field.Text("name").Max(255).Required(),
 		field.Email("email").Required().Unique("users", "email"),
+		field.Toggle("active").Default(true),
+		field.DateTime("active_from").Help("The account cannot be used before this time."),
+		field.DateTime("active_to").Help("The account cannot be used after this time."),
 		field.DateTime("email_verified_at"),
 		field.Password("password").Min(8).Required(),
 		field.BelongsToMany("groups", "groups").
 			Through("group_user", "user_id", "group_id").
 			VisibleTo(func(r *web.Request) bool {
 				u := models.CurrentUser(r)
-				if u == nil { return false }
+				if u == nil {
+					return false
+				}
 				ok, _ := access.IsAdministrator(r, u.ID)
 				return ok
 			}),
@@ -61,6 +71,9 @@ func (Users) Form() []field.Field {
 
 func (Users) Filters() []filter.Filter {
 	return []filter.Filter{
+		filter.Boolean("active").Labels("Active", "Inactive"),
+		filter.DateRange("active_from"),
+		filter.DateRange("active_to"),
 		filter.DateRange("email_verified_at"),
 		filter.DateRange("created_at"),
 	}
@@ -78,9 +91,6 @@ func (Users) Can(r *web.Request, op admin.Op, user *models.User) error {
 			return err
 		}
 		if isAdmin && op != admin.OpView {
-			// Only the configured Super Admin may modify accounts in the
-			// protected Administrators role. Other administrators remain
-			// restricted from changing each other's access.
 			isSuperAdmin, err := access.IsSuperAdmin(r, current.ID)
 			if err != nil {
 				return err

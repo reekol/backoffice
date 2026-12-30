@@ -33,11 +33,13 @@ func Options() laravel.Options {
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
 			m.Web.Append(auth.Session[models.User]{})
-
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
 				ErrorPage: "Error",
 			})
+		},
+		Users: []laravel.UserProvider{
+			laravel.Users[models.User](models.UserProvider{}),
 		},
 		Views: resources.Views,
 
