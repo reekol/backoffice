@@ -259,15 +259,36 @@
         return path.endsWith("/r/requests") || path.endsWith("/resources/requests") || path.endsWith("/requests");
     }
 
+    const requestDayDebug = (...args) => console.info("[admin-request-day]", new Date().toISOString(), ...args);
+
     function placeToolbarControl(control) {
         if (control === requestDayControl) {
-            const yesterdayTab = [...document.querySelectorAll('[role="tab"], a, button')].find((element) =>
-                /^Yesterday(?:\s|$)/.test(element.textContent.trim())
+            const candidates = [...document.querySelectorAll('[role="tab"], a, button')];
+            const yesterdayTab = candidates.find((element) =>
+                /^Yesterday(?:\\s|$)/.test(element.textContent.trim())
             );
-            if (!yesterdayTab) return;
-            if (control.parentElement !== yesterdayTab.parentElement || control.previousElementSibling !== yesterdayTab) {
-                yesterdayTab.insertAdjacentElement("afterend", control);
+            if (!yesterdayTab) {
+                requestDayDebug("placement blocked: Yesterday tab not found", {
+                    path: window.location.pathname,
+                    candidates: candidates.map((element) => ({
+                        tag: element.tagName,
+                        role: element.getAttribute("role"),
+                        text: (element.textContent || "").trim().replace(/\\s+/g, " ").slice(0, 100)
+                    })).filter((item) => item.text).slice(-30),
+                    pickerConnected: control.isConnected
+                });
+                return;
             }
+            const alreadyPlaced = control.parentElement === yesterdayTab.parentElement &&
+                control.previousElementSibling === yesterdayTab;
+            if (!alreadyPlaced) yesterdayTab.insertAdjacentElement("afterend", control);
+            requestDayDebug(alreadyPlaced ? "picker already placed" : "picker placed", {
+                path: window.location.pathname,
+                tabText: yesterdayTab.textContent.trim().replace(/\\s+/g, " "),
+                parentTag: yesterdayTab.parentElement?.tagName,
+                parentClass: yesterdayTab.parentElement?.className,
+                pickerConnected: control.isConnected
+            });
             return;
         }
 
@@ -281,13 +302,22 @@
         }
     }
 
-    function syncRequestDayControl() {
-        if (!isRequestsListPage()) {
-            if (requestDayControl) requestDayControl.remove();
+    function syncRequestDayControl(reason = "unspecified") {
+        const onRequests = isRequestsListPage();
+        requestDayDebug("sync", {
+            reason, path: window.location.pathname, onRequests,
+            pickerExists: !!requestDayControl, pickerConnected: !!requestDayControl?.isConnected
+        });
+        if (!onRequests) {
+            if (requestDayControl) {
+                requestDayDebug("remove picker: left Requests route", { reason, path: window.location.pathname });
+                requestDayControl.remove();
+            }
             requestDayControl = null;
             return;
         }
         if (!requestDayControl) {
+            requestDayDebug("creating picker", { path: window.location.pathname });
             const wrapper = document.createElement("div");
             wrapper.className = "admin-request-day-picker";
             const input = document.createElement("input");
@@ -370,18 +400,19 @@
         placeToolbarControl(liveUpdateControl);
     }
 
-    function syncLiveUpdateControl() {
+    function syncLiveUpdateControl(reason = "unspecified") {
         const resource = currentResource();
+        if (isRequestsListPage()) requestDayDebug("route/control sync", { reason, path: window.location.pathname, resource });
         if (!resource) {
             stopLiveUpdates();
             if (liveUpdateControl) liveUpdateControl.remove();
             liveUpdateControl = null;
-            syncRequestDayControl();
+            syncRequestDayControl(reason);
             return;
         }
         if (liveUpdateControl && liveUpdateControl.dataset.resource === resource) {
             placeLiveUpdateControl();
-            syncRequestDayControl();
+            syncRequestDayControl(reason);
             return;
         }
 
@@ -417,13 +448,14 @@
         });
         liveUpdateControl = wrapper;
         placeLiveUpdateControl();
-        syncRequestDayControl();
+        syncRequestDayControl(reason);
         if (enabled) startLiveUpdates(resource);
     }
 
-    const liveUpdateObserver = new MutationObserver(syncLiveUpdateControl);
+    const liveUpdateObserver = new MutationObserver(() => syncLiveUpdateControl("dom-mutation"));
     liveUpdateObserver.observe(document.documentElement, { childList: true, subtree: true });
-    window.addEventListener("popstate", syncLiveUpdateControl);
-    syncLiveUpdateControl();
+    window.addEventListener("popstate", () => syncLiveUpdateControl("popstate"));
+    requestDayDebug("debug instrumentation loaded", { path: window.location.pathname });
+    syncLiveUpdateControl("initial");
 
 })();
