@@ -137,6 +137,7 @@ func Store(r *web.Request) *web.Response {
 
 	var integrationID *int64
 	var endpointID *int64
+	endpointCRC32 := requestEndpointCRC32(body)
 	if endpointCRC32 != "" {
 		endpoints, err := model.Query[models.Endpoint]().WhereEq("crc32", endpointCRC32).Limit(1).Get(r)
 		if err != nil {
@@ -150,7 +151,7 @@ func Store(r *web.Request) *web.Response {
 
 	record := models.Request{
 		ULID: id, Type: requestType(body), Status: requestStatus(body),
-		EngineID: requestEngineID(body), SessionULID: requestSessionULID(body), EngineULID: requestEngineULID(body), EndpointID: endpointID, EndpointCRC32: requestEndpointCRC32(body), IntegrationID: integrationID,
+		EngineID: requestEngineID(body), SessionULID: requestSessionULID(body), EngineULID: requestEngineULID(body), EndpointID: endpointID, EndpointCRC32: endpointCRC32, IntegrationID: integrationID,
 		JSON: string(body), Headers: string(headers), Timestamp: now,
 	}
 	if err := model.Create(r, &record); err != nil {
@@ -192,7 +193,7 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	rows, err := query.OrderByDesc("timestamp").OrderByDesc("id").ForPage(page, perPage).Get[models.Request](r)
+	rows, err := query.OrderByDesc("timestamp").OrderByDesc("id").ForPage(page, perPage).Get(r)
 	if err != nil {
 		return web.Fail(err)
 	}
