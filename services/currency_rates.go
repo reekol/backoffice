@@ -9,6 +9,7 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 
 	laravel "go.laravel.com"
@@ -19,6 +20,7 @@ import (
 
 func CurrencyRateFetchTick() laravel.Tick {
 	lastFetch := time.Now()
+	var lastFetchMu sync.RWMutex
 	lastConfigError := ""
 
 	return trackedTick(laravel.Tick{
@@ -46,17 +48,40 @@ func CurrencyRateFetchTick() laravel.Tick {
 			lastConfigError = ""
 
 			interval := time.Duration(seconds) * time.Second
-			if time.Since(lastFetch) < interval {
+			lastFetchMu.RLock()
+			lastFetchAt := lastFetch
+			lastFetchMu.RUnlock()
+			if time.Since(lastFetchAt) < interval {
 				return nil
 			}
 
+			lastFetchMu.Lock()
 			lastFetch = time.Now()
+			lastFetchMu.Unlock()
+
+			MarkTickExecutionStarted(ctx, "currency-rate-fetch")
+			defer MarkTickExecutionFinished("currency-rate-fetch")
 			if _, err := FetchCurrencyRates(ctx); err != nil {
 				return fmt.Errorf("automatically fetch currency rates: %w", err)
 			}
 			return nil
 		},
-	}, "Checks every second; fetches rates at CurrencyApiUpdateIntervalSec. Requires CurrencyApiEndpoint, CurrencyApiBaseCurrency and CurrencyApiKey; missing or invalid settings disable fetching.")
+	}, "Checks every second; fetches rates at CurrencyApiUpdateIntervalSec. Requires CurrencyApiEndpoint, CurrencyApiBaseCurrency and CurrencyApiKey; missing or invalid settings disable fetching.",
+		func(ctx context.Context, now time.Time) *time.Time {
+			value, err := currencySetting(ctx, "CurrencyApiUpdateIntervalSec")
+			if err != nil {
+				return nil
+			}
+			seconds, err := strconv.ParseInt(value, 10, 64)
+			if err != nil || seconds <= 0 || seconds > int64((1<<63-1)/int64(time.Second)) {
+				return nil
+			}
+			lastFetchMu.RLock()
+			lastFetchAt := lastFetch
+			lastFetchMu.RUnlock()
+			next := lastFetchAt.Add(time.Duration(seconds) * time.Second)
+			return &next
+		})
 }
 
 type CurrencyRateFetchResult struct {
