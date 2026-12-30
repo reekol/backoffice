@@ -35,5 +35,5 @@ func Configure(c *admin.Config) {
 
 	c.Scripts = []string{"/js/admin.js"}
 	c.ActivityLog = true
-	c.Resources = []admin.Resource{Users{}, Groups{}, Requests{}, Stats{}, Integrations{}, Endpoints{}, GameCatalogs{}}
+	c.Resources = []admin.Resource{Users{}, Groups{}, Requests{}, Stats{}, Integrations{}, Endpoints{}, GameCatalogs{}, Currencies{}}
 }
