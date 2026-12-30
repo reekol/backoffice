@@ -92,13 +92,12 @@ func Latest(r *web.Request) *web.Response {
 		data[code] = rate{Code: code, Value: eurRate / baseRate}
 	}
 
-
 	var response latestResponse
 	response.Meta.BaseCurrency = base
 	if !updatedAt.IsZero() {
 		response.Meta.LastUpdatedAt = updatedAt.UTC().Format(time.RFC3339)
 	}
-	response.Data = orderedData
+	response.Data = data
 	return web.JSON(response)
 }
 
