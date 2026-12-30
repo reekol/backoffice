@@ -2,12 +2,12 @@ package services
 
 import (
 	"context"
-	"log/slog"
-	"strconv"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -16,7 +16,6 @@ import (
 
 	"app/models"
 )
-
 
 func CurrencyRateFetchTick() laravel.Tick {
 	lastFetch := time.Now()
