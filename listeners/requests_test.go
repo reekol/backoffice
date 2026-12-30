@@ -105,6 +105,53 @@ func TestRequestStatsRequireNumericStatusOne(t *testing.T) {
 	assertInvoiceMissing(t, client.Context(), integrationID, "2026-12")
 }
 
+// A Stats update must recreate a missing invoice, not only update an existing
+// invoice. This exercises the same model lifecycle used by the admin resource.
+func TestStatsUpdateCreatesMissingInvoice(t *testing.T) {
+	client := tests.New(t)
+	now := time.Date(2026, time.December, 15, 12, 0, 0, 0, time.UTC)
+	integration := models.Integration{
+		Name:     "Example",
+		Secret:   "secret",
+		DateFrom: now.AddDate(0, -1, 0),
+		DateTo:   now.AddDate(1, 0, 0),
+		Active:   true,
+	}
+	if err := model.Create(client.Context(), &integration); err != nil {
+		t.Fatal(err)
+	}
+
+	integrationID := integration.ID
+	stat := models.Stats{
+		Name:          "stats.Example.2026-12.eur.deposits",
+		Value:         10,
+		Time:          now,
+		IntegrationID: &integrationID,
+	}
+	if err := model.Create(client.Context(), &stat); err != nil {
+		t.Fatal(err)
+	}
+	assertInvoiceExists(t, client.Context(), integrationID, "2026-12")
+
+	invoices, err := model.Query[models.Invoice]().
+		WhereEq("integration_id", integrationID).
+		WhereEq("month", "2026-12").
+		Limit(1).
+		Get(client.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := model.Delete(client.Context(), &invoices[0]); err != nil {
+		t.Fatal(err)
+	}
+
+	stat.Value = 11
+	if err := model.Save(client.Context(), &stat); err != nil {
+		t.Fatal(err)
+	}
+	assertInvoiceExists(t, client.Context(), integrationID, "2026-12")
+}
+
 func assertStatValue(t *testing.T, ctx context.Context, name string, want float64) {
 	t.Helper()
 	rows, err := model.Query[models.Stats]().WhereEq("name", name).Limit(1).Get(ctx)
