@@ -15,6 +15,9 @@ import (
 )
 
 func InvoiceStatus(ctx context.Context, month string, paidAt *time.Time, now time.Time) (string, error) {
+	if paidAt != nil {
+		return models.InvoiceStatusPaid, nil
+	}
 	graceDays, err := invoicePastDuePeriodDays(ctx)
 	if err != nil {
 		return "", err
