@@ -9,18 +9,17 @@ import (
 	"strings"
 	"time"
 
-	laravel "go.laravel.com"
 	"go.laravel.com/console"
 	"go.laravel.com/db"
-)
 
-const currencyAPILatestURL = "https://api.currencyapi.com/v3/latest"
+	"app/models"
+)
 
 type FetchCurrencyRates struct{}
 
 type currencyAPIResponse struct {
 	Meta struct {
-		BaseCurrency string `json:"base_currency"`
+		BaseCurrency  string `json:"base_currency"`
 		LastUpdatedAt string `json:"last_updated_at"`
 	} `json:"meta"`
 	Data map[string]struct {
@@ -33,54 +32,69 @@ func (*FetchCurrencyRates) Name() string {
 }
 
 func (*FetchCurrencyRates) Description() string {
-	return "Fetch EUR-based exchange rates from currencyapi.com"
-}
-
-func (*FetchCurrencyRates) Arguments() []laravel.Argument {
-	return []laravel.Argument{
-		{Name: "API_TOKEN", Description: "currencyapi.com API token", Required: true},
-	}
+	return "Fetch exchange rates using the Currency API settings"
 }
 
 func (*FetchCurrencyRates) Run(ctx context.Context, c *console.Console) error {
-	if len(c.Args) == 0 || strings.TrimSpace(c.Args[0]) == "" {
-		return fmt.Errorf("currencyapi.com API token is required")
+	baseCurrency, err := currencySetting(ctx, "CurrencyApiBaseCurrency")
+	if err != nil {
+		return err
+	}
+	baseCurrency = strings.ToUpper(strings.TrimSpace(baseCurrency))
+	if len(baseCurrency) != 3 {
+		return fmt.Errorf("setting CurrencyApiBaseCurrency must contain a three-letter currency code")
 	}
 
-	params := url.Values{}
-	params.Set("base_currency", "EUR")
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, currencyAPILatestURL+"?"+params.Encode(), nil)
+	endpoint, err := currencySetting(ctx, "CurrencyApiEndpoint")
 	if err != nil {
-		return fmt.Errorf("create currencyapi.com request: %w", err)
+		return err
+	}
+	parsedEndpoint, err := url.Parse(strings.TrimSpace(endpoint))
+	if err != nil || parsedEndpoint.Scheme == "" || parsedEndpoint.Host == "" || (parsedEndpoint.Scheme != "https" && parsedEndpoint.Scheme != "http") {
+		return fmt.Errorf("setting CurrencyApiEndpoint must be an absolute HTTP or HTTPS URL")
+	}
+
+	apiKey, err := currencySetting(ctx, "CurrencyApiKey")
+	if err != nil {
+		return err
+	}
+
+	params := parsedEndpoint.Query()
+	params.Set("base_currency", baseCurrency)
+	parsedEndpoint.RawQuery = params.Encode()
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, parsedEndpoint.String(), nil)
+	if err != nil {
+		return fmt.Errorf("create currency API request: %w", err)
 	}
 	req.Header.Set("Accept", "application/json")
-	req.Header.Set("apikey", strings.TrimSpace(c.Args[0]))
+	req.Header.Set("apikey", apiKey)
 
 	client := &http.Client{Timeout: 30 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {
-		return fmt.Errorf("fetch currencyapi.com rates: %w", err)
+		return fmt.Errorf("fetch currency rates: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return fmt.Errorf("currencyapi.com returned HTTP %s", resp.Status)
+		return fmt.Errorf("currency API returned HTTP %s", resp.Status)
 	}
 
 	var result currencyAPIResponse
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
-		return fmt.Errorf("decode currencyapi.com response: %w", err)
+		return fmt.Errorf("decode currency API response: %w", err)
 	}
-	if !strings.EqualFold(result.Meta.BaseCurrency, "EUR") {
-		return fmt.Errorf("currencyapi.com returned base currency %q, expected EUR", result.Meta.BaseCurrency)
+	if !strings.EqualFold(result.Meta.BaseCurrency, baseCurrency) {
+		return fmt.Errorf("currency API returned base currency %q, expected %s", result.Meta.BaseCurrency, baseCurrency)
 	}
 	if len(result.Data) == 0 {
-		return fmt.Errorf("currencyapi.com returned no exchange rates")
+		return fmt.Errorf("currency API returned no exchange rates")
 	}
 
 	rateTime, err := time.Parse(time.RFC3339, result.Meta.LastUpdatedAt)
 	if err != nil {
-		return fmt.Errorf("parse currencyapi.com update time %q: %w", result.Meta.LastUpdatedAt, err)
+		return fmt.Errorf("parse currency API update time %q: %w", result.Meta.LastUpdatedAt, err)
 	}
 
 	updated := 0
@@ -93,7 +107,7 @@ func (*FetchCurrencyRates) Run(ctx context.Context, c *console.Console) error {
 			WhereEq("alphabetic_code", code).
 			Update(ctx, db.Values{
 				"conversion_ratio": rate.Value,
-				"conversion_base":  "EUR",
+				"conversion_base":  baseCurrency,
 				"conversion_time":  rateTime.UTC(),
 				"updated_at":       time.Now().UTC(),
 			}); err != nil {
@@ -102,6 +116,18 @@ func (*FetchCurrencyRates) Run(ctx context.Context, c *console.Console) error {
 		updated++
 	}
 
-	c.Successf("Updated exchange rates for %d currency codes using EUR as the base (rates timestamp: %s).", updated, rateTime.UTC().Format(time.RFC3339))
+	c.Successf("Updated exchange rates for %d currency codes using %s as the base (rates timestamp: %s).", updated, baseCurrency, rateTime.UTC().Format(time.RFC3339))
 	return nil
+}
+
+// currencySetting reads a required setting from the admin-managed settings table.
+func currencySetting(ctx context.Context, name string) (string, error) {
+	settings, err := db.Table("settings").WhereEq("name", name).Get[models.Setting](ctx)
+	if err != nil {
+		return "", fmt.Errorf("read setting %s: %w", name, err)
+	}
+	if len(settings) == 0 || strings.TrimSpace(settings[0].Value) == "" {
+		return "", fmt.Errorf("required setting %s is missing or empty", name)
+	}
+	return strings.TrimSpace(settings[0].Value), nil
 }
