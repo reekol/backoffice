@@ -92,6 +92,7 @@ func (*ProvisionAdmin) Run(ctx context.Context, c *console.Console) error {
 		"users.update",
 		"users.delete",
 		"groups.manage",
+		"currencies.view",
 		"permissions.manage",
 	}
 	for _, permission := range permissions {
