@@ -13,7 +13,6 @@ type Integration struct {
 	Hold      float64   `json:"hold"`
 	Endpoints []Endpoint `json:"endpoints,omitzero" model:"has_many"`
 	Stats     []Stats    `json:"stats,omitzero" model:"has_many"`
-	Invoices  []Invoice  `json:"invoices,omitzero" model:"has_many"`
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
