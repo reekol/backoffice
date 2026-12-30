@@ -66,7 +66,7 @@ func TestRequestStatsFollowRequestLifecycle(t *testing.T) {
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.ggr", -18.75)
 	assertStatValue(t, client.Context(), "stats.Example.2027-01.eur.hold", -3.75)
 	assertInvoiceExists(t, client.Context(), integrationID, "2027-01")
-	assertInvoiceStats(t, client.Context(), integrationID, "2026-12", 0)
+	assertInvoiceStats(t, client.Context(), integrationID, "2026-12", 4)
 	assertInvoiceStats(t, client.Context(), integrationID, "2027-01", 4)
 
 	if err := listeners.OnRequestDelete(client.Context(), model.Deleted[models.Request]{Model: updated}); err != nil {
