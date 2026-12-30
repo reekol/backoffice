@@ -31,4 +31,5 @@ var All = []db.Migration{
 	{Name: "20261230120000_fix_currencies_unique_key", Run: fixCurrenciesUniqueKey},
 	{Name: "20261230130000_add_currency_conversion_fields", Run: addCurrencyConversionFields},
 	{Name: "20261230140000_create_settings_table", Run: createSettingsTable},
+	{Name: "20261230150000_add_stats_integration_id", Run: addStatsIntegrationID},
 }
