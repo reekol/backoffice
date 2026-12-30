@@ -22,7 +22,7 @@ func (Stats) Meta() admin.Meta {
 		Slug:        "stats",
 		Label:       "Stats",
 		Singular:    "stat",
-		Icon:        "chart-no-axes-combined",
+		Icon:        "chart-column",
 		Group:       "Monitoring",
 		DefaultSort: "-time",
 		Search:      []string{"name"},
