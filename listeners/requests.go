@@ -163,7 +163,7 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 	}
 	if !invoiceExists {
 		status := "Proforma"
-		if month.Before(time.Now().UTC().Truncate(24 * time.Hour).AddDate(0, -int(time.Now().UTC().Month())+1, 0)) {
+		if month.Format("2006-01") < time.Now().UTC().Format("2006-01") {
 			status = "Unpaid"
 		}
 		now := time.Now().UTC()
