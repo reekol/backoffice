@@ -148,6 +148,7 @@
     let liveUpdateSource = null;
     let liveUpdateControl = null;
     let liveUpdateReloadTimer = null;
+    let requestDayControl = null;
 
     function currentResource() {
         const segments = window.location.pathname.split("/").filter(Boolean).map((part) => {
@@ -159,6 +160,75 @@
         }
         // Support resource routes that expose the resource directly under /admin.
         return segments.find((part) => liveUpdateResources.has(part)) || null;
+    }
+
+    function isRequestsListPage() {
+        const path = window.location.pathname.replace(/\/$/, "");
+        return path.endsWith("/r/requests") || path.endsWith("/resources/requests") || path.endsWith("/requests");
+    }
+
+    function placeToolbarControl(control) {
+        const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
+        const columnsButton = [...document.querySelectorAll("button")].find((button) => button.textContent.trim().startsWith("Columns"));
+        const anchor = exportGroup || columnsButton?.parentElement;
+        const toolbar = anchor?.parentElement;
+        if (!toolbar) return;
+        const previous = control === requestDayControl && liveUpdateControl?.parentElement === toolbar
+            ? liveUpdateControl
+            : anchor;
+        if (control.parentElement !== toolbar || control.previousElementSibling !== previous) {
+            previous.insertAdjacentElement("afterend", control);
+        }
+    }
+
+    function syncRequestDayControl() {
+        if (!isRequestsListPage()) {
+            if (requestDayControl) requestDayControl.remove();
+            requestDayControl = null;
+            return;
+        }
+        if (!requestDayControl) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "admin-request-day-picker";
+            const input = document.createElement("input");
+            input.type = "date";
+            input.className = "admin-request-day-input";
+            input.setAttribute("aria-label", "Select request day");
+            const params = new URLSearchParams(window.location.search);
+            const from = params.get("filter[timestamp][from]") || "";
+            const to = params.get("filter[timestamp][to]") || "";
+            input.value = from === to ? from : "";
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "admin-request-day-button";
+            button.setAttribute("aria-label", "Select a day");
+            button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M16 3v4M8 3v4M3 10h18"></path></svg><span></span>';
+            const label = button.querySelector("span");
+            const updateLabel = () => {
+                label.textContent = input.value || "Choose day";
+                button.title = input.value ? "Filter requests for " + input.value : "Choose a day";
+            };
+            updateLabel();
+
+            button.addEventListener("click", () => {
+                if (typeof input.showPicker === "function") input.showPicker();
+                else input.click();
+            });
+            input.addEventListener("change", () => {
+                if (!input.value) return;
+                const next = new URLSearchParams(window.location.search);
+                next.set("filter[timestamp][from]", input.value);
+                next.set("filter[timestamp][to]", input.value);
+                next.delete("tab");
+                const query = next.toString();
+                window.location.assign(window.location.pathname + (query ? "?" + query : ""));
+            });
+
+            wrapper.append(input, button);
+            requestDayControl = wrapper;
+        }
+        placeToolbarControl(requestDayControl);
     }
 
     function stopLiveUpdates() {
@@ -192,14 +262,7 @@
 
     function placeLiveUpdateControl() {
         if (!liveUpdateControl) return;
-        const exportGroup = document.querySelector('[role="group"][aria-label="Export"]');
-        const columnsButton = [...document.querySelectorAll("button")].find((button) => button.textContent.trim().startsWith("Columns"));
-        const anchor = exportGroup || columnsButton?.parentElement;
-        const toolbar = anchor?.parentElement;
-        if (!toolbar) return;
-        if (liveUpdateControl.parentElement !== toolbar || liveUpdateControl.previousElementSibling !== anchor) {
-            anchor.insertAdjacentElement("afterend", liveUpdateControl);
-        }
+        placeToolbarControl(liveUpdateControl);
     }
 
     function syncLiveUpdateControl() {
@@ -208,10 +271,12 @@
             stopLiveUpdates();
             if (liveUpdateControl) liveUpdateControl.remove();
             liveUpdateControl = null;
+            syncRequestDayControl();
             return;
         }
         if (liveUpdateControl && liveUpdateControl.dataset.resource === resource) {
             placeLiveUpdateControl();
+            syncRequestDayControl();
             return;
         }
 
@@ -247,6 +312,7 @@
         });
         liveUpdateControl = wrapper;
         placeLiveUpdateControl();
+        syncRequestDayControl();
         if (enabled) startLiveUpdates(resource);
     }
 
