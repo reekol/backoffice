@@ -57,11 +57,12 @@ func (Integrations) Detail() []column.Column {
 	}
 }
 
-// Relations lists the endpoints owned by this integration.
+// Relations lists the endpoints, stats and invoices owned by this integration.
 func (Integrations) Relations() []admin.Relation {
 	return []admin.Relation{
 		admin.HasMany("endpoints", "integration_id"),
 		admin.HasMany("stats", "integration_id"),
+		admin.HasMany("invoices", "integration_id"),
 	}
 }
 
