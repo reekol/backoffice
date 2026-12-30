@@ -33,7 +33,7 @@ func (Invoices) Table() []column.Column {
 		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
 		column.Text("month").Sortable().Searchable(),
 		column.Date("paid_at").Sortable().Label("Paid at"),
-		column.Date("created_at").Sortable(),
+		column.Text("created_at").Sortable().Component("full-datetime"),
 	}
 }
 
@@ -51,8 +51,8 @@ func (Invoices) Detail() []column.Column {
 		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
 		column.Text("month"),
 		column.Date("paid_at").Label("Paid at"),
-		column.Date("created_at"),
-		column.Date("updated_at"),
+		column.Text("created_at").Component("full-datetime"),
+		column.Text("updated_at").Component("full-datetime"),
 		column.Section("Monthly stats").Columns(1),
 		column.Text("id").Label("Integration statistics").Component("invoice-monthly-stats").Span(2),
 	}
