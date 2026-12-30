@@ -6,6 +6,7 @@ import (
 	"go.laravel.com/web"
 
 	"github.com/tungstengo/tungsten/admin"
+	"github.com/tungstengo/tungsten/admin/page"
 
 	"app/access"
 	"app/models"
@@ -46,4 +47,5 @@ func Configure(c *admin.Config) {
 	c.Scripts = []string{"/js/admin.js", "/js/users-activity.js"}
 	c.ActivityLog = true
 	c.Resources = []admin.Resource{Users{}, Groups{}, Requests{}, Stats{}, Integrations{}, Endpoints{}, GameCatalogs{}, Currencies{}, Settings{}}
+	c.Pages = []page.Page{monthlyInvoicesPage()}
 }
