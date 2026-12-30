@@ -280,3 +280,61 @@ main:has(#login-email) > div > div:first-child {
         transition: none;
     }
 }
+
+
+/* Requests filters accordion, placed directly above the results table. */
+.admin-request-filters-accordion {
+    width: 100%;
+    margin: 0 0 12px;
+    overflow: visible;
+    border: 1px solid var(--color-line);
+    border-radius: 9px;
+    background: var(--color-surface);
+}
+.admin-request-filters-accordion > summary {
+    display: flex;
+    min-height: 38px;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    color: var(--color-ink);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+.admin-request-filters-accordion > summary::-webkit-details-marker {
+    display: none;
+}
+.admin-request-filters-accordion > summary::before {
+    width: 7px;
+    height: 7px;
+    border-right: 1.5px solid currentColor;
+    border-bottom: 1.5px solid currentColor;
+    content: "";
+    transform: rotate(-45deg);
+    transition: transform .16s ease;
+}
+.admin-request-filters-accordion[open] > summary::before {
+    transform: rotate(45deg);
+}
+.admin-request-filters-hint {
+    color: var(--color-ink-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+.admin-request-filters-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+    gap: 8px;
+    padding: 0 12px 12px;
+}
+.admin-request-filter-button {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+}
+@media (prefers-reduced-motion: reduce) {
+    .admin-request-filters-accordion > summary::before { transition: none; }
+}
