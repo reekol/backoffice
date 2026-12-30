@@ -6,6 +6,13 @@ import (
 	"go.laravel.com/model"
 )
 
+const (
+	InvoiceStatusProForma = "Pro forma"
+	InvoiceStatusFinal    = "Final"
+	InvoiceStatusPaid     = "Paid"
+	InvoiceStatusPastDue  = "Past Due"
+)
+
 // Invoice stores the payment state for one integration and billing month.
 // Its financial values are derived from the integration's monthly Stats.
 type Invoice struct {

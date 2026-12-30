@@ -8,6 +8,6 @@ import (
 
 func addInvoiceStatus(ctx context.Context) error {
 	return schema.Alter(ctx, "invoices", func(table *schema.Blueprint) {
-		table.String("status").Default("")
+		table.String("status").Default("Pro forma")
 	})
 }
