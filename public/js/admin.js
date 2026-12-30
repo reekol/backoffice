@@ -304,7 +304,7 @@
             .map((key) => key.match(/^filter\[([^\]]+)\]/)?.[1])
             .filter((key) => key && key !== "timestamp"))].length;
         requestFiltersControl.querySelector(".admin-request-filters-count").textContent =
-            activeCount ? String(activeCount) : String(requestFilterLabels.length);
+            activeCount ? String(activeCount) : "";
         requestFiltersControl.querySelector(".admin-request-filters-count").setAttribute(
             "aria-label", activeCount ? activeCount + " active filters" : requestFilterLabels.length + " available filters"
         );
