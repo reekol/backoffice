@@ -183,9 +183,15 @@ main:has(#login-email) > div > div:first-child {
     flex-basis: 4.5rem !important;
 }
 .adm-sidebar.admin-sidebar-collapsed > div:first-child {
+    height: auto;
+    min-height: 56px;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 5px;
-    padding-inline: 8px;
+    gap: 4px;
+    padding: 8px;
+}
+.adm-sidebar.admin-sidebar-collapsed > div:first-child > a {
+    display: none;
 }
 .adm-sidebar.admin-sidebar-collapsed > div:first-child > a {
     flex: 0 0 auto;
