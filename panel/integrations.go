@@ -1,13 +1,13 @@
 package panel
 
 import (
+	"fmt"
+	"net/url"
+
 	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/action"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
-	"fmt"
-	"net/url"
-
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
 
