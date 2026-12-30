@@ -1,10 +1,16 @@
 package models
 
-import "time"
+import (
+	"time"
+
+	"go.laravel.com/model"
+)
 
 // Invoice stores the payment state for one integration and billing month.
 // Its financial values are derived from the integration's monthly Stats.
 type Invoice struct {
+	model.Model
+
 	ID            int64        `json:"id"`
 	IntegrationID int64        `json:"integration_id"`
 	Month         string       `json:"month"`
