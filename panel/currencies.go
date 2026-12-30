@@ -75,7 +75,7 @@ func (Currencies) Can(r *web.Request, op admin.Op, _ *models.Currency) error {
 	if u == nil {
 		return auth.Allow(false)
 	}
-	allowed, err := access.HasPermission(r, u.ID, "admin.access")
+	allowed, err := access.HasPermission(r, u.ID, "currencies."+string(op))
 	if err != nil {
 		return err
 	}
