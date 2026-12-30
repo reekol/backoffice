@@ -11,8 +11,8 @@ import (
 )
 
 // ensureInvoiceForStats creates or updates the invoice for a Stats
-// integration/month pair through the Invoice model lifecycle. Existing payment
-// state and ULID are preserved.
+// integration/month pair and attaches the Stats row to that invoice.
+// Existing payment state and ULID are preserved.
 func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	if stats.IntegrationID == nil || *stats.IntegrationID <= 0 || stats.Time.IsZero() {
 		return nil
@@ -30,24 +30,36 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 		return err
 	}
 
+	var invoice models.Invoice
 	if len(invoices) == 0 {
 		id, err := ulid.New(statDate)
 		if err != nil {
 			return err
 		}
-		invoice := models.Invoice{
+		invoice = models.Invoice{
 			ULID:          id,
 			IntegrationID: *stats.IntegrationID,
 			Month:         month,
 			CreatedAt:     statDate,
 			UpdatedAt:     statDate,
 		}
-		return model.Create(ctx, &invoice)
+		if err := model.Create(ctx, &invoice); err != nil {
+			return err
+		}
+	} else {
+		invoice = invoices[0]
+		invoice.UpdatedAt = statDate
+		if err := model.Save(ctx, &invoice); err != nil {
+			return err
+		}
 	}
 
-	invoice := invoices[0]
-	invoice.UpdatedAt = statDate
-	return model.Save(ctx, &invoice)
+	if stats.InvoiceID != nil && *stats.InvoiceID == invoice.ID {
+		return nil
+	}
+
+	stats.InvoiceID = &invoice.ID
+	return model.Save(ctx, &stats)
 }
 
 // OnInvoiceCreated assigns a ULID to invoices created through any model
