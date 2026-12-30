@@ -252,7 +252,6 @@
 
     register("column", "full-datetime", FullDateTime);
 
-
     function InvoiceMonthlyStats({ value }) {
         const React = window.Admin.React;
         const [state, setState] = React.useState({ loading: true, rows: [], error: "" });
