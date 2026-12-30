@@ -131,3 +131,109 @@ main:has(#login-email) > div > div:first-child {
         transition: none;
     }
 }
+
+
+.admin-request-calendar {
+    position: fixed;
+    z-index: 10000;
+    width: 280px;
+    padding: 12px;
+    border: 1px solid var(--color-line-strong, #454b57);
+    border-radius: 9px;
+    background: var(--color-surface, #171b24);
+    color: var(--color-ink, #e5e7eb);
+    box-shadow: 0 12px 32px #00000055;
+}
+
+.admin-request-calendar-header,
+.admin-request-calendar-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.admin-request-calendar-header {
+    margin-bottom: 10px;
+}
+
+.admin-request-calendar-header strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.admin-request-calendar-header button,
+.admin-request-calendar-footer button {
+    border: 0;
+    border-radius: 5px;
+    padding: 5px 8px;
+    background: transparent;
+    color: var(--color-ink-muted, #a1a1aa);
+    cursor: pointer;
+}
+
+.admin-request-calendar-header button {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.admin-request-calendar-header button:hover,
+.admin-request-calendar-footer button:hover {
+    background: var(--color-surface-sunken, #252b36);
+    color: var(--color-ink, #fff);
+}
+
+.admin-request-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 3px;
+}
+
+.admin-request-calendar-weekday,
+.admin-request-calendar-empty,
+.admin-request-calendar-day {
+    display: flex;
+    min-width: 0;
+    height: 32px;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+}
+
+.admin-request-calendar-weekday {
+    color: var(--color-ink-muted, #a1a1aa);
+    font-weight: 600;
+}
+
+.admin-request-calendar-day {
+    border: 0;
+    border-radius: 5px;
+    background: transparent;
+    color: var(--color-ink, #e5e7eb);
+    cursor: pointer;
+}
+
+.admin-request-calendar-day:hover {
+    background: var(--color-surface-sunken, #252b36);
+}
+
+.admin-request-calendar-day.is-today {
+    outline: 1px solid var(--color-accent, #7185ff);
+}
+
+.admin-request-calendar-day.is-selected {
+    background: var(--color-accent, #6478f5);
+    color: white;
+}
+
+.admin-request-calendar-footer {
+    margin-top: 10px;
+    border-top: 1px solid var(--color-line, #343a46);
+    padding-top: 8px;
+}
+
+@media (max-width: 480px) {
+    .admin-request-calendar {
+        max-width: calc(100vw - 16px);
+    }
+}
