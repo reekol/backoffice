@@ -117,13 +117,21 @@
             pageSizeSelect.appendChild(option);
         });
         pageSizeControl.appendChild(pageSizeSelect);
+        const actorControl = element("label", "users-activity-actor-control");
+        actorControl.appendChild(element("span", "", "Whom"));
+        const actorSelect = element("select", "users-activity-actor-select");
+        const allActors = element("option", "", "All actors");
+        allActors.value = "";
+        actorSelect.appendChild(allActors);
+        actorControl.appendChild(actorSelect);
+        const actors = new Set();
         const previous = element("button", "users-activity-page-button", "Previous");
         const pageLabel = element("span", "users-activity-page-label", "Page 1");
         const next = element("button", "users-activity-page-button", "Next");
         previous.type = next.type = "button";
         previous.disabled = true;
         next.disabled = true;
-        pagination.append(pageSizeControl, previous, pageLabel, next);
+        pagination.append(actorControl, pageSizeControl, previous, pageLabel, next);
         content.append(status, list, pagination);
         section.append(heading, content);
         tableCard.insertAdjacentElement("afterend", section);
@@ -135,10 +143,22 @@
         let nextCursor = null;
         let pageSize = 25;
 
+        function rememberActors(entries) {
+            entries.forEach((entry) => {
+                const name = String(entry.user_name || "").trim();
+                if (!name || actors.has(name)) return;
+                actors.add(name);
+                const option = element("option", "", name);
+                option.value = name;
+                actorSelect.appendChild(option);
+            });
+        }
+
         async function load() {
             if (loading) return;
             loading = true;
             pageSizeSelect.disabled = true;
+            actorSelect.disabled = true;
             const id = ++requestID;
             previous.disabled = currentPage === 0;
             next.disabled = true;
@@ -149,9 +169,10 @@
                 const entries = [];
                 let cursor = starts[currentPage];
                 let hasMore = false;
-                const maxRequests = Math.ceil(pageSize / 25);
+                let requestIndex = 0;
 
-                for (let requestIndex = 0; requestIndex < maxRequests && entries.length < pageSize; requestIndex++) {
+                while (entries.length < pageSize && requestIndex < 1000) {
+                    requestIndex++;
                     const query = new URLSearchParams();
                     if (cursor != null) query.set("before", String(cursor));
                     const response = await fetch(base + "/api/activity?" + query.toString(), {
@@ -163,15 +184,20 @@
                     if (id !== requestID) return;
 
                     const batch = Array.isArray(result.data) ? result.data : [];
+                    rememberActors(batch);
+                    const selectedActor = actorSelect.value;
+                    const visibleBatch = selectedActor
+                        ? batch.filter((entry) => String(entry.user_name || "") === selectedActor)
+                        : batch;
                     const remaining = pageSize - entries.length;
-                    if (batch.length > remaining) {
-                        entries.push(...batch.slice(0, remaining));
+                    if (visibleBatch.length > remaining) {
+                        entries.push(...visibleBatch.slice(0, remaining));
                         hasMore = true;
                         cursor = entries[entries.length - 1]?.id ?? null;
                         break;
                     }
 
-                    entries.push(...batch);
+                    entries.push(...visibleBatch);
                     cursor = result.next == null ? null : result.next;
                     hasMore = cursor != null;
                     if (!batch.length || !hasMore) break;
@@ -180,7 +206,9 @@
                 if (id !== requestID) return;
                 nextCursor = hasMore ? cursor : null;
                 if (!entries.length) {
-                    status.textContent = currentPage === 0 ? "No activity has been recorded yet." : "No more activity.";
+                    status.textContent = actorSelect.value
+                        ? "No activity found for this actor."
+                        : (currentPage === 0 ? "No activity has been recorded yet." : "No more activity.");
                 } else {
                     status.hidden = true;
                     entries.forEach((entry) => list.appendChild(renderEntry(entry)));
@@ -196,6 +224,7 @@
                 if (id === requestID) {
                     loading = false;
                     pageSizeSelect.disabled = false;
+                    actorSelect.disabled = false;
                 }
             }
         }
@@ -209,6 +238,12 @@
             if (loading || nextCursor == null) return;
             starts.push(nextCursor);
             currentPage++;
+            load();
+        });
+        actorSelect.addEventListener("change", () => {
+            starts.splice(0, starts.length, null);
+            currentPage = 0;
+            nextCursor = null;
             load();
         });
         pageSizeSelect.addEventListener("change", () => {
