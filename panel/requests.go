@@ -3,7 +3,6 @@ package panel
 import (
 	"time"
 
-	"app/access"
 	"go.laravel.com/auth"
 	"go.laravel.com/web"
 
@@ -12,6 +11,7 @@ import (
 	"github.com/tungstengo/tungsten/admin/field"
 	"github.com/tungstengo/tungsten/admin/filter"
 
+	"app/access"
 	"app/models"
 )
 
