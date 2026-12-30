@@ -175,65 +175,91 @@ main:has(#login-email) > div > div:first-child {
     stroke-linecap: round;
 }
 
+/* Animate the actual rail; keep its contents constrained throughout the resize. */
 .adm-sidebar {
-    transition: width .2s ease, flex-basis .2s ease;
+    min-width: 0;
+    overflow-x: hidden;
+    transition: width .24s ease-in-out, flex-basis .24s ease-in-out;
 }
 .adm-sidebar.admin-sidebar-collapsed {
-    width: 4.5rem !important;
-    flex-basis: 4.5rem !important;
+    width: 3rem !important;
+    min-width: 3rem !important;
+    max-width: 3rem !important;
+    flex: 0 0 3rem !important;
 }
+
 .adm-sidebar.admin-sidebar-collapsed > div:first-child {
     height: auto;
-    min-height: 56px;
+    min-height: 48px;
     flex-wrap: wrap;
     justify-content: center;
     gap: 4px;
-    padding: 8px;
+    padding: 8px 4px;
 }
 .adm-sidebar.admin-sidebar-collapsed > div:first-child > a {
     display: none;
 }
-.adm-sidebar.admin-sidebar-collapsed > div:first-child > a {
-    flex: 0 0 auto;
-    justify-content: center;
+.adm-sidebar.admin-sidebar-collapsed > div:first-child .admin-sidebar-toggle {
+    margin: 0 auto;
 }
-.adm-sidebar.admin-sidebar-collapsed > div:first-child > a > span {
-    display: none;
-}
+
 .adm-sidebar.admin-sidebar-collapsed > div:has(> select) {
     display: none;
 }
+
+.adm-sidebar.admin-sidebar-collapsed > div.px-3.pt-3 {
+    padding: 6px 4px 0;
+}
 .adm-sidebar.admin-sidebar-collapsed > div.px-3.pt-3 > button {
+    display: flex;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
     justify-content: center;
-    padding-inline: 0;
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
     font-size: 0;
 }
 .adm-sidebar.admin-sidebar-collapsed > div.px-3.pt-3 > button kbd {
     display: none;
 }
+
 .adm-sidebar.admin-sidebar-collapsed .adm-menu {
     align-items: center;
-    padding-inline: 8px;
+    gap: 2px;
+    padding-inline: 4px;
 }
 .adm-sidebar.admin-sidebar-collapsed .adm-menu > div > p {
     display: none;
 }
 .adm-sidebar.admin-sidebar-collapsed .adm-menu a {
-    width: 40px;
+    display: flex;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
     justify-content: center;
     gap: 0;
-    padding-inline: 0;
-    font-size: 0;
+    overflow: hidden;
+    padding: 0;
+    font-size: 0 !important;
+    white-space: nowrap;
 }
 .adm-sidebar.admin-sidebar-collapsed .adm-menu a > span {
-    display: none;
+    display: none !important;
 }
+
 .adm-sidebar.admin-sidebar-collapsed > div:last-child {
-    padding-inline: 8px;
+    padding-inline: 4px;
 }
 .adm-sidebar.admin-sidebar-collapsed > div:last-child button[aria-haspopup="menu"] {
+    display: flex;
+    width: 36px;
+    min-width: 36px;
     justify-content: center;
-    padding-inline: 0;
+    gap: 0;
+    overflow: hidden;
+    padding: 0;
 }
 .adm-sidebar.admin-sidebar-collapsed > div:last-child button[aria-haspopup="menu"] > span:not([aria-hidden="true"]),
 .adm-sidebar.admin-sidebar-collapsed > div:last-child button[aria-haspopup="menu"] > svg {
@@ -242,6 +268,7 @@ main:has(#login-email) > div > div:first-child {
 .adm-sidebar.admin-sidebar-collapsed [role="menu"] {
     min-width: 13rem;
 }
+
 @media (max-width: 767px) {
     .admin-sidebar-toggle {
         display: none;
@@ -251,107 +278,5 @@ main:has(#login-email) > div > div:first-child {
     .adm-sidebar,
     .admin-sidebar-toggle {
         transition: none;
-    }
-}
-
-
-/* Refined collapsed rail: compact footprint and coordinated transitions. */
-.adm-sidebar {
-    transition:
-        width .28s cubic-bezier(.22, 1, .36, 1),
-        flex-basis .28s cubic-bezier(.22, 1, .36, 1);
-    will-change: width, flex-basis;
-}
-
-.adm-sidebar.admin-sidebar-collapsed {
-    width: 3.75rem !important;
-    flex-basis: 3.75rem !important;
-}
-
-.adm-sidebar .admin-sidebar-toggle {
-    transition:
-        color .18s ease,
-        background .18s ease,
-        border-color .18s ease,
-        transform .28s cubic-bezier(.22, 1, .36, 1);
-}
-
-.adm-sidebar .adm-menu a {
-    transition:
-        width .28s cubic-bezier(.22, 1, .36, 1),
-        padding .28s cubic-bezier(.22, 1, .36, 1),
-        gap .2s ease,
-        color .18s ease,
-        background-color .18s ease;
-}
-
-.adm-sidebar .adm-menu a > span,
-.adm-sidebar > div:last-child button[aria-haspopup="menu"] > span:not([aria-hidden="true"]),
-.adm-sidebar > div:last-child button[aria-haspopup="menu"] > svg {
-    transition:
-        opacity .14s ease,
-        max-width .28s cubic-bezier(.22, 1, .36, 1),
-        transform .2s ease;
-}
-
-.adm-sidebar.admin-sidebar-collapsed .adm-menu a {
-    font-size: inherit;
-}
-
-.adm-sidebar.admin-sidebar-collapsed .adm-menu a > span {
-    display: inline-block;
-    max-width: 0;
-    overflow: hidden;
-    opacity: 0;
-    transform: translateX(-4px);
-    white-space: nowrap;
-}
-
-.adm-sidebar.admin-sidebar-collapsed .adm-menu > div > p {
-    display: block;
-    max-height: 0;
-    margin-block: 0;
-    overflow: hidden;
-    opacity: 0;
-    transition: opacity .12s ease, max-height .22s ease, margin .22s ease;
-}
-
-.adm-sidebar.admin-sidebar-collapsed > div:last-child button[aria-haspopup="menu"] > span:not([aria-hidden="true"]) {
-    display: inline-block;
-    max-width: 0;
-    overflow: hidden;
-    opacity: 0;
-    white-space: nowrap;
-}
-
-.adm-sidebar.admin-sidebar-collapsed > div:last-child button[aria-haspopup="menu"] > svg {
-    display: block;
-    width: 0;
-    opacity: 0;
-}
-
-.adm-sidebar.admin-sidebar-collapsed > div:first-child > a {
-    display: flex;
-    width: 0;
-    min-width: 0;
-    max-width: 0;
-    flex: 0 1 0;
-    overflow: hidden;
-    padding: 0;
-    margin: 0;
-    opacity: 0;
-    transition: opacity .12s ease, max-width .28s ease, width .28s ease;
-}
-
-.adm-sidebar.admin-sidebar-collapsed > div.px-3.pt-3 > button {
-    transition: padding .28s ease, background-color .18s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .adm-sidebar,
-    .adm-sidebar *,
-    .admin-sidebar-toggle {
-        transition: none !important;
-        will-change: auto;
     }
 }
