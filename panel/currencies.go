@@ -34,9 +34,9 @@ func (Currencies) Table() []column.Column {
 		column.Text("alphabetic_code").Sortable().Searchable(),
 		column.Text("numeric_code").Sortable(),
 		column.Text("minor_unit").Sortable(),
-		column.Number("conversion_ratio"),
+		column.Text("conversion_ratio"),
 		column.Text("conversion_base"),
-		column.DateTime("conversion_time"),
+		column.Text("conversion_time"),
 	}
 }
 
@@ -47,9 +47,9 @@ func (Currencies) Form() []field.Field {
 		field.Text("alphabetic_code").ReadOnly(),
 		field.Text("numeric_code").ReadOnly(),
 		field.Text("minor_unit").ReadOnly(),
-		field.Number("conversion_ratio").ReadOnly(),
+		field.Text("conversion_ratio").ReadOnly(),
 		field.Text("conversion_base").ReadOnly(),
-		field.DateTime("conversion_time").ReadOnly(),
+		field.Text("conversion_time").ReadOnly(),
 	}
 }
 
@@ -60,9 +60,9 @@ func (Currencies) Detail() []column.Column {
 		column.Text("alphabetic_code"),
 		column.Text("numeric_code"),
 		column.Text("minor_unit"),
-		column.Number("conversion_ratio"),
+		column.Text("conversion_ratio"),
 		column.Text("conversion_base"),
-		column.DateTime("conversion_time"),
+		column.Text("conversion_time"),
 	}
 }
 
