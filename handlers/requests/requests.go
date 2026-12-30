@@ -18,27 +18,17 @@ import (
 	"app/models"
 )
 
-type row struct {
-	ID            int64     `db:"id"`
-	ULID          string    `db:"ulid"`
-	SessionULID   string    `db:"session_ulid"`
-	EngineULID    string    `db:"engine_ulid"`
-	Type          string    `db:"type"`
-	Status        string    `db:"status"`
-	EngineID      string    `db:"engine_id"`
-	EndpointCRC32 string    `db:"endpoint_crc32"`
-	JSON          string    `db:"json"`
-	Headers       string    `db:"headers"`
-	Timestamp     time.Time `db:"timestamp"`
-}
-
 type item struct {
 	ID            int64               `json:"id"`
 	ULID          string              `json:"ulid"`
 	SessionULID   string              `json:"session_ulid"`
 	EngineULID    string              `json:"engine_ulid"`
 	EngineID      string              `json:"engine_id"`
+	Type          string              `json:"type"`
+	Status        string              `json:"status"`
+	EndpointID    *int64              `json:"endpoint_id"`
 	EndpointCRC32 string              `json:"endpoint_crc32"`
+	IntegrationID *int64              `json:"integration_id"`
 	JSON          json.RawMessage     `json:"json"`
 	Headers       map[string][]string `json:"headers"`
 	Timestamp     time.Time           `json:"timestamp"`
@@ -142,7 +132,7 @@ func jsonScalar(value json.RawMessage) string {
 	return strings.TrimSpace(string(value))
 }
 
-func toItem(r row) item {
+func toItem(r models.Request) item {
 	var payload json.RawMessage
 	if json.Valid([]byte(r.JSON)) {
 		payload = json.RawMessage(r.JSON)
@@ -154,7 +144,7 @@ func toItem(r row) item {
 	if headers == nil {
 		headers = map[string][]string{}
 	}
-	return item{ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID, EngineID: r.EngineID, EndpointCRC32: r.EndpointCRC32, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
+	return item{ID: r.ID, ULID: r.ULID, SessionULID: r.SessionULID, EngineULID: r.EngineULID, EngineID: r.EngineID, Type: r.Type, Status: r.Status, EndpointID: r.EndpointID, EndpointCRC32: r.EndpointCRC32, IntegrationID: r.IntegrationID, JSON: payload, Headers: headers, Timestamp: r.Timestamp.UTC()}
 }
 
 // Store accepts any valid JSON value and records the original HTTP headers.
@@ -202,11 +192,9 @@ func Store(r *web.Request) *web.Response {
 	if err := model.Create(r, &record); err != nil {
 		return web.Fail(err)
 	}
-	return web.Created(toItem(row{
-		ID: record.ID, ULID: record.ULID, Type: record.Type, Status: record.Status,
-		EngineID: record.EngineID, SessionULID: record.SessionULID, EngineULID: record.EngineULID, EndpointCRC32: record.EndpointCRC32,
-		JSON: record.JSON, Headers: record.Headers, Timestamp: record.Timestamp,
-	}))
+
+	// model.Create populates record with the persisted values, including its generated ID.
+	return web.Created(toItem(record))
 }
 
 // Index returns requests newest-first. Optional from/to filters are RFC3339 timestamps.
@@ -237,7 +225,7 @@ func Index(r *web.Request) *web.Response {
 	if err != nil {
 		return web.Fail(err)
 	}
-	rows, err := query.OrderByDesc("timestamp").OrderByDesc("id").ForPage(page, perPage).Get[row](r)
+	rows, err := query.OrderByDesc("timestamp").OrderByDesc("id").ForPage(page, perPage).Get[models.Request](r)
 	if err != nil {
 		return web.Fail(err)
 	}
@@ -250,7 +238,7 @@ func Index(r *web.Request) *web.Response {
 
 func Show(r *web.Request) *web.Response {
 	ulid := strings.ToUpper(strings.TrimSpace(r.PathValue("ulid")))
-	rows, err := db.Table("requests").WhereEq("ulid", ulid).Limit(1).Get[row](r)
+	rows, err := db.Table("requests").WhereEq("ulid", ulid).Limit(1).Get[models.Request](r)
 	if err != nil {
 		return web.Fail(err)
 	}
