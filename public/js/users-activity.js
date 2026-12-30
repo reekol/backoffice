@@ -206,7 +206,9 @@
                 if (id !== requestID) return;
                 nextCursor = hasMore ? cursor : null;
                 if (!entries.length) {
-                    status.textContent = currentPage === 0 ? "No activity has been recorded yet." : "No more activity.";
+                    status.textContent = actorSelect.value
+                        ? "No activity found for this actor."
+                        : (currentPage === 0 ? "No activity has been recorded yet." : "No more activity.");
                 } else {
                     status.hidden = true;
                     entries.forEach((entry) => list.appendChild(renderEntry(entry)));
