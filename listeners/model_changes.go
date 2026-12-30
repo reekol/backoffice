@@ -26,7 +26,13 @@ func OnStatsCreated(ctx context.Context, event model.Created[models.Stats]) erro
 }
 
 func OnStatsUpdated(ctx context.Context, event model.Updated[models.Stats]) error {
-	if err := ensureInvoiceForStats(ctx, event.Model); err != nil {
+	// Reload the persisted row instead of relying on the event's in-memory
+	// model, which may not contain every field after a partial-column update.
+	stats, err := model.Find[models.Stats](ctx, event.Model.ID)
+	if err != nil {
+		return err
+	}
+	if err := ensureInvoiceForStats(ctx, stats); err != nil {
 		return err
 	}
 	realtime.Publish("stats", "updated")
