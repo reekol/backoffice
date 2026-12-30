@@ -20,7 +20,7 @@ func (Settings) Meta() admin.Meta {
 		Slug:        "settings",
 		Label:       "Settings",
 		Singular:    "setting",
-		Icon:        "sliders-horizontal",
+		Icon:        "settings",
 		Group:       "Configuration",
 		DefaultSort: "name",
 		Search:      []string{"name"},

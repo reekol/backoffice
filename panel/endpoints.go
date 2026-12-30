@@ -20,7 +20,7 @@ func (Endpoints) Meta() admin.Meta {
 		Slug:        "endpoints",
 		Label:       "Endpoints",
 		Singular:    "endpoint",
-		Icon:        "webhook",
+		Icon:        "code",
 		Group:       "Configuration",
 		DefaultSort: "name",
 		Search:      []string{"name", "url", "crc32"},

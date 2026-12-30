@@ -21,7 +21,7 @@ func (Currencies) Meta() admin.Meta {
 		Slug:        "currencies",
 		Label:       "Currencies",
 		Singular:    "currency",
-		Icon:        "coins",
+		Icon:        "banknote",
 		Group:       "Configuration",
 		DefaultSort: "alphabetic_code",
 		Search:      []string{"entity", "name", "alphabetic_code", "numeric_code"},

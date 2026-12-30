@@ -18,7 +18,7 @@ func (GameCatalogs) Meta() admin.Meta {
 		Slug:        "game-catalog",
 		Label:       "Game Catalog",
 		Singular:    "game",
-		Icon:        "gamepad-2",
+		Icon:        "grid",
 		Group:       "Configuration",
 		DefaultSort: "name",
 		Search:      []string{"name", "public_id", "container_id", "href", "integ_url_demo"},
