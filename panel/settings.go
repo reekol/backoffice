@@ -30,17 +30,14 @@ func (Settings) Meta() admin.Meta {
 func (Settings) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
-		column.Text("value").Component("setting-value"),
-		column.Boolean("secret"),
+		column.Text("value"),
 	}
 }
 
 func (Settings) Form() []field.Field {
 	return []field.Field{
 		field.Text("name").Required().Max(255).Unique("settings", "name"),
-		field.Toggle("secret").Label("Secret").Help("Treat this value as a credential and use a concealed input."),
-		field.Text("value").Component("setting-secret").VisibleWhen("secret", true),
-		field.Textarea("value").VisibleWhen("secret", false),
+		field.Textarea("value"),
 	}
 }
 
