@@ -7,8 +7,9 @@ import (
 	"github.com/tungstengo/tungsten/admin/filter"
 	"go.laravel.com/auth"
 	"go.laravel.com/model"
-	"go.laravel.com/web"
 	"strings"
+
+	"go.laravel.com/web"
 
 	"app/access"
 	"app/models"
@@ -55,13 +56,15 @@ func (Invoices) Detail() []column.Column {
 		column.Date("paid_at").Label("Paid at"),
 		column.Date("created_at"),
 		column.Date("updated_at"),
+		column.Section("Monthly stats").Columns(1),
+		column.Text("id").Label("Integration statistics").Component("invoice-monthly-stats").Span(2),
 	}
 }
 
 // Query eager-loads the invoice's integration and its Stats on the detail
 // endpoint. Avoid loading every integration's full Stats history on invoice lists.
 func (Invoices) Query(r *web.Request, q *model.Builder[models.Invoice]) *model.Builder[models.Invoice] {
-	if r != nil && strings.Contains(r.URL.Path, "/api/r/invoices/") {
+	if r != nil && strings.Contains(r.URL.Path, "/api/view/invoices/") {
 		return q.With("integration", "integration.stats")
 	}
 	return q
