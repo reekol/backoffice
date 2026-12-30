@@ -90,7 +90,7 @@ func (*FetchCurrencyRates) Run(ctx context.Context, c *console.Console) error {
 			continue
 		}
 		if _, err := db.Table("currencies").
-			Where("alphabetic_code", code).
+			WhereEq("alphabetic_code", code).
 			Update(ctx, db.Values{
 				"conversion_ratio": rate.Value,
 				"conversion_base":  "EUR",
