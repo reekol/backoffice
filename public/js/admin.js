@@ -54,7 +54,7 @@
                 link.title = label;
             }
         });
-        const search = sidebar.querySelector(":scope > div button");
+        const search = sidebar.querySelector(":scope > div.px-3.pt-3 > button");
         if (search && !search.classList.contains("admin-sidebar-toggle")) {
             search.setAttribute("aria-label", "Search");
             search.title = "Search";
