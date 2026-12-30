@@ -107,13 +107,23 @@
         const status = element("p", "users-activity-status", "Loading activity…");
         const list = element("ol", "users-activity-list");
         const pagination = element("div", "users-activity-pagination");
+        const pageSizeControl = element("label", "users-activity-page-size-control");
+        pageSizeControl.appendChild(element("span", "", "Per page"));
+        const pageSizeSelect = element("select", "users-activity-page-size");
+        [10, 25, 50, 100].forEach((size) => {
+            const option = element("option", "", String(size));
+            option.value = String(size);
+            if (size === 25) option.selected = true;
+            pageSizeSelect.appendChild(option);
+        });
+        pageSizeControl.appendChild(pageSizeSelect);
         const previous = element("button", "users-activity-page-button", "Previous");
         const pageLabel = element("span", "users-activity-page-label", "Page 1");
         const next = element("button", "users-activity-page-button", "Next");
         previous.type = next.type = "button";
         previous.disabled = true;
         next.disabled = true;
-        pagination.append(previous, pageLabel, next);
+        pagination.append(pageSizeControl, previous, pageLabel, next);
         content.append(status, list, pagination);
         section.append(heading, content);
         tableCard.insertAdjacentElement("afterend", section);
@@ -123,28 +133,52 @@
         let loading = false;
         let requestID = 0;
         let nextCursor = null;
+        let pageSize = 25;
 
         async function load() {
             if (loading) return;
             loading = true;
+            pageSizeSelect.disabled = true;
             const id = ++requestID;
             previous.disabled = currentPage === 0;
             next.disabled = true;
             status.hidden = false;
             status.textContent = "Loading activity…";
             list.replaceChildren();
-            const query = new URLSearchParams();
-            if (starts[currentPage] != null) query.set("before", String(starts[currentPage]));
             try {
-                const response = await fetch(base + "/api/activity?" + query.toString(), {
-                    credentials: "same-origin",
-                    headers: { Accept: "application/json" }
-                });
-                if (!response.ok) throw new Error("HTTP " + response.status);
-                const result = await response.json();
+                const entries = [];
+                let cursor = starts[currentPage];
+                let hasMore = false;
+                const maxRequests = Math.ceil(pageSize / 25);
+
+                for (let requestIndex = 0; requestIndex < maxRequests && entries.length < pageSize; requestIndex++) {
+                    const query = new URLSearchParams();
+                    if (cursor != null) query.set("before", String(cursor));
+                    const response = await fetch(base + "/api/activity?" + query.toString(), {
+                        credentials: "same-origin",
+                        headers: { Accept: "application/json" }
+                    });
+                    if (!response.ok) throw new Error("HTTP " + response.status);
+                    const result = await response.json();
+                    if (id !== requestID) return;
+
+                    const batch = Array.isArray(result.data) ? result.data : [];
+                    const remaining = pageSize - entries.length;
+                    if (batch.length > remaining) {
+                        entries.push(...batch.slice(0, remaining));
+                        hasMore = true;
+                        cursor = entries[entries.length - 1]?.id ?? null;
+                        break;
+                    }
+
+                    entries.push(...batch);
+                    cursor = result.next == null ? null : result.next;
+                    hasMore = cursor != null;
+                    if (!batch.length || !hasMore) break;
+                }
+
                 if (id !== requestID) return;
-                const entries = Array.isArray(result.data) ? result.data : [];
-                nextCursor = result.next == null ? null : result.next;
+                nextCursor = hasMore ? cursor : null;
                 if (!entries.length) {
                     status.textContent = currentPage === 0 ? "No activity has been recorded yet." : "No more activity.";
                 } else {
@@ -159,7 +193,10 @@
                 status.textContent = "Unable to load the activity log. Refresh the page to try again.";
                 console.error("Could not load the admin activity feed", error);
             } finally {
-                if (id === requestID) loading = false;
+                if (id === requestID) {
+                    loading = false;
+                    pageSizeSelect.disabled = false;
+                }
             }
         }
 
@@ -172,6 +209,15 @@
             if (loading || nextCursor == null) return;
             starts.push(nextCursor);
             currentPage++;
+            load();
+        });
+        pageSizeSelect.addEventListener("change", () => {
+            const selectedSize = Number(pageSizeSelect.value);
+            if (![10, 25, 50, 100].includes(selectedSize) || selectedSize === pageSize) return;
+            pageSize = selectedSize;
+            starts.splice(0, starts.length, null);
+            currentPage = 0;
+            nextCursor = null;
             load();
         });
         load();
