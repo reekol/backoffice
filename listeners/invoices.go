@@ -19,7 +19,8 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	}
 
 	statDate := stats.Time.UTC()
-	month := time.Date(statDate.Year(), statDate.Month(), 1, 0, 0, 0, 0, time.UTC).Format("2006-01")
+	monthStart := time.Date(statDate.Year(), statDate.Month(), 1, 0, 0, 0, 0, time.UTC)
+	month := monthStart.Format("2006-01")
 
 	invoices, err := model.Query[models.Invoice]().
 		WhereEq("integration_id", *stats.IntegrationID).
@@ -30,28 +31,26 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 		return err
 	}
 
-	var invoice models.Invoice
 	if len(invoices) == 0 {
 		id, err := ulid.New(statDate)
 		if err != nil {
 			return err
 		}
-		invoice = models.Invoice{
+		invoice := models.Invoice{
 			ULID:          id,
 			IntegrationID: *stats.IntegrationID,
 			Month:         month,
 			CreatedAt:     statDate,
 			UpdatedAt:     statDate,
 		}
-		if err := model.Create(ctx, &invoice); err != nil {
-			return err
-		}
-	} else {
-		invoice = invoices[0]
-		invoice.UpdatedAt = statDate
-		if err := model.Save(ctx, &invoice); err != nil {
-			return err
-		}
+		// OnInvoiceCreated also attaches all Stats for this integration/month.
+		return model.Create(ctx, &invoice)
+	}
+
+	invoice := invoices[0]
+	invoice.UpdatedAt = statDate
+	if err := model.Save(ctx, &invoice); err != nil {
+		return err
 	}
 
 	if stats.InvoiceID != nil && *stats.InvoiceID == invoice.ID {
@@ -62,17 +61,44 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	return model.Save(ctx, &stats)
 }
 
-// OnInvoiceCreated assigns a ULID to invoices created through any model
-// workflow, including the admin resource.
+// OnInvoiceCreated assigns a ULID and attaches any existing monthly Stats to
+// invoices created through any model workflow, including the admin resource.
 func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) error {
 	invoice := event.Model
-	if invoice.ULID != "" {
-		return nil
+	if invoice.ULID == "" {
+		id, err := ulid.New(time.Now().UTC())
+		if err != nil {
+			return err
+		}
+		invoice.ULID = id
+		if err := model.Save(ctx, &invoice); err != nil {
+			return err
+		}
 	}
-	id, err := ulid.New(time.Now().UTC())
+
+	monthStart, err := time.ParseInLocation("2006-01", invoice.Month, time.UTC)
 	if err != nil {
 		return err
 	}
-	invoice.ULID = id
-	return model.Save(ctx, &invoice)
+	monthEnd := monthStart.AddDate(0, 1, 0)
+
+	stats, err := model.Query[models.Stats]().
+		WhereEq("integration_id", invoice.IntegrationID).
+		WhereGe("time", monthStart).
+		WhereLt("time", monthEnd).
+		Get(ctx)
+	if err != nil {
+		return err
+	}
+
+	for i := range stats {
+		if stats[i].InvoiceID != nil && *stats[i].InvoiceID == invoice.ID {
+			continue
+		}
+		stats[i].InvoiceID = &invoice.ID
+		if err := model.Save(ctx, &stats[i]); err != nil {
+			return err
+		}
+	}
+	return nil
 }
