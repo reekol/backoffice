@@ -8,4 +8,5 @@ import (
 
 func Schedule(ctx context.Context, s *schedule.Schedule) {
 	s.Command("inspire").Hourly()
+	s.Command("invoices:update-statuses").Hourly()
 }
