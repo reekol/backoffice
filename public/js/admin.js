@@ -213,25 +213,32 @@
         React.useEffect(() => {
             const node = root.current;
             if (!node) return;
+
+            // The column extension receives only its own value. Resolve the
+            // Secret flag from the adjacent boolean column in this record.
             const row = node.closest("tr");
             if (row) {
-                const secretIcon = row.querySelector("td:last-child svg");
-                const isSecret = !!(secretIcon && secretIcon.getAttribute("aria-label") === "Yes");
-                setSecret(isSecret);
+                const table = row.closest("table");
+                const headers = table ? Array.from(table.querySelectorAll("thead th")) : [];
+                const secretIndex = headers.findIndex((header) =>
+                    header.textContent.trim().toLowerCase() === "secret"
+                );
+                const cell = secretIndex >= 0 ? row.cells[secretIndex] : null;
+                const icon = cell && cell.querySelector("svg");
+                setSecret(!!(icon && icon.classList.contains("lucide-check")));
                 return;
             }
 
-            const card = node.closest(".adm-card");
-            if (card) {
-                const secretLabel = Array.from(card.querySelectorAll("dt"))
-                    .find((label) => label.textContent.trim() === "Secret");
-                const secretIcon = secretLabel && secretLabel.parentElement
-                    ? secretLabel.parentElement.querySelector("dd svg")
-                    : null;
-                setSecret(!!(secretIcon && secretIcon.getAttribute("aria-label") === "Yes"));
-            } else {
-                setSecret(false);
-            }
+            // Detail view: the Secret field is rendered as a neighbouring
+            // dt/dd pair in the same record section.
+            const section = node.closest("section") || node.parentElement;
+            const secretLabel = section && Array.from(section.querySelectorAll("dt"))
+                .find((label) => label.textContent.trim().toLowerCase() === "secret");
+            const secretValue = secretLabel && secretLabel.parentElement
+                ? secretLabel.parentElement.querySelector("dd")
+                : null;
+            const icon = secretValue && secretValue.querySelector("svg");
+            setSecret(!!(icon && icon.classList.contains("lucide-check")));
         }, []);
 
         const text = value == null || value === "" ? "—" : String(value);
