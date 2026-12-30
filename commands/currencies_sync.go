@@ -94,7 +94,7 @@ func (*SyncCurrencies) Run(ctx context.Context, c *console.Console) error {
 		if _, err := db.Table("currencies").Upsert(
 			ctx,
 			values[start:end],
-			[]string{"alphabetic_code"},
+			[]string{"entity", "alphabetic_code", "numeric_code"},
 			[]string{"entity", "name", "numeric_code", "minor_unit", "updated_at"},
 		); err != nil {
 			return fmt.Errorf("store SIX currency entries: %w", err)
