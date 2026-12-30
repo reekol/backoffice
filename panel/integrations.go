@@ -19,7 +19,7 @@ func (Integrations) Meta() admin.Meta {
 		Slug:        "integrations",
 		Label:       "Integrations",
 		Singular:    "integration",
-		Icon:        "plug",
+		Icon:        "plugin",
 		Group:       "Configuration",
 		DefaultSort: "name",
 		Search:      []string{"name"},
