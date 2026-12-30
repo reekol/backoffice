@@ -326,7 +326,7 @@
 
 
     // Per-resource, opt-in live updates.
-    const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints", "currencies", "settings"]);
+    const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "invoices", "endpoints", "currencies", "settings"]);
     let liveUpdateSource = null;
     let liveUpdateControl = null;
     let liveUpdateReloadTimer = null;
