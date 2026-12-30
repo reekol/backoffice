@@ -61,6 +61,7 @@ func (Integrations) Detail() []column.Column {
 func (Integrations) Relations() []admin.Relation {
 	return []admin.Relation{
 		admin.HasMany("endpoints", "integration_id"),
+		admin.HasMany("stats", "integration_id"),
 	}
 }
 

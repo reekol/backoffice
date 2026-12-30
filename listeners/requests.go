@@ -112,12 +112,12 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 
 	month := time.Date(request.Timestamp.UTC().Year(), request.Timestamp.UTC().Month(), 1, 0, 0, 0, 0, time.UTC)
 	if deposit != 0 {
-		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.deposits", integration.Name, month.Format("2006-01")), month, deposit*direction); err != nil {
+		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.deposits", integration.Name, month.Format("2006-01")), month, *request.IntegrationID, deposit*direction); err != nil {
 			return err
 		}
 	}
 	if withdrawal != 0 {
-		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.withdrawals", integration.Name, month.Format("2006-01")), month, withdrawal*direction); err != nil {
+		if err := adjustStat(ctx, fmt.Sprintf("stats.%s.%s.eur.withdrawals", integration.Name, month.Format("2006-01")), month, *request.IntegrationID, withdrawal*direction); err != nil {
 			return err
 		}
 	}
@@ -145,32 +145,34 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 
 	ggr := withdrawalTotal - depositTotal
 	if _, err := db.Table("stats").UpsertSet(ctx,
-		[]db.Values{{"name": ggrName, "value": ggr, "time": month}},
+		[]db.Values{{"name": ggrName, "value": ggr, "time": month, "integration_id": *request.IntegrationID}},
 		[]string{"name"},
-		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time")},
+		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time"), "integration_id": db.Excluded("integration_id")},
 	); err != nil {
 		return err
 	}
 
 	holdName := fmt.Sprintf("stats.%s.%s.eur.hold", integration.Name, month.Format("2006-01"))
 	_, err = db.Table("stats").UpsertSet(ctx,
-		[]db.Values{{"name": holdName, "value": ggr * integration.Hold / 100, "time": month}},
+		[]db.Values{{"name": holdName, "value": ggr * integration.Hold / 100, "time": month, "integration_id": *request.IntegrationID}},
 		[]string{"name"},
-		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time")},
+		db.Values{"value": db.Excluded("value"), "time": db.Excluded("time"), "integration_id": db.Excluded("integration_id")},
 	)
 	return err
 }
 
-func adjustStat(ctx context.Context, name string, month time.Time, delta float64) error {
+func adjustStat(ctx context.Context, name string, month time.Time, integrationID int64, delta float64) error {
 	_, err := db.Table("stats").UpsertSet(ctx,
 		[]db.Values{{
 			"name":  name,
 			"value": delta,
 			"time":  month,
+			"integration_id": integrationID,
 		}},
 		[]string{"name"},
 		db.Values{
 			"value": db.Raw("stats.value + ?", db.Excluded("value")),
+			"integration_id": db.Excluded("integration_id"),
 		},
 	)
 	return err

@@ -9,6 +9,7 @@ import (
 	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
+	"github.com/tungstengo/tungsten/admin/filter"
 
 	"app/models"
 )
@@ -31,6 +32,7 @@ func (Stats) Meta() admin.Meta {
 func (Stats) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
+		column.BelongsTo("integration_id", "integrations"),
 		column.Number("value").Sortable(),
 		column.Date("time").Sortable(),
 	}
@@ -39,6 +41,7 @@ func (Stats) Table() []column.Column {
 func (Stats) Form() []field.Field {
 	return []field.Field{
 		field.Text("name").Required(),
+		field.BelongsTo("integration_id", "integrations"),
 		field.Number("value").Required(),
 		field.DateTime("time").Required(),
 	}
@@ -47,8 +50,15 @@ func (Stats) Form() []field.Field {
 func (Stats) Detail() []column.Column {
 	return []column.Column{
 		column.Text("name"),
+		column.BelongsTo("integration_id", "integrations"),
 		column.Number("value"),
 		column.Date("time"),
+	}
+}
+
+func (Stats) Filters() []filter.Filter {
+	return []filter.Filter{
+		filter.BelongsTo("integration_id", "integrations").Display("name"),
 	}
 }
 
