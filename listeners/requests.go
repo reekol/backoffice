@@ -164,14 +164,14 @@ func adjustRequestStats(ctx context.Context, request models.Request, direction f
 func adjustStat(ctx context.Context, name string, month time.Time, integrationID int64, delta float64) error {
 	_, err := db.Table("stats").UpsertSet(ctx,
 		[]db.Values{{
-			"name":           name,
-			"value":          delta,
-			"time":            month,
+			"name":  name,
+			"value": delta,
+			"time":  month,
 			"integration_id": integrationID,
 		}},
 		[]string{"name"},
 		db.Values{
-			"value":          db.Raw("stats.value + ?", db.Excluded("value")),
+			"value": db.Raw("stats.value + ?", db.Excluded("value")),
 			"integration_id": db.Excluded("integration_id"),
 		},
 	)
