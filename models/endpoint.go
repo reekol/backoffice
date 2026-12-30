@@ -23,6 +23,18 @@ type Endpoint struct {
 	UpdatedAt     time.Time    `json:"updated_at"`
 }
 
+// IsAccessible reports whether the endpoint and its integration are active
+// and the current time falls within the integration's configured date range.
+// The Integration relation must be loaded before calling this method.
+func (e Endpoint) IsAccessible() bool {
+	if !e.Active || e.Integration == nil || !e.Integration.Active {
+		return false
+	}
+
+	now := time.Now()
+	return !now.Before(e.Integration.DateFrom) && !now.After(e.Integration.DateTo)
+}
+
 // Creating keeps CRC32 derived from URL whenever an endpoint is inserted.
 func (e *Endpoint) Creating(_ context.Context) error {
 	e.CRC32 = endpointURLCRC32(e.URL)
