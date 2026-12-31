@@ -344,6 +344,53 @@
     }
     register("column", "invoice-stat-eur", InvoiceStatEUR);
 
+    // Show the linked integration's configuration on its invoice.
+    function InvoiceIntegrationDetails({ value }) {
+        const [state, setState] = React.useState({ loading: true, integration: null, error: "" });
+        React.useEffect(() => {
+            let active = true;
+            if (value == null || value === "") {
+                setState({ loading: false, integration: null, error: "Integration is unavailable." });
+                return () => { active = false; };
+            }
+            setState({ loading: true, integration: null, error: "" });
+            window.Admin.request("GET", window.Admin.path + "/api/view/integrations/" + encodeURIComponent(value))
+                .then((response) => {
+                    if (!active) return;
+                    const integration = response && response.data;
+                    if (!integration) throw new Error("Integration details are unavailable.");
+                    setState({ loading: false, integration, error: "" });
+                })
+                .catch((error) => {
+                    if (!active) return;
+                    setState({ loading: false, integration: null, error: error instanceof Error ? error.message : "Could not load integration details." });
+                });
+            return () => { active = false; };
+        }, [value]);
+
+        if (state.loading) return h("div", { className: "rounded-lg border border-line px-4 py-3 text-sm text-ink-muted" }, "Loading integration details…");
+        if (!state.integration) return h("div", { className: "rounded-lg border border-line px-4 py-3 text-sm text-ink-muted" }, state.error || "Integration details unavailable.");
+
+        const integration = state.integration;
+        const date = (input) => {
+            if (!input) return "—";
+            const parsed = new Date(input);
+            if (Number.isNaN(parsed.getTime())) return String(input);
+            return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(parsed);
+        };
+        const items = [
+            ["Date from", date(integration.date_from)],
+            ["Date to", date(integration.date_to)],
+            ["Active", integration.active ? "✓  Yes" : "✕  No"],
+            ["Hold", integration.hold == null ? "—" : String(integration.hold)]
+        ];
+        return h("div", { className: "w-full overflow-hidden rounded-lg border border-line" },
+            items.map(([label, text]) => h("div", { key: label, className: "grid grid-cols-[minmax(7rem,12rem)_1fr] gap-4 border-b border-line px-4 py-3 last:border-b-0 text-sm" },
+                h("span", { className: "text-ink-muted" }, label),
+                h("span", { className: "min-w-0" }, text))));
+    }
+    register("column", "invoice-integration-details", InvoiceIntegrationDetails);
+
 
     // Per-resource, opt-in live updates.
     const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints", "currencies", "settings"]);
