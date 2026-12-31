@@ -71,7 +71,6 @@ func (Invoices) Detail() []column.Column {
 		column.Date("paid_at").Label("Paid at"),
 		column.Text("created_at").Component("full-datetime"),
 		column.Text("updated_at").Component("full-datetime"),
-		column.Text("id").Label("Monthly stats").Component("invoice-monthly-stats").Span(2),
 	}
 }
 
@@ -106,4 +105,11 @@ func (Invoices) Can(r *web.Request, op admin.Op, _ *models.Invoice) error {
 		return err
 	}
 	return auth.Allow(allowed)
+}
+
+
+func (Invoices) Relations() []admin.Relation {
+	return []admin.Relation{
+		admin.HasMany("invoice-monthly-stats", "integration_id").Label("Monthly stats"),
+	}
 }
