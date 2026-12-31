@@ -211,7 +211,7 @@
 
         return h("div", { className: "flex min-w-0 items-center gap-2" },
             h("span", { className: "min-w-0 flex-1 truncate", title: text }, text),
-            fieldValue != null && h("button", {
+            fieldValue != null && fieldValue !== "" && h("button", {
                 type: "button",
                 className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent",
                 "aria-label": "Copy setting value",
