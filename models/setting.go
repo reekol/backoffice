@@ -11,3 +11,15 @@ type Setting struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
+
+// MarshalJSON redacts the value of secret settings during JSON serialization.
+// IsSecret is evaluated per record, so non-secret settings retain their values.
+func (s Setting) MarshalJSON() ([]byte, error) {
+	type serializedSetting Setting
+
+	if s.IsSecret {
+		s.Value = ""
+	}
+
+	return json.Marshal(serializedSetting(s))
+}
