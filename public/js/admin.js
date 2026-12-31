@@ -739,8 +739,11 @@
     }
 
     function syncInvoicePrintButton() {
-        document.querySelectorAll(".admin-invoice-print-button").forEach((button) => button.remove());
-        if (!isInvoiceDetailPage()) return;
+        if (!isInvoiceDetailPage()) {
+            document.querySelectorAll(".admin-invoice-print-button").forEach((button) => button.remove());
+            return;
+        }
+        if (document.querySelector(".admin-invoice-print-button")) return;
 
         const editButton = [...document.querySelectorAll("button")].find((button) =>
             button.textContent.trim() === "Edit"
@@ -761,7 +764,6 @@
         });
         editButton.insertAdjacentElement("afterend", button);
     }
-
     const invoicePrintObserver = new MutationObserver(syncInvoicePrintButton);
     invoicePrintObserver.observe(document.documentElement, { childList: true, subtree: true });
     window.addEventListener("popstate", syncInvoicePrintButton);
