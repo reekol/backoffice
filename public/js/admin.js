@@ -221,7 +221,7 @@
             const secretCell = valueCell && valueCell.nextElementSibling;
             // Fail closed if the row structure is unavailable.
             setIsSecret(!secretCell || !!secretCell.querySelector("svg.text-positive"));
-        }, [full, value]);
+        });
 
         if (full) return h("span", { className: "whitespace-pre-wrap break-all" }, text);
 
