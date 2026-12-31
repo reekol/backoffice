@@ -71,12 +71,11 @@ func (Invoices) Detail() []column.Column {
 		column.Text("created_at").Component("full-datetime"),
 		column.Text("updated_at").Component("full-datetime"),
 //		column.Section("Integration"),
-		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
-		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
-		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
-		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
-		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Hold"),
-
+		column.Text("integration_name").Label("Integration"),
+		column.Date("integration_date_from").Label("Date from"),
+		column.Date("integration_date_to").Label("Date to"),
+		column.Boolean("integration_active").Label("Active"),
+		column.Number("integration_hold").Label("Hold"),
 	}
 }
 
