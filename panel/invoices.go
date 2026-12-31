@@ -60,12 +60,6 @@ func (Invoices) Form() []field.Field {
 func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
-		column.BelongsTo("integration_id", "integrations").Label("Integration"),
-		column.Section("BlaBla").Label("LableBla"),
-		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
-		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
-		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
-		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Hold"),
 		column.Text("month"),
 		column.Badge("status").Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
@@ -76,6 +70,13 @@ func (Invoices) Detail() []column.Column {
 		column.Date("paid_at").Label("Paid at"),
 		column.Text("created_at").Component("full-datetime"),
 		column.Text("updated_at").Component("full-datetime"),
+		column.Section("Integration"),
+		column.BelongsTo("integration_id", "integrations").Label("Integration"),
+		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
+		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
+		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
+		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Hold"),
+
 	}
 }
 
