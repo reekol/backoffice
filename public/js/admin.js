@@ -344,6 +344,16 @@
     }
     register("column", "invoice-stat-eur", InvoiceStatEUR);
 
+    // Format numeric snapshot values to two decimal places for display only.
+    function formatInvoiceStatValue(value) {
+        if (value == null) return "—";
+        const text = String(value).trim();
+        const amount = text === "" ? NaN : Number(value);
+        return Number.isFinite(amount)
+            ? new Intl.NumberFormat(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)
+            : String(value);
+    }
+
     // Render the persisted invoice Stats JSON as a readable two-column table.
     function InvoiceStatsTable({ value }) {
         let items = [];
@@ -370,7 +380,7 @@
                     h("tr", { key: String(item?.name ?? index) },
                         h("td", null, h(InvoiceStatLabel, { value: item?.name })),
                         h("td", { className: "admin-invoice-stats-value" },
-                            item?.value == null ? "—" : String(item.value)
+                            formatInvoiceStatValue(item?.value)
                         )
                     )
                 ))
