@@ -357,6 +357,3 @@ table tr:has(> td:first-child a[href*="/admin/r/settings/"]):has(> td:nth-child(
     -webkit-text-security: disc;
 }
 
-table tr:has(> td:first-child a[href*="/admin/r/settings/"]):has(> td:nth-child(3) button[role="switch"][aria-checked="true"]) > td:nth-child(2) button {
-    display: none;
-}
