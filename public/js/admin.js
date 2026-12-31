@@ -344,8 +344,21 @@
     }
 
     function InvoiceIntegrationPanel({ value }) {
-        const integration = value && typeof value === "object" ? value : null;
-        if (!integration) return h("span", { className: "text-sm text-ink-muted" }, "Integration details unavailable");
+        const [state, setState] = React.useState({ integration: null, loading: true, error: "" });
+        React.useEffect(() => {
+            let active = true;
+            setState({ integration: null, loading: true, error: "" });
+            loadInvoiceIntegration(value).then(
+                (integration) => { if (active) setState({ integration, loading: false, error: "" }); },
+                (error) => { if (active) setState({ integration: null, loading: false, error: error?.message || "Could not load integration details." }); }
+            );
+            return () => { active = false; };
+        }, [value]);
+
+        if (state.loading) return h("span", { className: "text-sm text-ink-muted" }, "Loading integration details…");
+        if (!state.integration) return h("span", { className: "text-sm text-ink-muted" }, state.error || "Integration details unavailable");
+
+        const integration = state.integration;
         const date = (input) => {
             if (!input) return "—";
             const parsed = new Date(input);
