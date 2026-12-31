@@ -61,7 +61,7 @@ func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
 		column.Section("Integration details").Columns(2),
-		column.Text("integration").Label("Integration").Component("invoice-integration-panel"),
+		column.Text("integration_id").Label("Integration").Component("invoice-integration-panel"),
 		column.Text("month"),
 		column.Badge("status").Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
