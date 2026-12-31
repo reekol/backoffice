@@ -71,6 +71,7 @@ func (Invoices) Detail() []column.Column {
 		column.Date("paid_at").Label("Paid at"),
 		column.Text("created_at").Component("full-datetime"),
 		column.Text("updated_at").Component("full-datetime"),
+		column.Text("integration_id").Label("Integration details").Component("invoice-integration-details").Span(2),
 	}
 }
 
