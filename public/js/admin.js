@@ -329,6 +329,36 @@
 
     register("column", "full-datetime", FullDateTime);
 
+    function InvoiceIntegrationHold({ value }) {
+        const React = window.Admin.React;
+        const [state, setState] = React.useState({ loading: true, hold: null, error: false });
+        const integrationID = value == null ? "" : String(value);
+
+        React.useEffect(() => {
+            let active = true;
+            if (!integrationID) {
+                setState({ loading: false, hold: null, error: true });
+                return () => { active = false; };
+            }
+            window.Admin.request("GET", window.Admin.path + "/api/r/integrations/" + encodeURIComponent(integrationID))
+                .then((response) => {
+                    const integration = response && response.data;
+                    if (!integration || integration.hold == null) throw new Error("Integration hold is missing.");
+                    if (active) setState({ loading: false, hold: Number(integration.hold), error: false });
+                })
+                .catch(() => {
+                    if (active) setState({ loading: false, hold: null, error: true });
+                });
+            return () => { active = false; };
+        }, [integrationID]);
+
+        if (state.loading) return h("span", { className: "text-ink-muted" }, "—");
+        if (state.error || !Number.isFinite(state.hold)) return h("span", { className: "text-ink-muted" }, "—");
+        return h("span", { className: "tabular-nums" }, String(state.hold) + "%");
+    }
+
+    register("column", "invoice-integration-hold", InvoiceIntegrationHold);
+
     function InvoiceMonthlyStats({ value }) {
         const React = window.Admin.React;
         const [state, setState] = React.useState({ loading: true, rows: [], error: "" });
