@@ -17,6 +17,7 @@ import (
 	"app/jobs"
 	"app/listeners"
 	"app/models"
+	"app/middleware"
 	"app/panel"
 	"app/resources"
 	"app/routes"
@@ -32,6 +33,7 @@ func Options() laravel.Options {
 			Health:   "/up",
 		},
 		Middleware: func(m *laravel.Middleware, cfg *config.Config) {
+			m.Global.Append(middleware.SecretSettings{})
 			m.Web.Append(auth.Session[models.User]{})
 			m.Web.Append(inertia.Middleware{
 				Share:     share,
