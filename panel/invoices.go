@@ -31,6 +31,10 @@ func (Invoices) Table() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID").Searchable(),
 		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
+		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
+		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
+		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
+		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Hold"),
 		column.Text("month").Sortable().Searchable(),
 		column.Badge("status").Sortable().Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
@@ -106,7 +110,6 @@ func (Invoices) Can(r *web.Request, op admin.Op, _ *models.Invoice) error {
 	}
 	return auth.Allow(allowed)
 }
-
 
 // Relations lists the monthly statistics for the invoice's single integration.
 func (Invoices) Relations() []admin.Relation {
