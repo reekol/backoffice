@@ -12,6 +12,15 @@ import (
 	"app/models"
 )
 
+// BelongsToText configures a BelongsTo column to render its selected related
+// field using the standard text component.
+func BelongsToText(foreignKey, resource, display, label string) column.Column {
+	return column.BelongsTo(foreignKey, resource).
+		Display(display).
+		Label(label).
+		Component("text")
+}
+
 // Invoices is the admin resource for integration invoices.
 type Invoices struct{ admin.Base[models.Invoice] }
 
@@ -30,11 +39,11 @@ func (Invoices) Meta() admin.Meta {
 func (Invoices) Table() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID").Searchable(),
-		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
-		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
-		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
-		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
-		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Hold"),
+		BelongsToText("integration_id", "integrations", "name", "Integration"),
+		BelongsToText("integration_id", "integrations", "date_from", "Date from"),
+		BelongsToText("integration_id", "integrations", "date_to", "Date to"),
+		BelongsToText("integration_id", "integrations", "active", "Active"),
+		BelongsToText("integration_id", "integrations", "hold", "Hold"),
 		column.Text("month").Sortable().Searchable(),
 		column.Badge("status").Sortable().Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
@@ -64,7 +73,11 @@ func (Invoices) Form() []field.Field {
 func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
-		column.BelongsTo("integration_id", "integrations").Label("Integration"),
+		BelongsToText("integration_id", "integrations", "name", "Integration"),
+		BelongsToText("integration_id", "integrations", "date_from", "Date from"),
+		BelongsToText("integration_id", "integrations", "date_to", "Date to"),
+		BelongsToText("integration_id", "integrations", "active", "Active"),
+		BelongsToText("integration_id", "integrations", "hold", "Hold"),
 		column.Text("month"),
 		column.Badge("status").Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
