@@ -60,7 +60,7 @@ func (Invoices) Form() []field.Field {
 func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
-		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
+		column.BelongsTo("integration_id", "integrations").Label("Integration"),
 		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Integration hold"),
 		column.Text("month"),
 		column.Badge("status").Tones(map[any]string{
