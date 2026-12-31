@@ -31,6 +31,7 @@ func (Settings) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
 		column.Text("value"),
+		column.Toggle("is_secret"),
 	}
 }
 
@@ -38,6 +39,7 @@ func (Settings) Form() []field.Field {
 	return []field.Field{
 		field.Text("name").Required().Max(255).Unique("settings", "name"),
 		field.Textarea("value"),
+		field.Toggle("is_secret"),
 	}
 }
 
@@ -45,6 +47,7 @@ func (Settings) Detail() []column.Column {
 	return []column.Column{
 		column.Text("name"),
 		column.Text("value"),
+		column.Boolean("is_secret"),
 	}
 }
 
