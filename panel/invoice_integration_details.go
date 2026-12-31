@@ -1,77 +1,84 @@
 package panel
 
 import (
+	"strconv"
+
 	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/column"
-	"github.com/tungstengo/tungsten/admin/field"
 	"go.laravel.com/auth"
+	"go.laravel.com/model"
 	"go.laravel.com/web"
 
 	"app/access"
 	"app/models"
 )
 
-// Integrations is the admin resource for external integrations.
-type Integrations struct{ admin.Base[models.Integration] }
+// InvoiceIntegrationDetails loads the complete Integration model for the
+// invoice's relation and presents its fields on the related record detail page.
+type InvoiceIntegrationDetails struct{ admin.Base[models.Integration] }
 
-func (Integrations) Meta() admin.Meta {
+func (InvoiceIntegrationDetails) Meta() admin.Meta {
 	return admin.Meta{
-		Slug:        "integrations",
-		Label:       "Integrations",
-		Singular:    "integration",
-		Icon:        "plugin",
-		Group:       "Configuration",
-		DefaultSort: "name",
-		Search:      []string{"name"},
+		Slug:     "invoice-integration-details",
+		Label:    "Integration details",
+		Singular: "integration",
 	}
 }
 
-func (Integrations) Table() []column.Column {
+func (InvoiceIntegrationDetails) InMenu(*web.Request) bool { return false }
+
+// Table keeps the relation compact: opening the linked Integration shows its
+// dedicated detail panel below.
+func (InvoiceIntegrationDetails) Table() []column.Column {
 	return []column.Column{
-		column.Text("name").Sortable().Searchable(),
-		column.Date("date_from").Sortable(),
-		column.Date("date_to").Sortable(),
-		column.Boolean("active"),
-		column.Text("hold"),
+		column.Text("name").Label("Integration"),
 	}
 }
 
-func (Integrations) Form() []field.Field {
-	return []field.Field{
-		field.Text("name").Required().Max(255),
-		field.Password("secret").Required(),
-		field.DateTime("date_from").Required(),
-		field.DateTime("date_to").Required(),
-		field.Toggle("active"),
-		field.Number("hold"),
-	}
-}
-
-func (Integrations) Detail() []column.Column {
+// Detail renders the complete linked Integration as a two-column panel.
+func (InvoiceIntegrationDetails) Detail() []column.Column {
 	return []column.Column{
-		column.Text("name"),
-		column.Date("date_from"),
-		column.Date("date_to"),
-		column.Boolean("active"),
-		column.Text("hold"),
+		column.Section("Integration").Columns(2),
+		column.Date("date_from").Label("Date from"),
+		column.Date("date_to").Label("Date to"),
+		column.Boolean("active").Label("Active"),
+		column.Number("hold").Label("Hold"),
 	}
 }
 
-// Relations lists the endpoints, stats and invoices owned by this integration.
-func (Integrations) Relations() []admin.Relation {
-	return []admin.Relation{
-		admin.HasMany("endpoints", "integration_id"),
-		admin.HasMany("stats", "integration_id"),
-		admin.HasMany("invoices", "integration_id"),
+// Query resolves the parent Invoice and then loads its complete Integration
+// through the model interface, rather than querying Integration columns.
+func (InvoiceIntegrationDetails) Query(r *web.Request, q *model.Builder[models.Integration]) *model.Builder[models.Integration] {
+	values := r.URL.Query()
+	if values.Get("parent") != "invoices" {
+		return q.WhereEq("id", int64(-1))
 	}
+
+	invoiceID, err := strconv.ParseInt(values.Get("parent_id"), 10, 64)
+	if err != nil || invoiceID <= 0 {
+		return q.WhereEq("id", int64(-1))
+	}
+
+	invoice, err := model.Find[models.Invoice](r, invoiceID)
+	if err != nil {
+		return q.WhereEq("id", int64(-1))
+	}
+
+	integration, err := model.Find[models.Integration](r, invoice.IntegrationID)
+	if err != nil {
+		return q.WhereEq("id", int64(-1))
+	}
+
+	return q.WhereEq("id", integration.ID)
 }
 
-func (Integrations) Can(r *web.Request, op admin.Op, _ *models.Integration) error {
-	u := models.CurrentUser(r)
-	if u == nil {
+// Can reuses invoice view permission: integration details are part of the invoice.
+func (InvoiceIntegrationDetails) Can(r *web.Request, op admin.Op, _ *models.Integration) error {
+	user := models.CurrentUser(r)
+	if user == nil {
 		return auth.Allow(false)
 	}
-	allowed, err := access.HasPermission(r, u.ID, "integrations."+string(op))
+	allowed, err := access.HasPermission(r, user.ID, "invoices.view")
 	if err != nil {
 		return err
 	}
