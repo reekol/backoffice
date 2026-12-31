@@ -1,8 +1,6 @@
 package panel
 
 import (
-	"strings"
-
 	"github.com/tungstengo/tungsten/admin"
 	"github.com/tungstengo/tungsten/admin/column"
 	"github.com/tungstengo/tungsten/admin/field"
@@ -13,14 +11,6 @@ import (
 	"app/access"
 	"app/models"
 )
-
-// BelongsToText returns the dotted field path for a text column backed by a
-// belongs-to relation. The resource slug is converted to the model relation
-// name (for example, "integrations" becomes "integration").
-func BelongsToText(_ string, resource, display, _ string) string {
-	relation := strings.TrimSuffix(resource, "s")
-	return relation + "." + display
-}
 
 // Invoices is the admin resource for integration invoices.
 type Invoices struct{ admin.Base[models.Invoice] }
@@ -40,11 +30,11 @@ func (Invoices) Meta() admin.Meta {
 func (Invoices) Table() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID").Searchable(),
-		column.Text(BelongsToText("integration_id", "integrations", "name", "Integration")).Label("Integration"),
-		column.Text(BelongsToText("integration_id", "integrations", "date_from", "Date from")).Label("Date from"),
-		column.Text(BelongsToText("integration_id", "integrations", "date_to", "Date to")).Label("Date to"),
-		column.Text(BelongsToText("integration_id", "integrations", "active", "Active")).Label("Active"),
-		column.Text(BelongsToText("integration_id", "integrations", "hold", "Hold")).Label("Hold"),
+		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
+		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
+		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
+		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
+		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Hold"),
 		column.Text("month").Sortable().Searchable(),
 		column.Badge("status").Sortable().Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
@@ -74,11 +64,7 @@ func (Invoices) Form() []field.Field {
 func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
-		column.Text(BelongsToText("integration_id", "integrations", "name", "Integration")).Label("Integration"),
-		column.Text(BelongsToText("integration_id", "integrations", "date_from", "Date from")).Label("Date from"),
-		column.Text(BelongsToText("integration_id", "integrations", "date_to", "Date to")).Label("Date to"),
-		column.Text(BelongsToText("integration_id", "integrations", "active", "Active")).Label("Active"),
-		column.Text(BelongsToText("integration_id", "integrations", "hold", "Hold")).Label("Hold"),
+		column.BelongsTo("integration_id", "integrations").Label("Integration"),
 		column.Text("month"),
 		column.Badge("status").Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
