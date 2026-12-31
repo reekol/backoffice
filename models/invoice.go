@@ -29,9 +29,9 @@ type Invoice struct {
 	CreatedAt     time.Time    `json:"created_at"`
 	UpdatedAt     time.Time    `json:"updated_at"`
 
-    IntegrationName      string    `json:"integration_name" gorm:"-"`
-    IntegrationDateFrom  time.Time `json:"integration_date_from" gorm:"-"`
-    IntegrationDateTo    time.Time `json:"integration_date_to" gorm:"-"`
-    IntegrationActive    bool      `json:"integration_active" gorm:"-"`
-    IntegrationHoldValue float64   `json:"integration_hold_value" gorm:"-"`
+    IntegrationName      string    `json:"integration_name" db:"-"`
+    IntegrationDateFrom  time.Time `json:"integration_date_from" db:"-"`
+    IntegrationDateTo    time.Time `json:"integration_date_to" db:"-"`
+    IntegrationActive    bool      `json:"integration_active" db:"-"`
+    IntegrationHoldValue float64   `json:"integration_hold_value" db:"-"`
 }
