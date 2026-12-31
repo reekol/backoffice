@@ -202,6 +202,49 @@
 
     register("field", "setting-secret", SecretSettingField);
 
+    // Copy a setting's value directly from its table cell.
+    function CopySettingValue({ value, full }) {
+        const text = value == null ? "" : String(value);
+        if (full) return h("span", { className: "whitespace-pre-wrap break-all" }, text);
+
+        return h("div", { className: "flex min-w-0 items-center gap-2" },
+            h("span", { className: "min-w-0 flex-1 truncate", title: text }, text),
+            h("button", {
+                type: "button",
+                className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent",
+                "aria-label": "Copy setting value",
+                title: "Copy to clipboard",
+                onClick: (event) => {
+                    event.stopPropagation();
+                    if (!navigator.clipboard || !navigator.clipboard.writeText) {
+                        window.Admin.notify("Clipboard access is unavailable.");
+                        return;
+                    }
+                    navigator.clipboard.writeText(text)
+                        .then(() => window.Admin.notify("Value copied to clipboard."))
+                        .catch(() => window.Admin.notify("Could not copy value to clipboard."));
+                }
+            },
+                h("svg", {
+                    viewBox: "0 0 24 24",
+                    width: "16",
+                    height: "16",
+                    fill: "none",
+                    stroke: "currentColor",
+                    strokeWidth: "1.8",
+                    strokeLinecap: "round",
+                    strokeLinejoin: "round",
+                    "aria-hidden": "true"
+                },
+                    h("rect", { x: "8", y: "8", width: "12", height: "12", rx: "2" }),
+                    h("path", { d: "M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" })
+                )
+            )
+        );
+    }
+
+    register("column", "copy-setting-value", CopySettingValue);
+
     // The column renderer receives the cell value, not the whole record.
     // Read the adjacent Secret boolean from the rendered row/detail record.
 
