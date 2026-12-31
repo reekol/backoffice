@@ -352,12 +352,11 @@ main:has(#login-email) > div > div:first-child {
 
 
 /* Mask secret values in the Settings resource table.
-   The rendered table is a plain table; identify Settings rows by their record links
-   and check the Is secret toggle in the third cell. */
-table tr:has(> td:first-child a[href*="/admin/r/settings/"]):has(> td:nth-child(3) svg.text-positive) > td:nth-child(2) {
+   The Is secret toggle exposes its state through aria-checked. */
+table tr:has(> td:first-child a[href*="/admin/r/settings/"]):has(> td:nth-child(3) button[role="switch"][aria-checked="true"]) > td:nth-child(2) {
     -webkit-text-security: disc;
 }
 
-table tr:has(> td:first-child a[href*="/admin/r/settings/"]):has(> td:nth-child(3) svg.text-positive) > td:nth-child(2) button {
+table tr:has(> td:first-child a[href*="/admin/r/settings/"]):has(> td:nth-child(3) button[role="switch"][aria-checked="true"]) > td:nth-child(2) button {
     display: none;
 }
