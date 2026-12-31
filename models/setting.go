@@ -1,6 +1,9 @@
 package models
 
-import "time"
+import (
+	"encoding/json"
+	"time"
+)
 
 // Setting stores an application setting as a name/value pair.
 type Setting struct {
