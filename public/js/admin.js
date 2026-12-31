@@ -344,6 +344,63 @@
     }
     register("column", "invoice-stat-eur", InvoiceStatEUR);
 
+    const invoiceIntegrationCache = new Map();
+
+    function loadInvoiceIntegration(id) {
+        const key = String(id ?? "");
+        if (!key) return Promise.reject(new Error("Integration is unavailable."));
+        if (!invoiceIntegrationCache.has(key)) {
+            const request = window.Admin.request("GET", window.Admin.path + "/api/view/integrations/" + encodeURIComponent(key))
+                .then((response) => {
+                    if (!response || !response.data) throw new Error("Integration details are unavailable.");
+                    return response.data;
+                })
+                .catch((error) => {
+                    invoiceIntegrationCache.delete(key);
+                    throw error;
+                });
+            invoiceIntegrationCache.set(key, request);
+        }
+        return invoiceIntegrationCache.get(key);
+    }
+
+    function InvoiceIntegrationDetails({ value }) {
+        const [state, setState] = React.useState({ loading: true, integration: null, error: "" });
+        React.useEffect(() => {
+            let active = true;
+            setState({ loading: true, integration: null, error: "" });
+            loadInvoiceIntegration(value).then(
+                (integration) => { if (active) setState({ loading: false, integration, error: "" }); },
+                (error) => { if (active) setState({ loading: false, integration: null, error: error && error.message ? error.message : "Could not load integration details." }); }
+            );
+            return () => { active = false; };
+        }, [value]);
+
+        if (state.loading) return h("span", { className: "text-sm text-ink-muted" }, "Loading…");
+        if (!state.integration) return h("span", { className: "text-sm text-ink-muted" }, state.error || "Unavailable");
+
+        const integration = state.integration;
+        const date = (input) => {
+            if (!input) return "—";
+            const parsed = new Date(input);
+            if (Number.isNaN(parsed.getTime())) return String(input);
+            return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(parsed);
+        };
+        const items = [
+            ["Date from", date(integration.date_from)],
+            ["Date to", date(integration.date_to)],
+            ["Active", integration.active ? "Yes" : "No"],
+            ["Hold", integration.hold == null ? "—" : String(integration.hold)]
+        ];
+        return h("div", { className: "w-full overflow-hidden rounded-lg border border-line" },
+            h("table", { className: "w-full text-sm" },
+                h("tbody", null, items.map(([label, text]) =>
+                    h("tr", { key: label, className: "border-b border-line last:border-b-0" },
+                        h("th", { className: "w-1/3 px-3 py-2 text-start font-normal text-ink-muted" }, label),
+                        h("td", { className: "px-3 py-2" }, text))))));
+    }
+    register("column", "invoice-integration-details", InvoiceIntegrationDetails);
+
 
     // Per-resource, opt-in live updates.
     const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints", "currencies", "settings"]);
