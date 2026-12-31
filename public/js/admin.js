@@ -204,11 +204,34 @@
 
     // Copy a setting's value directly from its table cell.
     function CopySettingValue({ value, full }) {
+        const React = window.Admin.React;
         const text = value == null ? "" : String(value);
+        const cellRef = React.useRef(null);
+        const [secret, setSecret] = React.useState(false);
+
+        React.useEffect(() => {
+            if (full) return;
+            const row = cellRef.current && cellRef.current.closest("tr");
+            if (!row) return;
+
+            // Settings columns are name, value, is_secret. The built-in toggle
+            // renders its enabled state with the text-positive check icon.
+            const syncSecretState = () => {
+                const secretCell = row.cells && row.cells[2];
+                setSecret(!!(secretCell && secretCell.querySelector("svg.text-positive")));
+            };
+
+            syncSecretState();
+            const observer = new MutationObserver(syncSecretState);
+            observer.observe(row, { subtree: true, childList: true, attributes: true, attributeFilter: ["class"] });
+            return () => observer.disconnect();
+        }, [full]);
+
         if (full) return h("span", { className: "whitespace-pre-wrap break-all" }, text);
 
-        return h("div", { className: "flex min-w-0 items-center gap-2" },
-            h("span", { className: "min-w-0 flex-1 truncate", title: text }, text),
+        const displayText = secret ? "****************" : text;
+        return h("div", { ref: cellRef, className: "flex min-w-0 items-center gap-2" },
+            h("span", { className: "min-w-0 flex-1 truncate", title: displayText }, displayText),
             h("button", {
                 type: "button",
                 className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent",
