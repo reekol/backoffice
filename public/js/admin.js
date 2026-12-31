@@ -344,6 +344,41 @@
     }
     register("column", "invoice-stat-eur", InvoiceStatEUR);
 
+    // Render the persisted invoice Stats JSON as a readable two-column table.
+    function InvoiceStatsTable({ value }) {
+        let items = [];
+        try {
+            const parsed = typeof value === "string" ? JSON.parse(value || "[]") : value;
+            if (Array.isArray(parsed)) items = parsed;
+        } catch (_) {
+            return h("p", { className: "text-sm text-danger" }, "The stored Stats snapshot is not valid JSON.");
+        }
+
+        if (!items.length) {
+            return h("p", { className: "text-sm text-ink-muted" }, "No Stats recorded for this billing period.");
+        }
+
+        return h("div", { className: "admin-invoice-stats-table-wrap" },
+            h("table", { className: "admin-invoice-stats-table" },
+                h("thead", null,
+                    h("tr", null,
+                        h("th", { scope: "col" }, "Stat"),
+                        h("th", { scope: "col" }, "Value")
+                    )
+                ),
+                h("tbody", null, items.map((item, index) =>
+                    h("tr", { key: String(item?.name ?? index) },
+                        h("td", null, h(InvoiceStatLabel, { value: item?.name })),
+                        h("td", { className: "admin-invoice-stats-value" },
+                            item?.value == null ? "—" : String(item.value)
+                        )
+                    )
+                ))
+            )
+        );
+    }
+    register("column", "invoice-stats-table", InvoiceStatsTable);
+
     // Invoice integration details are shown by the linked Integrations resource.
 
 

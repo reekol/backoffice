@@ -78,7 +78,7 @@ func (Invoices) Detail() []column.Column {
 		column.Boolean("integration_active").Label("Active"),
 		column.Number("integration_hold_value").Label("Hold (%)"),
 		column.Section("Monthly Stats snapshot").Columns(1),
-		column.Text("stats_snapshot").Label("Stats (JSON)"),
+		column.Text("stats_snapshot").Label("Monthly Stats").Component("invoice-stats-table"),
 	}
 }
 
