@@ -12,7 +12,7 @@ import (
 
 // ensureInvoiceForStats creates or updates the invoice for a Stats
 // integration/month pair through the Invoice model lifecycle. Existing payment
-// state and ULID are preserved.
+// state, ULID, and integration snapshot are preserved.
 func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	if stats.IntegrationID == nil || *stats.IntegrationID <= 0 || stats.Time.IsZero() {
 		return nil
@@ -50,17 +50,38 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	return model.Save(ctx, &invoice)
 }
 
-// OnInvoiceCreated assigns a ULID to invoices created through any model
-// workflow, including the admin resource.
+// OnInvoiceCreated assigns a ULID and captures the integration values once.
+// Later invoice updates deliberately do not refresh this snapshot.
 func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) error {
 	invoice := event.Model
-	if invoice.ULID != "" {
-		return nil
-	}
-	id, err := ulid.New(time.Now().UTC())
+
+	integrations, err := model.Query[models.Integration]().
+		WhereEq("id", invoice.IntegrationID).
+		Limit(1).
+		Get(ctx)
 	if err != nil {
 		return err
 	}
-	invoice.ULID = id
+	if len(integrations) != 1 {
+		return nil
+	}
+
+	integration := integrations[0]
+	invoice.IntegrationName = integration.Name
+	dateFrom := integration.DateFrom
+	dateTo := integration.DateTo
+	invoice.IntegrationDateFrom = &dateFrom
+	invoice.IntegrationDateTo = &dateTo
+	invoice.IntegrationActive = integration.Active
+	invoice.IntegrationHoldValue = integration.Hold
+
+	if invoice.ULID == "" {
+		id, err := ulid.New(time.Now().UTC())
+		if err != nil {
+			return err
+		}
+		invoice.ULID = id
+	}
+
 	return model.Save(ctx, &invoice)
 }
