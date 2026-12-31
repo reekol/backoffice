@@ -30,7 +30,7 @@ func (Settings) Meta() admin.Meta {
 func (Settings) Table() []column.Column {
 	return []column.Column{
 		column.Text("name").Sortable().Searchable(),
-		column.Text("value"),
+		column.Text("value").Component("copy-setting-value"),
 		column.Toggle("is_secret"),
 	}
 }
