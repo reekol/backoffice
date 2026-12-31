@@ -372,6 +372,9 @@
             h("table", { className: "admin-invoice-stats-table" },
                 h("thead", null,
                     h("tr", null,
+                        h("th", { scope: "colgroup", colSpan: 2, className: "admin-invoice-stats-title" }, "Monthly Stats snapshot")
+                    ),
+                    h("tr", null,
                         h("th", { scope: "col" }, "Stat"),
                         h("th", { scope: "col" }, "Value")
                     )
