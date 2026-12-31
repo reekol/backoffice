@@ -357,3 +357,8 @@ table tr:has(> td:first-child a[href*="/admin/r/settings/"]):has(> td:nth-child(
     -webkit-text-security: disc;
 }
 
+/* Subtle separators between related-resource sections on record detail pages. */
+.adm-main section.mt-10 {
+    border-top: 1px solid var(--color-line);
+    padding-top: 1.5rem;
+}
