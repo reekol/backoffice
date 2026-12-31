@@ -60,7 +60,7 @@ func (Invoices) Form() []field.Field {
 func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
-		column.BelongsTo("integration_id", "integrations").Label("Integration"),
+		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
 		column.Text("month"),
 		column.Badge("status").Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
@@ -94,7 +94,6 @@ func (Invoices) Filters() []filter.Filter {
 	}
 }
 
-// Can applies the invoice resource permissions for every admin operation.
 func (Invoices) Can(r *web.Request, op admin.Op, _ *models.Invoice) error {
 	user := models.CurrentUser(r)
 	if user == nil {
