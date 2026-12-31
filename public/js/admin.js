@@ -342,44 +342,6 @@
                 style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2
             }).format(amount) : "—");
     }
-
-    function InvoiceIntegrationPanel({ value }) {
-        const [state, setState] = React.useState({ integration: null, loading: true, error: "" });
-        React.useEffect(() => {
-            let active = true;
-            setState({ integration: null, loading: true, error: "" });
-            loadInvoiceIntegration(value).then(
-                (integration) => { if (active) setState({ integration, loading: false, error: "" }); },
-                (error) => { if (active) setState({ integration: null, loading: false, error: error?.message || "Could not load integration details." }); }
-            );
-            return () => { active = false; };
-        }, [value]);
-
-        if (state.loading) return h("span", { className: "text-sm text-ink-muted" }, "Loading integration details…");
-        if (!state.integration) return h("span", { className: "text-sm text-ink-muted" }, state.error || "Integration details unavailable");
-
-        const integration = state.integration;
-        const date = (input) => {
-            if (!input) return "—";
-            const parsed = new Date(input);
-            if (Number.isNaN(parsed.getTime())) return String(input);
-            return new Intl.DateTimeFormat(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" }).format(parsed);
-        };
-        const items = [
-            ["Date from", date(integration.date_from)],
-            ["Date to", date(integration.date_to)],
-            ["Active", integration.active ? "Yes" : "No"],
-            ["Hold", integration.hold == null ? "—" : String(integration.hold)]
-        ];
-        return h("div", { className: "w-full overflow-hidden rounded-lg border border-line" },
-            h("table", { className: "w-full text-sm" },
-                h("tbody", null, items.map(([label, text]) =>
-                    h("tr", { key: label, className: "border-b border-line last:border-b-0" },
-                        h("th", { className: "w-1/3 px-3 py-2 text-start font-normal text-ink-muted" }, label),
-                        h("td", { className: "px-3 py-2" }, text))))));
-    }
-    register("column", "invoice-integration-panel", InvoiceIntegrationPanel);
-
     register("column", "invoice-stat-eur", InvoiceStatEUR);
 
     const invoiceIntegrationCache = new Map();
