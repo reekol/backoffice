@@ -45,6 +45,7 @@ func (Invoices) Table() []column.Column {
 
 func (Invoices) Form() []field.Field {
 	return []field.Field{
+		field.Text("ulid").Label("ULID").Required(),
 		field.BelongsTo("integration_id", "integrations").Display("name").Required(),
 		field.Text("month").Required().Regex("^[0-9]{4}-(0[1-9]|1[0-2])$").Help("Billing month in YYYY-MM format."),
 		field.Select("status").Options([]field.Option{
@@ -53,7 +54,13 @@ func (Invoices) Form() []field.Field {
 			{Value: models.InvoiceStatusPaid, Label: models.InvoiceStatusPaid},
 			{Value: models.InvoiceStatusPastDue, Label: models.InvoiceStatusPastDue},
 		}).Required(),
-		field.DateTime("paid_at"),
+		field.DateTime("paid_at").Label("Paid at"),
+		field.Text("integration_name").Label("Integration name snapshot"),
+		field.DateTime("integration_date_from").Label("Integration date from"),
+		field.DateTime("integration_date_to").Label("Integration date to"),
+		field.Boolean("integration_active").Label("Integration active snapshot"),
+		field.Number("integration_hold_value").Label("Integration hold (%) snapshot"),
+		field.Text("stats_snapshot").Label("Monthly Stats snapshot").Component("json-editor"),
 	}
 }
 
