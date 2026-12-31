@@ -727,4 +727,44 @@
     window.addEventListener("popstate", syncLiveUpdateControl);
     syncLiveUpdateControl();
 
+
+
+    // Print only the invoice detail content, without the page actions.
+    function isInvoiceDetailPage() {
+        const segments = window.location.pathname.split("/").filter(Boolean);
+        const index = segments.findIndex((part) => part === "r" || part === "resources");
+        if (index < 0 || segments[index + 1] !== "invoices") return false;
+        const record = segments[index + 2];
+        return Boolean(record && record !== "create" && record !== "edit");
+    }
+
+    function syncInvoicePrintButton() {
+        document.querySelectorAll(".admin-invoice-print-button").forEach((button) => button.remove());
+        if (!isInvoiceDetailPage()) return;
+
+        const editButton = [...document.querySelectorAll("button")].find((button) =>
+            button.textContent.trim() === "Edit"
+        );
+        if (!editButton?.parentElement) return;
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "admin-invoice-print-button";
+        button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v7H7z"/><path d="M17 11h.01"/></svg><span>Print</span>';
+        button.setAttribute("aria-label", "Print invoice");
+        button.addEventListener("click", () => {
+            document.body.classList.add("admin-print-invoice");
+            window.addEventListener("afterprint", () => {
+                document.body.classList.remove("admin-print-invoice");
+            }, { once: true });
+            window.print();
+        });
+        editButton.insertAdjacentElement("afterend", button);
+    }
+
+    const invoicePrintObserver = new MutationObserver(syncInvoicePrintButton);
+    invoicePrintObserver.observe(document.documentElement, { childList: true, subtree: true });
+    window.addEventListener("popstate", syncInvoicePrintButton);
+    syncInvoicePrintButton();
+
 })();
