@@ -72,8 +72,7 @@ func (Invoices) Detail() []column.Column {
 		column.Date("paid_at").Label("Paid at"),
 		column.Text("created_at").Component("full-datetime"),
 		column.Text("updated_at").Component("full-datetime"),
-		column.Section("Monthly stats").Columns(1),
-		column.Text("id").Label("Integration statistics").Component("invoice-monthly-stats").Span(2),
+		column.Text("id").Label("Monthly stats").Component("invoice-monthly-stats").Span(2),
 	}
 }
 
