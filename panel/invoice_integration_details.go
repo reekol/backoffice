@@ -26,7 +26,10 @@ func (InvoiceIntegrationDetails) InMenu(*web.Request) bool { return false }
 
 func (InvoiceIntegrationDetails) Table() []column.Column {
 	return []column.Column{
-		column.Text("integration_id").Label("Integration").Component("invoice-integration-details"),
+		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
+		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
+		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
+		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Hold"),
 	}
 }
 
