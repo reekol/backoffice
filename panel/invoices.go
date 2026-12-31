@@ -72,7 +72,12 @@ func (Invoices) Detail() []column.Column {
 		column.Text("created_at").Component("full-datetime"),
 		column.Text("updated_at").Component("full-datetime"),
 //		column.Section("Integration"),
-
+		column.Section("Integration"),
+		column.Text("integration_name").Label("Name"),
+		column.Date("integration_date_from").Label("Date from"),
+		column.Date("integration_date_to").Label("Date to"),
+		column.Boolean("integration_active").Label("Active"),
+		column.Number("integration_hold").Label("Hold"),
 //		column.BelongsTo("integration_id", "integrations").Display("name").As("integration_name"),
 //		column.BelongsTo("integration_id", "integrations").Display("active").As("integration_active"),
 //		column.BelongsTo("integration_id", "integrations").Display("date_hold").As("integration_hold"),
@@ -110,6 +115,5 @@ func (Invoices) Can(r *web.Request, op admin.Op, _ *models.Invoice) error {
 func (Invoices) Relations() []admin.Relation {
 	return []admin.Relation{
 		admin.HasMany("invoice-monthly-stats", "integration_id").Label("Monthly stats"),
-		admin.HasOne("integration", "integration_id").Label("Integration"),
 	}
 }
