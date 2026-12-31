@@ -60,7 +60,8 @@ func (Invoices) Form() []field.Field {
 func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
-		column.BelongsTo("integration_id", "integrations").Label("Integration"),
+		column.Section("Integration details").Columns(2),
+		column.Text("integration").Label("Integration").Component("invoice-integration-panel"),
 		column.Text("month"),
 		column.Badge("status").Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
@@ -110,7 +111,6 @@ func (Invoices) Can(r *web.Request, op admin.Op, _ *models.Invoice) error {
 
 func (Invoices) Relations() []admin.Relation {
 	return []admin.Relation{
-		admin.HasMany("invoice-integration-details", "id").Label("Integration details"),
 		admin.HasMany("invoice-monthly-stats", "integration_id").Label("Monthly stats"),
 	}
 }
