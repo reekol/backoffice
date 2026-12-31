@@ -349,3 +349,15 @@ main:has(#login-email) > div > div:first-child {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
 }
+
+
+/* Mask the Settings value cell when the IsSecret toggle in the same row is on.
+   Settings columns: Name, Value, IsSecret. The positive icon marks an enabled toggle. */
+.adm-table tbody tr:has(> td:nth-child(3) svg.text-positive) > td:nth-child(2) span {
+    -webkit-text-security: disc;
+    pointer-events: none;
+}
+
+.adm-table tbody tr:has(> td:nth-child(3) svg.text-positive) > td:nth-child(2) button {
+    display: none;
+}
