@@ -110,6 +110,7 @@ func (Invoices) Can(r *web.Request, op admin.Op, _ *models.Invoice) error {
 
 func (Invoices) Relations() []admin.Relation {
 	return []admin.Relation{
+		admin.HasMany("invoice-integration-details", "id").Label("Integration details"),
 		admin.HasMany("invoice-monthly-stats", "integration_id").Label("Monthly stats"),
 	}
 }
