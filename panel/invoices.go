@@ -86,7 +86,7 @@ func (Invoices) Detail() []column.Column {
 		column.Date("integration_date_to").Label("Date to"),
 		column.Boolean("integration_active").Label("Active"),
 		column.Number("integration_hold_value").Label("Hold (%)"),
-		column.Text("stats_snapshot").Label("").Component("invoice-stats-table"),
+		column.Text("stats_snapshot").Label("").Component("invoice-stats-table").Span(2),
 	}
 }
 
