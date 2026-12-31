@@ -70,7 +70,7 @@ func (Invoices) Detail() []column.Column {
 		column.Date("paid_at").Label("Paid at"),
 		column.Text("created_at").Component("full-datetime"),
 		column.Text("updated_at").Component("full-datetime"),
-		column.Section("Integration"),
+//		column.Section("Integration"),
 		column.BelongsTo("integration_id", "integrations").Label("Integration"),
 		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
 		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
