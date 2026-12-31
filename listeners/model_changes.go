@@ -2,6 +2,7 @@ package listeners
 
 import (
 	"context"
+	"time"
 
 	"go.laravel.com/model"
 
@@ -33,7 +34,15 @@ func OnStatsUpdated(ctx context.Context, event model.Updated[models.Stats]) erro
 	return nil
 }
 
-func OnStatsDeleted(_ context.Context, _ model.Deleted[models.Stats]) error {
+func OnStatsDeleted(ctx context.Context, event model.Deleted[models.Stats]) error {
+	stats := event.Model
+	if stats.IntegrationID != nil && *stats.IntegrationID > 0 && !stats.Time.IsZero() {
+		statDate := stats.Time.UTC()
+		month := time.Date(statDate.Year(), statDate.Month(), 1, 0, 0, 0, 0, time.UTC).Format("2006-01")
+		if err := refreshInvoiceStatsSnapshot(ctx, *stats.IntegrationID, month); err != nil {
+			return err
+		}
+	}
 	realtime.Publish("stats", "deleted")
 	return nil
 }

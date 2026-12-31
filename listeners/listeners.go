@@ -19,6 +19,7 @@ var All = []laravel.Listener{
 	laravel.Listen(OnStatsUpdated),
 	laravel.Listen(OnStatsDeleted),
 	laravel.Listen(OnInvoiceCreated),
+	laravel.Listen(OnInvoiceUpdated),
 	laravel.Listen(OnIntegrationCreated),
 	laravel.Listen(OnIntegrationUpdated),
 	laravel.Listen(OnIntegrationDeleted),
