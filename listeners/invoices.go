@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"go.laravel.com/db"
 	"go.laravel.com/model"
 
 	"app/models"
@@ -11,8 +12,7 @@ import (
 )
 
 // ensureInvoiceForStats creates or updates the invoice for a Stats
-// integration/month pair through the Invoice model lifecycle. Existing payment
-// state, ULID, and integration snapshot are preserved.
+// integration/month pair through the Invoice model lifecycle.
 func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	if stats.IntegrationID == nil || *stats.IntegrationID <= 0 || stats.Time.IsZero() {
 		return nil
@@ -50,11 +50,9 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 	return model.Save(ctx, &invoice)
 }
 
-// OnInvoiceCreated assigns a ULID and captures the integration values once.
-// Later invoice updates deliberately do not refresh this snapshot.
-func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) error {
-	invoice := event.Model
-
+// syncInvoiceIntegrationDetails refreshes the persisted Integration details
+// without calling model.Save, avoiding a recursive Invoice.Updated event.
+func syncInvoiceIntegrationDetails(ctx context.Context, invoice models.Invoice, assignULID bool) error {
 	integrations, err := model.Query[models.Integration]().
 		WhereEq("id", invoice.IntegrationID).
 		Limit(1).
@@ -67,21 +65,33 @@ func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) 
 	}
 
 	integration := integrations[0]
-	invoice.IntegrationName = integration.Name
-	dateFrom := integration.DateFrom
-	dateTo := integration.DateTo
-	invoice.IntegrationDateFrom = &dateFrom
-	invoice.IntegrationDateTo = &dateTo
-	invoice.IntegrationActive = integration.Active
-	invoice.IntegrationHoldValue = integration.Hold
+	values := db.Values{
+		"integration_name":       integration.Name,
+		"integration_date_from": integration.DateFrom,
+		"integration_date_to":   integration.DateTo,
+		"integration_active":     integration.Active,
+		"integration_hold_value": integration.Hold,
+	}
 
-	if invoice.ULID == "" {
+	if assignULID && invoice.ULID == "" {
 		id, err := ulid.New(time.Now().UTC())
 		if err != nil {
 			return err
 		}
-		invoice.ULID = id
+		values["ulid"] = id
 	}
 
-	return model.Save(ctx, &invoice)
+	_, err = db.Table("invoices").WhereEq("id", invoice.ID).Update(ctx, values)
+	return err
+}
+
+// OnInvoiceCreated assigns a ULID and captures the current Integration details.
+func OnInvoiceCreated(ctx context.Context, event model.Created[models.Invoice]) error {
+	return syncInvoiceIntegrationDetails(ctx, event.Model, true)
+}
+
+// OnInvoiceUpdated refreshes the Integration details whenever an Invoice is
+// updated. A direct table update avoids recursively dispatching this event.
+func OnInvoiceUpdated(ctx context.Context, event model.Updated[models.Invoice]) error {
+	return syncInvoiceIntegrationDetails(ctx, event.Model, false)
 }

@@ -13,8 +13,8 @@ const (
 	InvoiceStatusPastDue  = "Past Due"
 )
 
-// Invoice stores the payment state and an immutable snapshot of its integration
-// for one billing month. Its financial values are derived from monthly Stats.
+// Invoice stores payment state and the Integration details copied at its most
+// recent update. Its financial values are derived from monthly Stats.
 type Invoice struct {
 	model.Model
 
