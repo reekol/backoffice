@@ -1,8 +1,6 @@
 package models
 
-import (
-	"time"
-)
+import "time"
 
 // Setting stores an application setting as a name/value pair.
 type Setting struct {
@@ -13,4 +11,3 @@ type Setting struct {
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`
 }
-
