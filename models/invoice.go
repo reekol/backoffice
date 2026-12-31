@@ -29,6 +29,7 @@ type Invoice struct {
 	IntegrationDateTo    *time.Time   `json:"integration_date_to"`
 	IntegrationActive    bool         `json:"integration_active"`
 	IntegrationHoldValue float64      `json:"integration_hold_value"`
+	StatsSnapshot        string       `json:"stats_snapshot" db:"stats_snapshot"`
 	Integration          *Integration `json:"integration,omitzero" model:"belongs_to"`
 	IntegrationHold      *Integration `json:"integration_hold,omitzero" model:"belongs_to,foreign_key=integration_id"`
 	CreatedAt            time.Time    `json:"created_at"`
