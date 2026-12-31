@@ -59,6 +59,7 @@ func (Invoices) Form() []field.Field {
 
 func (Invoices) Detail() []column.Column {
 	return []column.Column{
+		column.Section("Invoice information").Help("Additional information about this invoice").Columns(1),
 		column.Text("ulid").Label("ULID"),
 		column.Text("month"),
 		column.Badge("status").Tones(map[any]string{
