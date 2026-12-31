@@ -61,6 +61,7 @@ func (Invoices) Detail() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID"),
 		column.BelongsTo("integration_id", "integrations").Label("Integration"),
+		column.Section("BlaBla").Label("LableBla"),
 		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
 		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
 		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
