@@ -24,7 +24,8 @@ type Invoice struct {
 	Month         string       `json:"month"`
 	Status        string       `json:"status"`
 	PaidAt        *time.Time   `json:"paid_at"`
-	Integration   *Integration `json:"integration,omitzero" model:"belongs_to"`
+	Integration     *Integration `json:"integration,omitzero" model:"belongs_to"`
+	IntegrationHold *Integration `json:"integration_hold,omitzero" model:"belongs_to,foreign_key=integration_id"`
 	CreatedAt     time.Time    `json:"created_at"`
 	UpdatedAt     time.Time    `json:"updated_at"`
 }
