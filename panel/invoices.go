@@ -31,10 +31,6 @@ func (Invoices) Table() []column.Column {
 	return []column.Column{
 		column.Text("ulid").Label("ULID").Searchable(),
 		column.BelongsTo("integration_id", "integrations").Display("name").Label("Integration"),
-		column.BelongsTo("integration_id", "integrations").Display("date_from").Label("Date from"),
-		column.BelongsTo("integration_id", "integrations").Display("date_to").Label("Date to"),
-		column.BelongsTo("integration_id", "integrations").Display("active").Label("Active"),
-		column.BelongsTo("integration_id", "integrations").Display("hold").Label("Hold"),
 		column.Text("month").Sortable().Searchable(),
 		column.Badge("status").Sortable().Tones(map[any]string{
 			models.InvoiceStatusProForma: "neutral",
@@ -86,12 +82,6 @@ func (Invoices) Filters() []filter.Filter {
 	return []filter.Filter{
 		filter.BelongsTo("integration_id", "integrations").Display("name"),
 		filter.Text("month"),
-		filter.Select("status").Options([]field.Option{
-			{Value: models.InvoiceStatusProForma, Label: models.InvoiceStatusProForma},
-			{Value: models.InvoiceStatusFinal, Label: models.InvoiceStatusFinal},
-			{Value: models.InvoiceStatusPaid, Label: models.InvoiceStatusPaid},
-			{Value: models.InvoiceStatusPastDue, Label: models.InvoiceStatusPastDue},
-		}),
 		filter.Select("status").Options([]field.Option{
 			{Value: models.InvoiceStatusProForma, Label: models.InvoiceStatusProForma},
 			{Value: models.InvoiceStatusFinal, Label: models.InvoiceStatusFinal},
