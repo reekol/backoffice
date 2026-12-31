@@ -49,11 +49,11 @@ func (Integrations) Form() []field.Field {
 
 func (Integrations) Detail() []column.Column {
 	return []column.Column{
-		column.Section("Integration").Columns(2),
-		column.Date("date_from").Label("Date from"),
-		column.Date("date_to").Label("Date to"),
-		column.Boolean("active").Label("Active"),
-		column.Number("hold").Label("Hold"),
+		column.Text("name"),
+		column.Date("date_from"),
+		column.Date("date_to"),
+		column.Boolean("active"),
+		column.Text("hold"),
 	}
 }
 
