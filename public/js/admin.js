@@ -388,15 +388,11 @@
 
         const money = new Intl.NumberFormat(undefined, { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
         const label = (name) => name.split(/[._-]+/).map((part) => part.toUpperCase() === "GGR" ? "GGR" : part.charAt(0).toUpperCase() + part.slice(1)).join(" ");
-        return h("div", { className: "w-full overflow-x-auto rounded-lg border border-line" },
-            h("table", { className: "adm-table w-full text-sm" },
-                h("thead", null, h("tr", { className: "border-b border-line bg-surface-sunken/60 text-start text-xs text-ink-muted" },
-                    h("th", { className: "px-3 py-2 text-start font-medium" }, "Metric"),
-                    h("th", { className: "px-3 py-2 text-end font-medium" }, "EUR"))),
-                h("tbody", null, state.rows.map((row) =>
-                    h("tr", { key: row.name, className: "border-b border-line last:border-0" },
-                        h("td", { className: "px-3 py-2" }, label(row.name)),
-                        h("td", { className: "px-3 py-2 text-end tabular-nums" }, Number.isFinite(row.value) ? money.format(row.value) : "—"))))));
+        return h("div", { className: "flex w-full min-w-0 items-center gap-x-8 gap-y-2 overflow-x-auto py-1" },
+            state.rows.map((row) =>
+                h("div", { key: row.name, className: "flex shrink-0 items-baseline gap-2 whitespace-nowrap" },
+                    h("span", { className: "text-sm text-ink-muted" }, label(row.name)),
+                    h("span", { className: "text-sm font-medium tabular-nums" }, Number.isFinite(row.value) ? money.format(row.value) : "—"))));
     }
 
     register("column", "invoice-monthly-stats", InvoiceMonthlyStats);
