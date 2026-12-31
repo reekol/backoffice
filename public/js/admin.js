@@ -202,13 +202,38 @@
 
     register("field", "setting-secret", SecretSettingField);
 
-    // Copy a setting's value directly from its table cell.
+    // Copy a setting's value directly from its table cell. The column
+    // component receives only the cell value, so read IsSecret from the
+    // adjacent toggle cell in the same table row.
     function CopySettingValue({ value, full }) {
+        const React = window.Admin.React;
+        const [isSecret, setIsSecret] = React.useState(true);
+        const cellRef = React.useRef(null);
         const text = value == null ? "" : String(value);
+
+        React.useLayoutEffect(() => {
+            if (full) {
+                setIsSecret(false);
+                return;
+            }
+
+            const valueCell = cellRef.current && cellRef.current.closest("td");
+            const secretCell = valueCell && valueCell.nextElementSibling;
+            // Fail closed if the row structure is unavailable.
+            setIsSecret(!secretCell || !!secretCell.querySelector("svg.text-positive"));
+        }, [full, value]);
 
         if (full) return h("span", { className: "whitespace-pre-wrap break-all" }, text);
 
-        return h("div", { className: "flex min-w-0 items-center gap-2" },
+        if (isSecret) {
+            return h("span", {
+                ref: cellRef,
+                className: "min-w-0 truncate",
+                "aria-label": "Secret value"
+            }, "****************");
+        }
+
+        return h("div", { ref: cellRef, className: "flex min-w-0 items-center gap-2" },
             h("span", { className: "min-w-0 flex-1 truncate", title: text }, text),
             h("button", {
                 type: "button",
