@@ -203,14 +203,15 @@
     register("field", "setting-secret", SecretSettingField);
 
     // Copy a setting's value directly from its table cell.
-    function CopySettingValue({ value, full }) {
-        const text = value == null ? "" : String(value);
+    function CopySettingValue({ value, full, row }) {
+        const fieldValue = row?.isSecret ? "" : value;
+        const text = fieldValue == null ? "" : String(fieldValue);
 
         if (full) return h("span", { className: "whitespace-pre-wrap break-all" }, text);
 
         return h("div", { className: "flex min-w-0 items-center gap-2" },
             h("span", { className: "min-w-0 flex-1 truncate", title: text }, text),
-            value != null && h("button", {
+            fieldValue != null && h("button", {
                 type: "button",
                 className: "inline-flex h-7 w-7 shrink-0 items-center justify-center rounded text-ink-muted hover:bg-surface-sunken hover:text-ink focus:outline-none focus:ring-2 focus:ring-accent",
                 "aria-label": "Copy setting value",
