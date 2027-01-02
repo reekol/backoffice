@@ -1,4 +1,131 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Backoffice
+
+## Local development
+
+### Requirements
+
+- Go 1.27 or newer
+- Node.js 22.18+ (or 24.11+) and npm
+- Git
+
+The application uses SQLite by default, so no separate database server is required.
+
+### 1. Clone and configure
+
+```bash
+git clone https://github.com/reekol/backoffice.git
+cd backoffice
+
+cp .env.example .env
+```
+
+Edit `.env` and set the application URL and initial administrator credentials:
+
+```dotenv
+APP_NAME=Backoffice
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8080
+
+SERVER_HOST=127.0.0.1
+SERVER_PORT=8080
+DATABASE_URL=sqlite:storage/database.sqlite
+
+ADMIN_NAME=Administrator
+ADMIN_EMAIL=admin@example.com
+ADMIN_PASSWORD=change-this-to-a-password-of-at-least-12-characters
+```
+
+Use a password of at least 12 characters. The administrator provisioning command creates the account if it does not exist, or updates its name and password if it already exists.
+
+### 2. Install dependencies
+
+```bash
+go mod download
+npm ci
+```
+
+### 3. Prepare the database and administrator
+
+```bash
+go run . migrate --force
+go run . admin:provision
+```
+
+The SQLite database is created at `storage/database.sqlite`. Keep the `storage/` directory writable by the user running the application.
+
+### 4. Run the application
+
+For a one-command local startup, make the helper executable and run it:
+
+```bash
+chmod +x ./runlocal.sh
+./runlocal.sh
+```
+
+The script creates `.env` from `.env.example` on its first run and asks you to configure it before continuing. It installs frontend dependencies when needed, downloads Go modules, applies migrations, provisions the administrator, and starts the backend, queue worker, and Vite development server together.
+
+Alternatively, start the processes directly:
+
+```bash
+npm run dev
+```
+
+The development server watches Go and frontend files and rebuilds/reloads as you work. Keep this terminal running.
+
+### 5. Open it locally
+
+- Application: [http://localhost:8080](http://localhost:8080)
+- Admin panel: [http://localhost:8080/admin](http://localhost:8080/admin)
+- Health check: [http://localhost:8080/up](http://localhost:8080/up)
+
+Sign in to the admin panel with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` values from `.env`.
+
+### Build without the development watchers
+
+To build the frontend and compile the Go application:
+
+```bash
+npm run build
+go build -o ./bin/backoffice .
+```
+
+Run the compiled application after preparing the database and administrator as described above:
+
+```bash
+./bin/backoffice
+```
+
+The server listens on the host and port configured by `SERVER_HOST` and `SERVER_PORT` (8080 in the example above).
+
+### Run individual development processes
+
+If you prefer separate terminals instead of `npm run dev`:
+
+```bash
+# Terminal 1: Go backend with automatic rebuilds
+npm run dev:server
+
+# Terminal 2: Queue worker
+npm run dev:queue
+
+# Terminal 3: Vite frontend assets
+npm run dev:vite
+```
+
+### Useful commands
+
+```bash
+go run . list              # List available application commands
+go run . migrate --force   # Apply database migrations
+go run . admin:provision   # Create/update the configured administrator
+go test ./...              # Run Go tests
+npm run types:check        # Type-check the frontend
+npm run check              # Lint and format checks
+npm run build              # Build frontend assets
+```
+
+---
 
 ## About Laravel
 
