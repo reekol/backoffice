@@ -396,6 +396,65 @@
 
 
 
+
+    // Collapse invoice detail relations and record history by default.
+    // These are detail-page sections, so the content remains mounted and can
+    // still be expanded without another request or losing its current state.
+    function syncInvoiceDetailAccordions() {
+        const path = window.location.pathname.replace(/\\/$/, "");
+        if (!/\\/r\\/invoices\\/[^/]+$/.test(path) && !/\\/invoices\\/[^/]+$/.test(path)) return;
+
+        const targets = new Set(["monthly stats", "history"]);
+        document.querySelectorAll("main h1, main h2, main h3, main h4").forEach((heading) => {
+            const label = heading.textContent.trim().replace(/\\s+/g, " ").toLowerCase();
+            if (!targets.has(label) || heading.dataset.adminAccordionReady === "true") return;
+
+            // Find the nearest header wrapper that has content immediately after it.
+            let header = heading;
+            let contentStart = null;
+            while (header && header !== document.querySelector("main")) {
+                if (header.nextElementSibling) {
+                    contentStart = header.nextElementSibling;
+                    break;
+                }
+                header = header.parentElement;
+            }
+            if (!contentStart || !header || !header.parentElement) return;
+
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "admin-detail-accordion-toggle";
+            button.setAttribute("aria-expanded", "false");
+            button.innerHTML = '<span class="admin-detail-accordion-label"></span><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 7.5 5 5 5-5"></path></svg>';
+            button.querySelector(".admin-detail-accordion-label").textContent = heading.textContent.trim();
+            heading.hidden = true;
+            heading.insertAdjacentElement("afterend", button);
+
+            const content = [];
+            for (let node = contentStart; node; node = node.nextElementSibling) {
+                content.push(node);
+                node.hidden = true;
+            }
+            if (!content.length) {
+                heading.hidden = false;
+                button.remove();
+                return;
+            }
+
+            button.addEventListener("click", () => {
+                const expanded = button.getAttribute("aria-expanded") !== "true";
+                button.setAttribute("aria-expanded", String(expanded));
+                content.forEach((node) => { node.hidden = !expanded; });
+            });
+            heading.dataset.adminAccordionReady = "true";
+            button.dataset.adminAccordionReady = "true";
+        });
+    }
+
+    const invoiceDetailAccordionObserver = new MutationObserver(syncInvoiceDetailAccordions);
+    invoiceDetailAccordionObserver.observe(document.documentElement, { childList: true, subtree: true });
+    syncInvoiceDetailAccordions();
+
     // Per-resource, opt-in live updates.
     const liveUpdateResources = new Set(["users", "groups", "requests", "stats", "integrations", "endpoints", "currencies", "settings"]);
     let liveUpdateSource = null;
