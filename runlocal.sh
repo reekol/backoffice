@@ -28,9 +28,9 @@ set_env_if_empty() {
     local key="$1"
     local value="$2"
 
-    if grep -q "^\${key}=" .env; then
-        if grep -q "^\${key}=$" .env; then
-            sed -i "s|^\${key}=$|\${key}=\${value}|" .env
+    if grep -q "^${key}=" .env; then
+        if grep -q "^${key}=$" .env; then
+            sed -i "s|^${key}=$|${key}=\${value}|" .env
             return 0
         fi
     else
