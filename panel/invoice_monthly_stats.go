@@ -58,7 +58,9 @@ func (InvoiceMonthlyStats) Query(r *web.Request, q *model.Builder[models.Stats])
 	}
 	end := start.AddDate(0, 1, 0)
 
-	return q.WhereGe("time", start).WhereLt("time", end)
+	return q.WhereEq("integration_id", invoices[0].IntegrationID).
+		WhereGe("time", start).
+		WhereLt("time", end)
 }
 
 // Can reuses invoice view permission: monthly metrics are part of the invoice detail.
