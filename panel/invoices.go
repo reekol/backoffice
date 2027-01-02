@@ -80,7 +80,7 @@ func (Invoices) Detail() []column.Column {
 		column.Date("paid_at").Label("Paid at"),
 		column.Text("created_at").Component("full-datetime"),
 		column.Text("updated_at").Component("full-datetime"),
-		column.Section("Integration snapshot").Columns(2),
+		// column.Section("Integration snapshot").Columns(2),
 		column.Text("integration_name").Label("Name"),
 		column.Date("integration_date_from").Label("Date from"),
 		column.Date("integration_date_to").Label("Date to"),
