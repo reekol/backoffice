@@ -17,18 +17,42 @@ require_command npm
 
 if [[ ! -f .env ]]; then
     cp .env.example .env
-    cat <<'EOF'
-Created .env from .env.example.
-
-Edit .env before running the application. In particular, set ADMIN_EMAIL and
-ADMIN_PASSWORD (at least 12 characters), and set SERVER_PORT=8080.
-Then run ./runlocal.sh again.
-EOF
-    exit 1
+    echo "Created .env from .env.example."
 fi
 
 export SERVER_HOST="${SERVER_HOST:-127.0.0.1}"
 export SERVER_PORT="${SERVER_PORT:-8080}"
+
+# Fill missing local-development settings without overwriting user-provided values.
+set_env_if_empty() {
+    local key="$1"
+    local value="$2"
+
+    if grep -q "^\${key}=" .env; then
+        if grep -q "^\${key}=$" .env; then
+            sed -i "s|^\${key}=$|\${key}=\${value}|" .env
+            return 0
+        fi
+    else
+        printf '%s=%s\n' "$key" "$value" >> .env
+        return 0
+    fi
+    return 1
+}
+
+# Keep the sample APP_URL in sync with the port used by the local server.
+if grep -q '^APP_URL=$' .env || grep -q '^APP_URL=http://localhost:8000$' .env; then
+    sed -i "s|^APP_URL=.*|APP_URL=http://localhost:${SERVER_PORT}|" .env
+elif ! grep -q '^APP_URL=' .env; then
+    printf 'APP_URL=http://localhost:%s\n' "$SERVER_PORT" >> .env
+fi
+
+set_env_if_empty ADMIN_NAME "Administrator" || true
+set_env_if_empty ADMIN_EMAIL "admin@localhost" || true
+
+if set_env_if_empty ADMIN_PASSWORD "$(od -An -N24 -tx1 /dev/urandom | tr -d ' \n')"; then
+    echo "Generated a local administrator password and saved it in .env."
+fi
 
 mkdir -p storage/framework storage/logs
 
