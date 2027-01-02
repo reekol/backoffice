@@ -15,6 +15,5 @@ type Stats struct {
 	Value         float64      `json:"value"`
 	Time          time.Time    `json:"time"`
 	IntegrationID *int64       `json:"integration_id,omitzero" db:"integration_id"`
-	InvoiceID     *int64       `json:"invoice_id,omitzero" db:"invoice_id"`
 	Integration   *Integration `json:"integration,omitzero" model:"belongs_to"`
 }
