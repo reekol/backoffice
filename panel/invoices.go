@@ -120,6 +120,6 @@ func (Invoices) Can(r *web.Request, op admin.Op, _ *models.Invoice) error {
 // Relations lists the monthly statistics for the invoice's single integration.
 func (Invoices) Relations() []admin.Relation {
 	return []admin.Relation{
-		admin.HasMany("invoice-monthly-stats", "invoice_id").Label("Monthly stats"),
+		admin.HasMany("invoice-monthly-stats", "integration_id").Label("Monthly stats"),
 	}
 }
