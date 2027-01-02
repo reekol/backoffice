@@ -56,7 +56,16 @@ The SQLite database is created at `storage/database.sqlite`. Keep the `storage/`
 
 ### 4. Run the application
 
-Start the backend, queue worker, and Vite development server together:
+For a one-command local startup, make the helper executable and run it:
+
+```bash
+chmod +x ./runlocal.sh
+./runlocal.sh
+```
+
+The script creates `.env` from `.env.example` on its first run and asks you to configure it before continuing. It installs frontend dependencies when needed, downloads Go modules, applies migrations, provisions the administrator, and starts the backend, queue worker, and Vite development server together.
+
+Alternatively, start the processes directly:
 
 ```bash
 npm run dev
