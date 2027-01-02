@@ -43,5 +43,4 @@ var All = []db.Migration{
 	{Name: "20261231110000_add_setting_is_secret", Run: addSettingIsSecret},
 	{Name: "20261231120000_add_invoice_integration_snapshot", Run: addInvoiceIntegrationSnapshot},
 	{Name: "20261231130000_add_invoice_stats_snapshot", Run: addInvoiceStatsSnapshot},
-	{Name: "20270102000000_add_stats_invoice_id", Run: addStatsInvoiceID},
 }
