@@ -58,7 +58,7 @@ func (InvoiceMonthlyStats) Query(r *web.Request, q *model.Builder[models.Stats])
 	}
 	end := start.AddDate(0, 1, 0)
 
-	return model.Query[models.Stats]().WhereEq("integration_id", invoices[0].IntegrationID).
+	return q.WhereEq("invoice_id", invoices[0].ID).
 		WhereGe("time", start).
 		WhereLt("time", end)
 }
