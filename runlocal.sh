@@ -40,6 +40,9 @@ fi
 echo "Downloading Go dependencies..."
 go mod download
 
+echo "Checking that all Go packages compile..."
+go build ./...
+
 echo "Applying database migrations..."
 go run . migrate --force
 
