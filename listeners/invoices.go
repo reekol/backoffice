@@ -104,27 +104,15 @@ func ensureInvoiceForStats(ctx context.Context, stats models.Stats) error {
 			ULID:          id,
 			IntegrationID: *stats.IntegrationID,
 			Month:         month,
-			Status:        models.InvoiceStatusProForma,
 			CreatedAt:     statDate,
 			UpdatedAt:     statDate,
 		}
-		if err := model.Create(ctx, &invoice); err != nil {
-			return err
-		}
-		invoices = []models.Invoice{invoice}
-	} else {
-		invoice := invoices[0]
-		invoice.UpdatedAt = statDate
-		if err := model.Save(ctx, &invoice); err != nil {
-			return err
-		}
+		return model.Create(ctx, &invoice)
 	}
 
-	// Link each Stats row to the invoice for its integration and billing month.
-	_, err = db.Table("stats").WhereEq("id", stats.ID).Update(ctx, db.Values{
-		"invoice_id": invoices[0].ID,
-	})
-	return err
+	invoice := invoices[0]
+	invoice.UpdatedAt = statDate
+	return model.Save(ctx, &invoice)
 }
 
 // syncInvoiceIntegrationDetails refreshes the persisted Integration details
